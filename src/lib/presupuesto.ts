@@ -1,0 +1,75 @@
+// Cálculos del presupuesto de un proyecto, con las mismas fórmulas del Excel de Gaspar.
+// Sin dependencias del servidor: se usan en pantallas, en el agente nocturno y en las pruebas.
+
+export type PartidaCalculo = {
+  id?: string;
+  cantidad: number;
+  dias: number;
+  valor_unitario: number;   // precio al cliente
+  costo_unitario: number;   // costo para Gaspar
+};
+
+export type CostoCalculo = {
+  partida_id?: string | null;
+  valor: number;
+  estado: "pendiente" | "aprobado" | "rechazado";
+};
+
+const n = (x: unknown) => (typeof x === "number" ? x : Number(x ?? 0)) || 0;
+const redondear = (x: number) => Math.round(x * 100) / 100;
+
+export const totalCliente = (p: PartidaCalculo) => redondear(n(p.cantidad) * n(p.dias) * n(p.valor_unitario));
+export const totalCosto = (p: PartidaCalculo) => redondear(n(p.cantidad) * n(p.dias) * n(p.costo_unitario));
+
+export type Resumen = {
+  subtotal: number;              // suma de partidas al cliente
+  comision: number;              // gestión sobre el subtotal
+  subtotalSinIva: number;        // valor a facturar
+  iva: number;
+  total: number;
+  costoPresupuestado: number;
+  utilidadPresupuestada: number;
+  margenPresupuestado: number;   // 0..1 sobre el valor a facturar
+  costoReal: number;             // costos aprobados
+  costoPendiente: number;        // legalizaciones por revisar
+  utilidadReal: number;
+  margenReal: number;
+  ejecucion: number;             // costo real / costo presupuestado
+};
+
+export function resumen(partidas: PartidaCalculo[], costos: CostoCalculo[], gestionPct: number, ivaPct: number): Resumen {
+  const subtotal = redondear(partidas.reduce((s, p) => s + totalCliente(p), 0));
+  const comision = redondear(subtotal * n(gestionPct));
+  const subtotalSinIva = redondear(subtotal + comision);
+  const iva = redondear(subtotalSinIva * n(ivaPct));
+  const costoPresupuestado = redondear(partidas.reduce((s, p) => s + totalCosto(p), 0));
+  const costoReal = redondear(costos.filter((c) => c.estado === "aprobado").reduce((s, c) => s + n(c.valor), 0));
+  const costoPendiente = redondear(costos.filter((c) => c.estado === "pendiente").reduce((s, c) => s + n(c.valor), 0));
+  const utilidadPresupuestada = redondear(subtotalSinIva - costoPresupuestado);
+  const utilidadReal = redondear(subtotalSinIva - costoReal);
+  return {
+    subtotal,
+    comision,
+    subtotalSinIva,
+    iva,
+    total: redondear(subtotalSinIva + iva),
+    costoPresupuestado,
+    utilidadPresupuestada,
+    margenPresupuestado: subtotalSinIva ? utilidadPresupuestada / subtotalSinIva : 0,
+    costoReal,
+    costoPendiente,
+    utilidadReal,
+    margenReal: subtotalSinIva ? utilidadReal / subtotalSinIva : 0,
+    ejecucion: costoPresupuestado ? costoReal / costoPresupuestado : 0,
+  };
+}
+
+// Costo real aprobado por partida (la "optimización" del Excel = presupuestado − real).
+export function realPorPartida(costos: CostoCalculo[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const c of costos) {
+    if (c.estado !== "aprobado" || !c.partida_id) continue;
+    m.set(c.partida_id, redondear((m.get(c.partida_id) ?? 0) + n(c.valor)));
+  }
+  return m;
+}
