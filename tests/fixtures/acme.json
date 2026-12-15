@@ -1,0 +1,337 @@
+{
+ "fuente": "Excel de presupuesto Acme (ejemplo ficticio de Gaspar, diciembre 2026)",
+ "gestionPct": 0.12,
+ "partidas": [
+  {
+   "seccion": "CREATIVIDAD",
+   "concepto": "Conceptualización",
+   "cantidad": 1,
+   "dias": 0,
+   "valor_unitario": 2000000,
+   "costo_unitario": 500000
+  },
+  {
+   "seccion": "PRODUCCIÓN",
+   "concepto": "Resaltos",
+   "cantidad": 1,
+   "dias": 1,
+   "valor_unitario": 610000,
+   "costo_unitario": 550000
+  },
+  {
+   "seccion": "PRODUCCIÓN",
+   "concepto": "Paleta",
+   "cantidad": 1,
+   "dias": 1,
+   "valor_unitario": 33000,
+   "costo_unitario": 30000
+  },
+  {
+   "seccion": "PRODUCCIÓN",
+   "concepto": "Banner flag",
+   "cantidad": 12,
+   "dias": 1,
+   "valor_unitario": 350000,
+   "costo_unitario": 320000
+  },
+  {
+   "seccion": "PRODUCCIÓN",
+   "concepto": "Obsequios",
+   "cantidad": 1,
+   "dias": 100,
+   "valor_unitario": 0,
+   "costo_unitario": 0
+  },
+  {
+   "seccion": "PERSONAL",
+   "concepto": "Staff",
+   "cantidad": 1,
+   "dias": 5,
+   "valor_unitario": 310000,
+   "costo_unitario": 190000
+  },
+  {
+   "seccion": "PERSONAL",
+   "concepto": "Logísticos",
+   "cantidad": 1,
+   "dias": 4,
+   "valor_unitario": 250000,
+   "costo_unitario": 210000
+  },
+  {
+   "seccion": "PERSONAL",
+   "concepto": "Logistico",
+   "cantidad": 1,
+   "dias": 4,
+   "valor_unitario": 210000,
+   "costo_unitario": 180000
+  },
+  {
+   "seccion": "PERSONAL",
+   "concepto": "Logistico",
+   "cantidad": 3,
+   "dias": 4,
+   "valor_unitario": 210000,
+   "costo_unitario": 180000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · BEBIDAS",
+   "concepto": "Bebidas",
+   "cantidad": 28,
+   "dias": 4,
+   "valor_unitario": 12200,
+   "costo_unitario": 11000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO AM",
+   "concepto": "ALIMENTOS - REFRIGERIO AM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 26000,
+   "costo_unitario": 21000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO AM",
+   "concepto": "ALIMENTOS - REFRIGERIO AM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 29000,
+   "costo_unitario": 23000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO AM",
+   "concepto": "ALIMENTOS - REFRIGERIO AM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 29000,
+   "costo_unitario": 23000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO AM",
+   "concepto": "ALIMENTOS - REFRIGERIO AM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 29000,
+   "costo_unitario": 23000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO PM",
+   "concepto": "ALIMENTOS - REFRIGERIO PM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 13000,
+   "costo_unitario": 10000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO PM",
+   "concepto": "ALIMENTOS - REFRIGERIO PM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 13000,
+   "costo_unitario": 10000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO PM",
+   "concepto": "ALIMENTOS - REFRIGERIO PM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 16800,
+   "costo_unitario": 14000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · ALIMENTOS - REFRIGERIO PM",
+   "concepto": "ALIMENTOS - REFRIGERIO PM",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 15000,
+   "costo_unitario": 12000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · LUNCH BOX",
+   "concepto": "LUNCH BOX",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 48100,
+   "costo_unitario": 40000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · LUNCH BOX",
+   "concepto": "LUNCH BOX",
+   "cantidad": 28,
+   "dias": 2,
+   "valor_unitario": 44700,
+   "costo_unitario": 39000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · LUNCH BOX",
+   "concepto": "LUNCH BOX",
+   "cantidad": 28,
+   "dias": 1,
+   "valor_unitario": 44700,
+   "costo_unitario": 39000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Empaques",
+   "cantidad": 84,
+   "dias": 4,
+   "valor_unitario": 1700,
+   "costo_unitario": 1500
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Estación",
+   "cantidad": 1,
+   "dias": 4,
+   "valor_unitario": 320000,
+   "costo_unitario": 300000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Jefe",
+   "cantidad": 1,
+   "dias": 4,
+   "valor_unitario": 250000,
+   "costo_unitario": 220000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Meseros",
+   "cantidad": 1,
+   "dias": 4,
+   "valor_unitario": 210000,
+   "costo_unitario": 180000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Mesas",
+   "cantidad": 3,
+   "dias": 4,
+   "valor_unitario": 51000,
+   "costo_unitario": 49000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Transporte",
+   "cantidad": 2,
+   "dias": 4,
+   "valor_unitario": 85000,
+   "costo_unitario": 80000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Transporte",
+   "cantidad": 1,
+   "dias": 2,
+   "valor_unitario": 210000,
+   "costo_unitario": 180000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Transporte",
+   "cantidad": 2,
+   "dias": 2,
+   "valor_unitario": 390000,
+   "costo_unitario": 350000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Transporte",
+   "cantidad": 2,
+   "dias": 4,
+   "valor_unitario": 170000,
+   "costo_unitario": 130000
+  },
+  {
+   "seccion": "ALIMENTOS & BEBIDAS · OTROS",
+   "concepto": "Ipo",
+   "cantidad": 1,
+   "dias": 1,
+   "valor_unitario": 1610800,
+   "costo_unitario": 1510800
+  },
+  {
+   "seccion": "TRANSPORTE Y VIAJES",
+   "concepto": "Transporte",
+   "cantidad": 1,
+   "dias": 4,
+   "valor_unitario": 150000,
+   "costo_unitario": 120000
+  },
+  {
+   "seccion": "TRANSPORTE Y VIAJES",
+   "concepto": "Transporte",
+   "cantidad": 1,
+   "dias": 2,
+   "valor_unitario": 410000,
+   "costo_unitario": 350000
+  },
+  {
+   "seccion": "LOCACIÓN",
+   "concepto": "Locación",
+   "cantidad": 1,
+   "dias": 1,
+   "valor_unitario": 0,
+   "costo_unitario": 0
+  },
+  {
+   "seccion": "OTROS",
+   "concepto": "Operación",
+   "cantidad": 1,
+   "dias": 1,
+   "valor_unitario": 200000,
+   "costo_unitario": 150000
+  },
+  {
+   "seccion": "OTROS",
+   "concepto": "Material señalización",
+   "cantidad": 1,
+   "dias": 1,
+   "valor_unitario": 1300000,
+   "costo_unitario": 900000
+  },
+  {
+   "seccion": "OTROS",
+   "concepto": "Fianciación",
+   "cantidad": 1,
+   "dias": 1,
+   "valor_unitario": 1045722,
+   "costo_unitario": 500000
+  }
+ ],
+ "costosReales": [
+  504034,
+  3600000,
+  300000,
+  840000,
+  720000,
+  2160000,
+  1232000,
+  588000,
+  644000,
+  644000,
+  644000,
+  280000,
+  280000,
+  392000,
+  336000,
+  1120000,
+  2184000,
+  1092000,
+  504000,
+  1200000,
+  880000,
+  720000,
+  588000,
+  640000,
+  360000,
+  1400000,
+  1040000,
+  1480640,
+  364589,
+  115411,
+  240000,
+  120000,
+  436639
+ ]
+}

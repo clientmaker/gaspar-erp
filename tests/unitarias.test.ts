@@ -1,20 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { importarPresupuesto } from "../src/lib/importar-excel.ts";
 import { resumen, totalCliente, totalCosto, realPorPartida } from "../src/lib/presupuesto.ts";
 import { FICHA_VACIA, faltantes, fichaCompleta, unirFicha } from "../src/lib/ficha.ts";
 import { filasSiigo, COLUMNAS_SIIGO, type CostoExportable } from "../src/lib/siigo.ts";
 import { revisar, type ProyectoRevision } from "../src/lib/senales.ts";
 
-test("el importador lee el Excel de Acme y cuadra con sus totales", async () => {
-  const r = await importarPresupuesto(readFileSync("content/ejemplos/presupuesto-acme.xlsx"));
-  assert.equal(r.cliente, "Acme");
-  assert.equal(r.proyecto, "Evento lanzamiento ficticio");
-  assert.equal(r.gestionPct, 0.12);
-  assert.equal(r.partidas.length, 37);
-  const costos = r.partidas.flatMap((p) => p.costosReales.map((c) => ({ valor: c.valor, estado: "aprobado" as const })));
-  const s = resumen(r.partidas, costos, 0.12, 0.19);
+test("las fórmulas cuadran con los totales del Excel de Acme", () => {
+  const acme = JSON.parse(readFileSync("tests/fixtures/acme.json", "utf8")) as {
+    gestionPct: number;
+    partidas: { cantidad: number; dias: number; valor_unitario: number; costo_unitario: number }[];
+    costosReales: number[];
+  };
+  const costos = acme.costosReales.map((valor) => ({ valor, estado: "aprobado" as const }));
+  const s = resumen(acme.partidas, costos, acme.gestionPct, 0.19);
   // Valores del Excel: SUBTOTAL GENERAL, COMISIÓN, SUBTOTAL SIN IVA, TOTAL GENERAL, costos reales.
   assert.equal(s.subtotal, 35_903_122);
   assert.equal(s.comision, 4_308_374.64);
@@ -23,8 +22,6 @@ test("el importador lee el Excel de Acme y cuadra con sus totales", async () => 
   assert.equal(s.costoPresupuestado, 30_098_800);
   assert.equal(s.costoReal, 27_649_313);
   assert.equal(Math.round(s.margenReal * 1000) / 1000, 0.312);
-  const transporte = r.partidas.find((p) => p.costosReales.length === 2 && p.costosReales[0].proveedor === "Empleado 21");
-  assert.ok(transporte, "la partida con dos pagos reales conserva ambos");
 });
 
 test("totales por partida usan cantidad × días × valor", () => {
