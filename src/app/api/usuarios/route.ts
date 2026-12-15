@@ -30,13 +30,14 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   return conPermiso("gestionarUsuarios", async (u) => {
-    const b = await leerJson<{ id?: string; activo?: boolean; rol?: Rol; documento?: string }>(req);
+    const b = await leerJson<{ id?: string; activo?: boolean; rol?: Rol; documento?: string; costo_hora?: number | string | null }>(req);
     if (!b.id) return error("No sabemos qué usuario cambiar. Recarga la página.");
     if (b.id === u.id && b.activo === false) return error("No puedes desactivar tu propio usuario.");
     const cambios: Record<string, unknown> = {};
     if (typeof b.activo === "boolean") cambios.activo = b.activo;
     if (b.rol && b.rol in ROLES) cambios.rol = b.rol;
     if (typeof b.documento === "string") cambios.documento = b.documento.trim() || null;
+    if (b.costo_hora !== undefined) cambios.costo_hora = Number(String(b.costo_hora ?? "").replace(/\D/g, "")) || null;
     const sb = supabaseAdmin();
     await sb.from("usuario").update(cambios).eq("id", b.id);
     if (typeof b.activo === "boolean") await sb.auth.admin.updateUserById(b.id, { ban_duration: b.activo ? "none" : "876000h" });

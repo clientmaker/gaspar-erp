@@ -20,6 +20,7 @@ import Costos from "./costos";
 import Facturacion from "./facturacion";
 import Cierre from "./cierre";
 import { datosCierre } from "@/lib/cierre-datos";
+import { horasProyecto } from "@/lib/horas";
 import { facturasCliente } from "@/lib/facturas";
 import { ingresos, pyg } from "@/lib/ingresos";
 import { hoyBogota } from "@/lib/formato";
@@ -57,12 +58,13 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(50),
     categorias(),
   ]);
-  const [{ data: cotizaciones }, cfg, avisos, ocs, facturas] = await Promise.all([
+  const [{ data: cotizaciones }, cfg, avisos, ocs, facturas, horasP] = await Promise.all([
     sb.from("cotizacion").select("id, proveedor, archivo_path").eq("proyecto_id", id),
     configSistema(),
     avisosTope((costos ?? []).filter((c) => c.estado === "pendiente").map((c) => ({ id: c.id, proyecto_id: id, partida_id: c.partida_id, valor: +c.valor }))),
     ordenes({ proyectoId: id }),
     facturasCliente({ proyectoId: id }),
+    horasProyecto(id),
   ]);
   const enOrden = new Set(ocs.filter((o) => o.estado !== "anulada").flatMap((o) => o.items.map((i) => i.partida_id)));
   const pp = (partidas ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario, tope_costo: x.tope_costo === null ? null : +x.tope_costo }));
@@ -75,7 +77,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const hoy = hoyBogota();
   const ing = ingresos(r.subtotalSinIva, facturas, hoy);
   const provisiones = ocs.reduce((s, o) => s + provisionVigente(o), 0);
-  const g = pyg({ venta: r.subtotalSinIva, facturado: ing.facturado, costoReal: r.costoReal, provisiones });
+  const g = pyg({ venta: r.subtotalSinIva, facturado: ing.facturado, costoReal: r.costoReal, provisiones, costoEquipo: horasP.costo });
   const facturable = ["aprobado", "ejecutado", "cerrado"].includes(p.estado);
 
   const pestanas = [
@@ -182,8 +184,8 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
         if (!d) return null;
         const foto = d.resultado as null | Record<string, number>;
         const pg = foto && p.estado === "cerrado"
-          ? { ingresos: foto.ingresos, costoReal: foto.costoReal, provisiones: foto.provisiones, liberado: foto.liberado, utilidad: foto.utilidad, margen: foto.margen, margenAprobado: d.margenAprobado, facturado: foto.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar }
-          : { ingresos: d.g.ingresos, costoReal: d.g.costoReal, provisiones: d.g.provisiones, liberado: d.liberado, utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado, facturado: d.ing.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar };
+          ? { ingresos: foto.ingresos, costoReal: foto.costoReal, provisiones: foto.provisiones, liberado: foto.liberado, utilidad: foto.utilidad, margen: foto.margen, margenAprobado: d.margenAprobado, facturado: foto.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: foto.horas ?? 0, costoEquipo: foto.costoEquipo ?? 0, utilidadDespuesEquipo: foto.utilidadDespuesEquipo ?? foto.utilidad }
+          : { ingresos: d.g.ingresos, costoReal: d.g.costoReal, provisiones: d.g.provisiones, liberado: d.liberado, utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado, facturado: d.ing.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: d.horas, costoEquipo: d.g.costoEquipo, utilidadDespuesEquipo: d.g.utilidadDespuesEquipo };
         const control = puede(u, "aprobarProyecto");
         return (
           <Cierre

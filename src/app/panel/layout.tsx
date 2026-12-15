@@ -28,6 +28,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
       { href: "/panel/clientes", texto: "Clientes", icono: "clientes" as const },
       { href: "/panel/proveedores", texto: "Proveedores", icono: "proveedores" as const },
     ] : []),
+    ...(puede(u, "registrarHoras") ? [{ href: "/panel/horas", texto: "Horas", icono: "horas" as const }] : []),
     ...(puede(u, "legalizar") ? [{ href: "/panel/legalizar", texto: "Legalizar gasto", icono: "campo" as const }] : []),
     ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración contable", icono: "configuracion" as const, grupo: "admin" as const }] : []),
     ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const, grupo: "admin" as const }] : []),

@@ -60,7 +60,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const resultado = {
       ingresos: d.g.ingresos, facturado: d.ing.facturado, costoReal: d.g.costoReal, provisiones: d.g.provisiones, liberado: d.liberado,
       utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado ?? 0, costoAprobado: d.costoAprobado ?? 0,
-      cartera: d.ing.cartera, porFacturar: d.ing.porFacturar,
+      cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: d.horas, costoEquipo: d.g.costoEquipo, utilidadDespuesEquipo: d.g.utilidadDespuesEquipo,
     };
     const ahora = new Date().toISOString();
     await guardarActa(id, { resultado, cerrado_por: u.id, cerrado_en: ahora, aprobaciones: d.aprobaciones, notas: d.notas || null });

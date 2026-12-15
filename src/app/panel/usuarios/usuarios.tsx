@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enviar } from "@/lib/cliente";
 
-type U = { id: string; nombre: string; correo: string; rol: string; documento: string | null; activo: boolean };
+type U = { id: string; nombre: string; correo: string; rol: string; documento: string | null; activo: boolean; costo_hora: number | null };
 
 export default function Usuarios({ usuarios, roles, yo }: { usuarios: U[]; roles: Record<string, string>; yo: string }) {
   const router = useRouter();
@@ -47,13 +47,14 @@ export default function Usuarios({ usuarios, roles, yo }: { usuarios: U[]; roles
       {error && <p className="text-sm text-error">{error}</p>}
       <section className="tarjeta overflow-x-auto p-4">
         <table className="tabla">
-          <thead><tr><th>Nombre</th><th>Correo</th><th>Cédula</th><th>Rol</th><th>Estado</th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Correo</th><th>Cédula</th><th className="num">Costo por hora</th><th>Rol</th><th>Estado</th></tr></thead>
           <tbody>
             {usuarios.map((x) => (
               <tr key={x.id} className={x.activo ? "" : "opacity-60"}>
                 <td>{x.nombre}</td>
                 <td>{x.correo}</td>
                 <td><input aria-label="Cédula" className="celda w-32" defaultValue={x.documento ?? ""} onBlur={(e) => e.target.value !== (x.documento ?? "") && llamar("PATCH", { id: x.id, documento: e.target.value })} /></td>
+                <td className="num"><input aria-label={`Costo por hora de ${x.nombre}`} className="celda num w-28" inputMode="numeric" placeholder="Sin definir" defaultValue={x.costo_hora ? Number(x.costo_hora).toLocaleString("es-CO") : ""} onBlur={(e) => { const v = e.target.value.replace(/\D/g, ""); if (Number(v) !== Number(x.costo_hora ?? 0)) llamar("PATCH", { id: x.id, costo_hora: v || null }); }} /></td>
                 <td>
                   <select aria-label="Rol" className="celda" value={x.rol} disabled={ocupado || x.id === yo} onChange={(e) => llamar("PATCH", { id: x.id, rol: e.target.value })}>
                     {Object.entries(roles).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

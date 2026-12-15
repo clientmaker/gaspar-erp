@@ -14,7 +14,7 @@ export default function Cierre(props: {
   id: string; estado: string; notas: string; aprobaciones: Aprobacion[]; requeridas: RolCierre[];
   puedoAprobar: RolCierre[]; esController: boolean;
   ordenes: OrdenSaldo[]; bloqueos: string[]; advertencias: string[];
-  pg: { ingresos: number; costoReal: number; provisiones: number; liberado: number; utilidad: number; margen: number; margenAprobado: number | null; facturado: number; cartera: number; porFacturar: number };
+  pg: { ingresos: number; costoReal: number; provisiones: number; liberado: number; utilidad: number; margen: number; margenAprobado: number | null; facturado: number; cartera: number; porFacturar: number; horas: number; costoEquipo: number; utilidadDespuesEquipo: number };
   cerradoEn: string | null;
 }) {
   const router = useRouter();
@@ -112,6 +112,12 @@ export default function Cierre(props: {
             {props.pg.liberado > 0 && <Linea t="Saldos liberados" v={cop(props.pg.liberado)} tenue />}
             <Linea t="Utilidad final" v={cop(props.pg.utilidad)} fuerte />
             <Linea t="Margen final" v={pct(props.pg.margen)} />
+            {props.pg.horas > 0 && (
+              <>
+                <Linea t={`Horas del equipo (${props.pg.horas.toLocaleString("es-CO")} h)`} v={props.pg.costoEquipo ? `− ${cop(props.pg.costoEquipo)}` : "Sin costo por hora"} />
+                {props.pg.costoEquipo > 0 && <Linea t="Utilidad después de horas" v={cop(props.pg.utilidadDespuesEquipo)} fuerte />}
+              </>
+            )}
             {dif !== null && <Linea t="Contra el aprobado" v={`${dif >= 0 ? "+" : "−"} ${pct(Math.abs(dif))}`} color={dif >= 0 ? "text-acento" : "text-error"} />}
           </dl>
           <div className="mt-4 grid grid-cols-2 gap-3 border-t border-borde pt-4 text-sm">

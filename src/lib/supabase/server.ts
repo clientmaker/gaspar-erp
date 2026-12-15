@@ -56,6 +56,8 @@ const PERMISOS = {
   configurarSiigo: ["admin", "gerente", "contabilidad"],
   verTablero: ["admin", "gerente", "controller"],
   gestionarUsuarios: ["admin", "gerente"],
+  registrarHoras: ["admin", "gerente", "controller", "comercial", "contabilidad", "produccion"],
+  verHorasEquipo: ["admin", "gerente", "controller"],
   configurarSistema: ["admin", "gerente"],
   gestionarProveedores: ["admin", "gerente", "controller", "contabilidad"],
   gestionarClientes: ["admin", "gerente", "controller", "contabilidad", "comercial"],
