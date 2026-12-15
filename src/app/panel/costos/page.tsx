@@ -32,7 +32,7 @@ export default async function Costos() {
 
   return (
     <main className="flex flex-col gap-5">
-      <h1 className="text-2xl font-bold">Costos y Siigo</h1>
+      <h1 className="titulo text-2xl">Costos y Siigo</h1>
 
       {revisa && (
         <section className="tarjeta p-4">

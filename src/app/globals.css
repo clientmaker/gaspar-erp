@@ -1,20 +1,23 @@
 @import "tailwindcss";
 
-/* Línea visual provisional: morado de Gaspar sobre fondo claro. */
+/* Paleta y tipografía de gaspar.com.co: morado, azul, verde sobre negro y blanco; Archivo. */
 :root {
-  --color-fondo: #f6f5f8;
+  --color-fondo: #f5f4f8;
   --color-superficie: #ffffff;
-  --color-superficie-2: #f0edf4;
-  --color-borde: #e2dce9;
-  --color-texto: #1d1724;
-  --color-texto-suave: #6b6375;
-  --color-primario: #763e9b;
+  --color-superficie-2: #f1eafa;
+  --color-borde: #e4dfec;
+  --color-texto: #0e0e1c;
+  --color-texto-suave: #5f5b6e;
+  --color-primario: #8229d2;
+  --color-primario-oscuro: #6a1fb0;
   --color-primario-texto: #ffffff;
-  --color-acento: #15803d;
+  --color-azul: #24b9e3;
+  --color-verde: #93c121;
+  --color-acento: #509847;
   --color-alerta: #b45309;
-  --color-error: #b91c1c;
+  --color-error: #c0262d;
+  --color-oscuro: #0e0e1c;
   --radio: 10px;
-  --fuente: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @theme inline {
@@ -26,30 +29,49 @@
   --color-suave: var(--color-texto-suave);
   --color-primario: var(--color-primario);
   --color-primario-texto: var(--color-primario-texto);
+  --color-primario-oscuro: var(--color-primario-oscuro);
+  --color-azul: var(--color-azul);
+  --color-verde: var(--color-verde);
   --color-acento: var(--color-acento);
+  --color-oscuro: var(--color-oscuro);
   --color-alerta: var(--color-alerta);
   --color-error: var(--color-error);
   --radius-ui: var(--radio);
-  --font-sans: var(--fuente);
+  --font-sans: var(--fuente-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
-html, body { background: var(--color-fondo); color: var(--color-texto); font-family: var(--fuente); }
+@layer base {
+html, body { background: var(--color-fondo); color: var(--color-texto); font-family: var(--font-sans); }
 body { -webkit-tap-highlight-color: transparent; }
 a { color: var(--color-primario); }
 
+}
+
+@layer components {
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: var(--radio); padding: .6rem 1rem; font-weight: 600; font-size: .95rem; transition: opacity .15s; white-space: nowrap; }
+.btn { background: var(--color-primario); color: var(--color-primario-texto); }
+.btn:hover:not(:disabled) { background: var(--color-primario-oscuro); }
 .btn:disabled { opacity: .5; }
-.btn-primario { background: var(--color-primario); color: var(--color-primario-texto); }
-.btn-secundario { background: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde); }
-.btn-peligro { background: var(--color-superficie); color: var(--color-error); border: 1px solid var(--color-borde); }
+.btn.btn-secundario { background: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde); }
+.btn.btn-secundario:hover:not(:disabled) { background: var(--color-superficie-2); }
+.btn.btn-peligro { background: var(--color-superficie); color: var(--color-error); border: 1px solid var(--color-borde); }
 .campo { width: 100%; border-radius: var(--radio); background: var(--color-superficie); border: 1px solid var(--color-borde); padding: .55rem .75rem; color: var(--color-texto); font-size: 16px; }
 .campo:focus { outline: 2px solid var(--color-primario); outline-offset: 1px; }
 .celda { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: .25rem .4rem; font-size: .9rem; }
 .celda:hover { border-color: var(--color-borde); }
 .celda:focus { outline: 2px solid var(--color-primario); background: var(--color-superficie); }
 .tarjeta { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); }
-.etiqueta { display: inline-block; border-radius: 999px; padding: .15rem .6rem; font-size: .78rem; font-weight: 600; background: var(--color-superficie-2); color: var(--color-texto-suave); }
+.etiqueta { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .15rem .6rem; font-size: .78rem; font-weight: 600; background: var(--color-superficie-2); color: var(--color-texto-suave); }
 .tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .tabla th { text-align: left; font-weight: 600; color: var(--color-texto-suave); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; padding: .5rem; border-bottom: 1px solid var(--color-borde); }
 .tabla td { padding: .5rem; border-bottom: 1px solid var(--color-borde); vertical-align: top; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.etiqueta-morado { background: #f1eafa; color: var(--color-primario); }
+.etiqueta-azul { background: #e3f6fc; color: #0f7ea0; }
+.etiqueta-verde { background: #eef6dc; color: var(--color-acento); }
+.etiqueta-gris { background: var(--color-superficie-2); color: var(--color-texto-suave); }
+.etiqueta-oscuro { background: var(--color-oscuro); color: #fff; }
+.titulo { font-weight: 800; letter-spacing: -.01em; }
+.sobretitulo { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 600; color: var(--color-texto-suave); }
+.ico { width: 1.05em; height: 1.05em; stroke-width: 2; flex-shrink: 0; }
+}

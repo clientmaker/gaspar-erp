@@ -15,7 +15,7 @@ export default async function Configuracion() {
   return (
     <main className="flex flex-col gap-4">
       <header>
-        <h1 className="text-2xl font-bold">Configuración contable</h1>
+        <h1 className="titulo text-2xl">Configuración contable</h1>
         <p className="text-sm text-suave">Cuentas de Siigo que usa la exportación de comprobantes. Las define contabilidad.</p>
       </header>
       <Formulario categorias={cats} origenes={(origenes ?? []).map((o) => ({ ...o, nombre: ORIGENES[o.origen] ?? o.origen }))} />

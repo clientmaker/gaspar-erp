@@ -9,7 +9,7 @@ export default async function PaginaUsuarios() {
   const { data } = await supabaseAdmin().from("usuario").select("id, nombre, correo, rol, documento, activo").order("nombre");
   return (
     <main className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Usuarios</h1>
+      <h1 className="titulo text-2xl">Usuarios</h1>
       <Usuarios usuarios={data ?? []} roles={ROLES} yo={u.id} />
     </main>
   );

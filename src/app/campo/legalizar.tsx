@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Camera, RefreshCw, Send } from "lucide-react";
 import { enviar } from "@/lib/cliente";
 import { hoyBogota } from "@/lib/formato";
 
@@ -86,7 +87,7 @@ export default function Legalizar({ proyectos, categorias, sinDocumento }: {
 
       <input ref={camara} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => tomarFoto(e.target.files?.[0])} />
       <button type="button" className={foto ? "btn btn-secundario" : "btn py-6 text-lg"} onClick={() => camara.current?.click()}>
-        {foto ? "Tomar otra foto" : "📷 Tomar foto del soporte"}
+        {foto ? <><RefreshCw className="ico" /> Tomar otra foto</> : <><Camera className="ico" /> Tomar foto del soporte</>}
       </button>
       {vista && <img src={vista} alt="Soporte" className="max-h-64 w-full rounded-lg object-contain" />}
       {leyendo && <p className="text-sm text-suave">Leyendo el soporte…</p>}
@@ -120,7 +121,7 @@ export default function Legalizar({ proyectos, categorias, sinDocumento }: {
             <label className="flex flex-col gap-1 text-sm">Fecha<input className="campo" type="date" required {...campo("fecha")} /></label>
             <label className="flex flex-col gap-1 text-sm">N.º de soporte<input className="campo" {...campo("documento")} /></label>
           </div>
-          <button className="btn" disabled={enviando}>{enviando ? "Enviando…" : "Enviar legalización"}</button>
+          <button className="btn" disabled={enviando}><Send className="ico" /> {enviando ? "Enviando…" : "Enviar legalización"}</button>
         </>
       )}
       {aviso && <p className={`text-sm ${aviso.tipo === "ok" ? "text-green-700" : "text-red-700"}`}>{aviso.texto}</p>}

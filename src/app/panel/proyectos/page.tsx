@@ -1,6 +1,8 @@
+import Estado from "@/components/estado";
+import { Plus } from "lucide-react";
 import { proyectosConResumen } from "@/lib/datos";
 import { puede, usuarioActual } from "@/lib/supabase/server";
-import { cop, ESTADOS, fecha, pct } from "@/lib/formato";
+import { cop, fecha, pct } from "@/lib/formato";
 
 const FILTROS = [
   { clave: "activos", etiqueta: "Activos", estados: ["borrador", "propuesta", "aprobado", "ejecutado"] },
@@ -21,8 +23,8 @@ export default async function Proyectos({ searchParams }: { searchParams: Promis
   return (
     <main className="flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Proyectos</h1>
-        {puede(u, "crearPropuesta") && <a href="/panel/proyectos/nueva" className="btn btn-primario no-underline">Nueva propuesta</a>}
+        <h1 className="titulo text-2xl">Proyectos</h1>
+        {puede(u, "crearPropuesta") && <a href="/panel/proyectos/nueva" className="btn no-underline"><Plus className="ico" /> Nueva propuesta</a>}
       </header>
       <nav className="flex flex-wrap gap-2">
         {FILTROS.map((f) => (
@@ -49,7 +51,7 @@ export default async function Proyectos({ searchParams }: { searchParams: Promis
                   <div className="text-xs text-suave">{p.codigo ?? "Sin código"}{p.comercial ? ` · ${p.comercial}` : ""}</div>
                 </td>
                 <td>{p.cliente ?? "—"}</td>
-                <td><span className="etiqueta">{ESTADOS[p.estado]}</span></td>
+                <td><Estado estado={p.estado} /></td>
                 <td className="whitespace-nowrap text-sm">{fecha(p.fecha_inicio)}{p.fecha_fin && p.fecha_fin !== p.fecha_inicio ? ` – ${fecha(p.fecha_fin)}` : ""}</td>
                 {verDinero && (
                   <>

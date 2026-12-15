@@ -36,7 +36,7 @@ export default async function Tablero() {
     <main className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Tablero de la mañana</h1>
+          <h1 className="titulo text-2xl">Tablero de la mañana</h1>
           <p className="text-sm text-suave">
             {tablero ? `Revisión del ${fecha(tablero.fecha)}${esDeHoy ? "" : " (no se ha generado la de hoy)"}` : "El agente aún no ha hecho su primera revisión."}
           </p>
@@ -45,10 +45,10 @@ export default async function Tablero() {
       </header>
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {kpis.map((k) => (
-          <div key={k.titulo} className="tarjeta p-4">
+        {kpis.map((k, i) => (
+          <div key={k.titulo} className="tarjeta border-t-4 p-4" style={{ borderTopColor: ["var(--color-primario)", "var(--color-azul)", "var(--color-verde)", "var(--color-alerta)", "var(--color-oscuro)"][i] }}>
             <p className="text-xs font-semibold uppercase tracking-wide text-suave">{k.titulo}</p>
-            <p className="mt-1 text-2xl font-bold">{k.valor}</p>
+            <p className="titulo mt-1 text-3xl">{k.valor}</p>
             <p className="text-sm text-suave">{k.detalle}</p>
           </div>
         ))}

@@ -84,7 +84,7 @@ export default function Presupuesto(props: {
           </thead>
           {secciones.map((s) => (
             <tbody key={s}>
-              <tr><td colSpan={ed ? 11 : 10} className="bg-violet-50 font-semibold">{s}</td></tr>
+              <tr><td colSpan={ed ? 11 : 10} className="bg-superficie-2 text-xs font-bold uppercase tracking-[0.12em] text-primario">{s}</td></tr>
               {partidas.filter((p) => (p.seccion || "GENERAL") === s).map((p) => {
                 const costoT = p.cantidad * p.dias * p.costo_unitario;
                 const precioT = p.cantidad * p.dias * p.valor_unitario;

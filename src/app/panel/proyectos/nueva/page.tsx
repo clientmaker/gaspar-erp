@@ -26,7 +26,7 @@ export default function NuevaPropuesta() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4">
-      <h1 className="text-2xl font-bold">Nueva propuesta</h1>
+      <h1 className="titulo text-2xl">Nueva propuesta</h1>
       <p className="text-suave">
         Sube la propuesta que se le presentó al cliente. La IA la lee, arma la ficha del proyecto y te pregunta lo que no esté claro, como fechas, condiciones de pago o entregables.
       </p>

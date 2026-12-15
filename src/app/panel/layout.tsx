@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { puede, usuarioActual } from "@/lib/supabase/server";
 import Salir from "@/components/salir";
+import Marca from "@/components/marca";
+import Navegacion, { type Enlace } from "@/components/navegacion";
 
 export const dynamic = "force-dynamic";
 
@@ -8,20 +10,27 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const u = await usuarioActual();
   if (!u) redirect("/ingresar");
   if (u.rol === "produccion") redirect("/campo");
+  const enlaces: Enlace[] = [
+    ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
+    { href: "/panel/proyectos", texto: "Proyectos", icono: "proyectos" },
+    ...(puede(u, "revisarCostos") || puede(u, "exportarSiigo") ? [{ href: "/panel/costos", texto: "Costos y Siigo", icono: "costos" as const }] : []),
+    ...(puede(u, "legalizar") ? [{ href: "/campo", texto: "Legalizar", icono: "campo" as const }] : []),
+    ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración", icono: "configuracion" as const }] : []),
+    ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const }] : []),
+  ];
   return (
     <div className="min-h-dvh">
-      <nav className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-borde bg-superficie/95 px-4 py-3 backdrop-blur">
-        <a href="/panel" className="font-bold text-primario no-underline">Gaspar</a>
-        {puede(u, "verTablero") && <a href="/panel" className="text-sm text-texto">Tablero</a>}
-        <a href="/panel/proyectos" className="text-sm text-texto">Proyectos</a>
-        {(puede(u, "revisarCostos") || puede(u, "exportarSiigo")) && <a href="/panel/costos" className="text-sm text-texto">Costos y Siigo</a>}
-        {puede(u, "legalizar") && <a href="/campo" className="text-sm text-texto">Legalizar</a>}
-        {puede(u, "configurarSiigo") && <a href="/panel/configuracion" className="text-sm text-texto">Configuración</a>}
-        {puede(u, "gestionarUsuarios") && <a href="/panel/usuarios" className="text-sm text-texto">Usuarios</a>}
-        <span className="ml-auto text-sm text-suave">{u.nombre}</span>
-        <Salir />
+      <nav className="sticky top-0 z-10 bg-primario text-white shadow-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-4">
+          <a href="/panel" className="no-underline"><Marca /></a>
+          <Navegacion enlaces={enlaces} />
+          <div className="ml-auto flex items-center gap-4">
+            <span className="text-sm text-white/80">{u.nombre}</span>
+            <Salir />
+          </div>
+        </div>
       </nav>
-      <div className="mx-auto max-w-7xl p-4">{children}</div>
+      <div className="mx-auto max-w-7xl p-4 md:p-6">{children}</div>
     </div>
   );
 }

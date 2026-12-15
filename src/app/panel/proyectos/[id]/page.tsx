@@ -1,9 +1,10 @@
+import Estado from "@/components/estado";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede, usuarioActual } from "@/lib/supabase/server";
 import { resumen } from "@/lib/presupuesto";
 import { categorias } from "@/lib/datos";
-import { cop, ESTADOS, fecha, pct } from "@/lib/formato";
+import { cop, fecha, pct } from "@/lib/formato";
 import type { Ficha } from "@/lib/ficha";
 import Entrevista from "./entrevista";
 import Acciones from "./acciones";
@@ -23,7 +24,7 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
       <main className="flex flex-col gap-4">
         <header>
           <p className="text-sm text-suave">Nueva propuesta · entrevista con la IA</p>
-          <h1 className="text-2xl font-bold">{p.nombre}</h1>
+          <h1 className="titulo text-2xl">{p.nombre}</h1>
         </header>
         <Entrevista id={id} inicial={p.entrevista} fichaInicial={p.ficha as Ficha} propuestaUrl={propuestaUrl} />
       </main>
@@ -55,8 +56,8 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-suave">{p.codigo ?? "Sin código"} · {p.centro_costo ? `Centro de costo ${p.centro_costo}` : "Sin centro de costo"}</p>
-          <h1 className="text-2xl font-bold">{p.nombre}</h1>
-          <p className="text-suave">{cliente?.nombre ?? "Sin cliente"} · <span className="etiqueta">{ESTADOS[p.estado]}</span></p>
+          <h1 className="titulo text-2xl">{p.nombre}</h1>
+          <p className="text-suave">{cliente?.nombre ?? "Sin cliente"} · <Estado estado={p.estado} /></p>
         </div>
         <Acciones
           id={id}
@@ -70,8 +71,8 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
 
       {verDinero && (
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {tarjetas.map((k) => (
-            <div key={k.t} className="tarjeta p-4">
+          {tarjetas.map((k, i) => (
+            <div key={k.t} className="tarjeta border-t-4 p-4" style={{ borderTopColor: ["var(--color-primario)", "var(--color-azul)", "var(--color-verde)", "var(--color-oscuro)"][i] }}>
               <p className="text-xs font-semibold uppercase tracking-wide text-suave">{k.t}</p>
               <p className="mt-1 text-xl font-bold">{k.v}</p>
               <p className="text-sm text-suave">{k.d}</p>

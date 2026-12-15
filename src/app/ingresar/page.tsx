@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { supabaseNavegador } from "@/lib/supabase/browser";
+import Marca from "@/components/marca";
 
 export default function Ingresar() {
   const [correo, setCorreo] = useState("");
@@ -31,10 +32,19 @@ export default function Ingresar() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-5">
+    <main className="grid min-h-dvh md:grid-cols-2">
+      <section className="flex flex-col justify-between bg-primario p-8 text-white md:p-12">
+        <Marca alto={36} />
+        <div className="my-10">
+          <p className="text-4xl font-extralight leading-tight md:text-5xl">arte · magia ·</p>
+          <p className="text-4xl font-black leading-tight md:text-5xl">realidad</p>
+        </div>
+        <p className="text-xs uppercase tracking-[0.2em] text-white/70">Sistema de gestión de proyectos</p>
+      </section>
+      <div className="mx-auto flex w-full max-w-sm flex-col justify-center gap-6 px-5 py-10">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primario">Gaspar</p>
-        <h1 className="mt-1 text-2xl font-bold">Ingresa con tu correo</h1>
+        <p className="sobretitulo">Ingreso</p>
+        <h1 className="titulo mt-1 text-2xl">Ingresa con tu correo</h1>
       </div>
       {paso === "correo" ? (
         <form onSubmit={pedir} className="flex flex-col gap-3">
@@ -50,6 +60,7 @@ export default function Ingresar() {
         </form>
       )}
       {error && <p className="rounded-ui bg-error/10 p-3 text-sm text-error">{error}</p>}
+      </div>
     </main>
   );
 }
