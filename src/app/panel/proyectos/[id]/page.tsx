@@ -46,9 +46,9 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
 
   const tarjetas = [
     { t: "Valor a facturar (sin IVA)", v: cop(r.subtotalSinIva), d: `Total con IVA ${cop(r.total)}` },
-    { t: "Costo presupuestado", v: cop(r.costoPresupuestado), d: `Margen ${pct(r.margenPresupuestado)}` },
+    { t: "Costo presupuestado", v: cop(r.costoPresupuestado), d: r.costoPresupuestado ? `Margen ${pct(r.margenPresupuestado)}` : "Faltan los costos del presupuesto" },
     { t: "Costo real aprobado", v: cop(r.costoReal), d: r.costoPendiente ? `${cop(r.costoPendiente)} por revisar` : `Ejecución ${pct(r.ejecucion)}` },
-    { t: "Rentabilidad real", v: r.costoReal ? pct(r.margenReal) : "—", d: `Ingreso neto ${cop(r.utilidadReal)}` },
+    { t: "Rentabilidad real", v: r.costoReal ? pct(r.margenReal) : "—", d: r.costoReal ? `Ingreso neto ${cop(r.utilidadReal)}` : "Sin costos aprobados" },
   ];
 
   return (

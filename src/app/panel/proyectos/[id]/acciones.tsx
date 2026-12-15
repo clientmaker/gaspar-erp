@@ -69,7 +69,7 @@ export default function Acciones(props: {
         <div className="flex flex-wrap items-end justify-end gap-2 text-sm">
           <label className="flex flex-col">
             <span className="text-xs text-suave">Código del proyecto</span>
-            <input className="campo w-36" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
+            <input className="campo w-44" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
           </label>
           <label className="flex flex-col">
             <span className="text-xs text-suave">Centro de costo Siigo</span>

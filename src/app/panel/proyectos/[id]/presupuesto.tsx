@@ -124,7 +124,7 @@ export default function Presupuesto(props: {
         <Linea t={`IVA ${pct(props.ivaPct)}`} v={cop(r.iva)} />
         <Linea t="Total con IVA" v={cop(r.total)} />
         <Linea t="Costo presupuestado" v={cop(r.costoPresupuestado)} />
-        <Linea t="Ingreso neto presupuestado" v={`${cop(r.utilidadPresupuestada)} · ${pct(r.margenPresupuestado)}`} fuerte />
+        <Linea t="Ingreso neto presupuestado" v={r.costoPresupuestado ? `${cop(r.utilidadPresupuestada)} · ${pct(r.margenPresupuestado)}` : "Faltan los costos"} fuerte />
         {r.costoReal > 0 && <Linea t="Ingreso neto real" v={`${cop(r.utilidadReal)} · ${pct(r.margenReal)}`} fuerte />}
       </div>
     </section>
