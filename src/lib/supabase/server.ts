@@ -48,6 +48,8 @@ const PERMISOS = {
   aprobarProyecto: ["admin", "gerente", "controller"],
   cambiarEstado: ["admin", "gerente", "controller", "comercial"],
   registrarFactura: ["admin", "gerente", "controller", "contabilidad"],
+  solicitarFactura: ["admin", "gerente", "controller", "comercial", "contabilidad"],
+  facturarCliente: ["admin", "gerente", "controller", "contabilidad"],
   revisarCostos: ["admin", "gerente", "controller"],
   legalizar: ["admin", "gerente", "controller", "comercial", "produccion"],
   exportarSiigo: ["admin", "gerente", "controller", "contabilidad"],

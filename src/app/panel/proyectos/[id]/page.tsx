@@ -1,6 +1,6 @@
 import { nombresProveedores } from "@/lib/terceros";
 import { notFound } from "next/navigation";
-import { Banknote, Calculator, Check, FileText, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
+import { Banknote, Calculator, Check, FileText, HandCoins, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede, usuarioActual } from "@/lib/supabase/server";
 import { resumen, totalCosto } from "@/lib/presupuesto";
@@ -17,6 +17,10 @@ import { ordenes } from "@/lib/ordenes";
 import { configSistema, tolerancia } from "@/lib/config";
 import { avisosTope } from "@/lib/sobrecosto";
 import Costos from "./costos";
+import Facturacion from "./facturacion";
+import { facturasCliente } from "@/lib/facturas";
+import { ingresos, pyg } from "@/lib/ingresos";
+import { hoyBogota } from "@/lib/formato";
 
 const ETAPAS = [
   { estado: "propuesta", texto: "Propuesta" },
@@ -51,11 +55,12 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(50),
     categorias(),
   ]);
-  const [{ data: cotizaciones }, cfg, avisos, ocs] = await Promise.all([
+  const [{ data: cotizaciones }, cfg, avisos, ocs, facturas] = await Promise.all([
     sb.from("cotizacion").select("id, proveedor, archivo_path").eq("proyecto_id", id),
     configSistema(),
     avisosTope((costos ?? []).filter((c) => c.estado === "pendiente").map((c) => ({ id: c.id, proyecto_id: id, partida_id: c.partida_id, valor: +c.valor }))),
     ordenes({ proyectoId: id }),
+    facturasCliente({ proyectoId: id }),
   ]);
   const enOrden = new Set(ocs.filter((o) => o.estado !== "anulada").flatMap((o) => o.items.map((i) => i.partida_id)));
   const pp = (partidas ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario, tope_costo: x.tope_costo === null ? null : +x.tope_costo }));
@@ -65,12 +70,18 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const verDinero = puede(u, "verPresupuesto");
   const editable = puede(u, "editarPresupuesto") && !["cerrado", "perdido"].includes(p.estado);
   const pendientes = cc.filter((c) => c.estado === "pendiente").length;
+  const hoy = hoyBogota();
+  const ing = ingresos(r.subtotalSinIva, facturas, hoy);
+  const provisiones = ocs.filter((o) => o.estado === "emitida").reduce((s, o) => s + o.cruce.saldo, 0);
+  const g = pyg({ venta: r.subtotalSinIva, facturado: ing.facturado, costoReal: r.costoReal, provisiones });
+  const facturable = ["aprobado", "ejecutado", "cerrado"].includes(p.estado);
 
   const pestanas = [
     { clave: "resumen", texto: "Resumen", icono: FileText },
     ...(verDinero ? [{ clave: "presupuesto", texto: "Presupuesto", icono: Calculator, contador: pp.length }] : []),
     ...(verDinero && p.estado !== "propuesta" ? [{ clave: "ordenes", texto: "Órdenes de compra", icono: ShoppingCart, contador: ocs.filter((o) => o.estado === "borrador").length || undefined }] : []),
     { clave: "costos", texto: "Costos reales", icono: Receipt, contador: pendientes || undefined },
+    ...(verDinero && facturable ? [{ clave: "facturacion", texto: "Facturación", icono: HandCoins, contador: facturas.filter((f) => f.estado === "solicitada").length || undefined }] : []),
     { clave: "bitacora", texto: "Bitácora", icono: Wallet },
   ];
   const activa = pestanas.find((x) => x.clave === tab)?.clave ?? "resumen";
@@ -161,6 +172,20 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
 
       {activa === "ordenes" && verDinero && (
         <Ordenes proyectoId={id} enProduccion={["aprobado", "ejecutado"].includes(p.estado)} ordenes={ocs} puedeGestionar={puede(u, "aprobarProyecto")} sinOrden={sinOrden} />
+      )}
+
+      {activa === "facturacion" && verDinero && (
+        <Facturacion
+          id={id}
+          facturas={facturas}
+          ing={ing}
+          g={g}
+          hoy={hoy}
+          factura={puede(u, "facturarCliente")}
+          solicita={puede(u, "solicitarFactura") && p.estado !== "cerrado"}
+          condiciones={p.condiciones_pago}
+          anticipoPct={p.anticipo_pct === null ? null : +p.anticipo_pct}
+        />
       )}
 
       {activa === "costos" && (

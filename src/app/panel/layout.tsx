@@ -16,10 +16,14 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const { count: pendientes } = revisa
     ? await supabaseAdmin().from("costo").select("id", { count: "exact", head: true }).eq("estado", "pendiente")
     : { count: 0 };
+  const { count: porEmitir } = puede(u, "facturarCliente")
+    ? await supabaseAdmin().from("factura_cliente").select("id", { count: "exact", head: true }).eq("estado", "solicitada")
+    : { count: 0 };
   const enlaces: Enlace[] = [
     ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
     { href: "/panel/proyectos", texto: "Proyectos", icono: "proyectos" },
     ...(revisa || puede(u, "exportarSiigo") ? [{ href: "/panel/costos", texto: "Costos", icono: "costos" as const, contador: pendientes ?? 0 }] : []),
+    ...(puede(u, "solicitarFactura") ? [{ href: "/panel/cartera", texto: "Cartera", icono: "cartera" as const, contador: porEmitir ?? 0 }] : []),
     ...(puede(u, "verTerceros") ? [
       { href: "/panel/clientes", texto: "Clientes", icono: "clientes" as const },
       { href: "/panel/proveedores", texto: "Proveedores", icono: "proveedores" as const },

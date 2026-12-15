@@ -174,3 +174,29 @@ test("análisis de clientes: pareto, margen y tasa de cierre", async () => {
   assert.equal(filas[2].propuestas, 1);
   assert.equal(nps([]), null);
 });
+
+test("ingresos: cartera, edades y P&G", async () => {
+  const { ingresos, edad, pyg, saldoFactura } = await import("../src/lib/ingresos.ts");
+  const F = (tipo: "anticipo" | "factura" | "nota_credito", estado: "solicitada" | "emitida" | "anulada", valor: number, vence: string | null, pagos: { valor: number; retenciones: number }[] = []) => ({ tipo, estado, valor, iva_pct: 0.19, vence, pagos });
+  const fs = [
+    F("anticipo", "emitida", 500, "2026-11-01", [{ valor: 545, retenciones: 50 }]),
+    F("factura", "emitida", 500, "2026-11-20"),
+    F("factura", "solicitada", 100, null),
+    F("factura", "anulada", 999, null),
+  ];
+  const i = ingresos(1000, fs, "2026-12-15");
+  assert.equal(i.facturado, 1000);
+  assert.equal(i.porFacturar, 0);
+  assert.equal(i.solicitado, 100);
+  assert.equal(i.cartera, 595);
+  assert.equal(i.vencida, 595);
+  assert.equal(saldoFactura(fs[0]), 0);
+  assert.equal(edad("2026-11-20", "2026-12-15"), "1_30");
+  assert.equal(edad("2026-12-20", "2026-12-15"), "al_dia");
+  assert.equal(edad("2026-08-01", "2026-12-15"), "mas_90");
+  const g = pyg({ venta: 1000, facturado: 1000, costoReal: 600, provisiones: 100, costoEquipo: 50 });
+  assert.equal(g.base, "facturado");
+  assert.equal(g.utilidad, 300);
+  assert.equal(g.utilidadDespuesEquipo, 250);
+  assert.equal(pyg({ venta: 1000, facturado: 400, costoReal: 0, provisiones: 0 }).base, "presupuesto");
+});
