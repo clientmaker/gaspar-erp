@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabaseNavegador } from "@/lib/supabase/browser";
 import Marca from "@/components/marca";
 
@@ -17,13 +17,30 @@ export default function Ingresar() {
     else if (e) setError("No pudimos completar el ingreso con Google. Intenta de nuevo.");
   }, []);
 
-  async function google() {
-    setError(null);
-    await supabaseNavegador().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { prompt: "select_account" } },
-    });
-  }
+  // Botón oficial de Google en esta página: Google muestra este dominio y entrega un token que Supabase valida.
+  const botonGoogle = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    if (!clientId || paso !== "correo") return;
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.onload = () => {
+      const g = (window as unknown as { google: GoogleId }).google;
+      g.accounts.id.initialize({
+        client_id: clientId,
+        callback: async ({ credential }: { credential: string }) => {
+          setError(null);
+          const { error } = await supabaseNavegador().auth.signInWithIdToken({ provider: "google", token: credential });
+          if (error) return setError("Tu cuenta de Google no tiene acceso al sistema. Pídele al administrador que te agregue con ese correo.");
+          window.location.href = "/panel";
+        },
+      });
+      if (botonGoogle.current) g.accounts.id.renderButton(botonGoogle.current, { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: botonGoogle.current.offsetWidth || 320, locale: "es" });
+    };
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [paso]);
 
   async function pedir(e: React.FormEvent) {
     e.preventDefault();
@@ -62,10 +79,7 @@ export default function Ingresar() {
       </div>
       {paso === "correo" && (
         <>
-          <button type="button" className="btn btn-secundario w-full" onClick={google}>
-            <svg viewBox="0 0 24 24" className="ico" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>
-            Ingresar con Google
-          </button>
+          <div ref={botonGoogle} className="flex min-h-11 w-full justify-center" />
           <p className="text-center text-xs text-suave">o con un código por correo</p>
         </>
       )}
@@ -87,3 +101,10 @@ export default function Ingresar() {
     </main>
   );
 }
+
+type GoogleId = {
+  accounts: { id: {
+    initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void;
+    renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
+  } };
+};
