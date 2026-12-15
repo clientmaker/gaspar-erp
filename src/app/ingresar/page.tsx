@@ -86,13 +86,13 @@ export default function Ingresar() {
       {paso === "correo" ? (
         <form onSubmit={pedir} className="flex flex-col gap-3">
           <input className="campo" type="email" placeholder="tu@gaspar.com.co" value={correo} onChange={(e) => setCorreo(e.target.value)} required autoFocus />
-          <button className="btn btn-primario" disabled={enviando}>Enviarme un código</button>
+          <button className="btn" disabled={enviando}>Enviarme un código</button>
         </form>
       ) : (
         <form onSubmit={validar} className="flex flex-col gap-3">
           <p className="text-suave">Te enviamos un código a {correo}.</p>
           <input className="campo text-center text-2xl tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))} required autoFocus />
-          <button className="btn btn-primario" disabled={enviando || codigo.length < 6}>Ingresar</button>
+          <button className="btn" disabled={enviando || codigo.length < 6}>Ingresar</button>
           <button type="button" className="text-sm text-suave underline" onClick={() => setPaso("correo")}>Cambiar correo</button>
         </form>
       )}

@@ -46,7 +46,7 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
         </label>
       ))}
       <button className="btn" disabled={!completos || ocupado} onClick={exportar}>{ocupado ? "Generando…" : `Descargar archivo (${listos} costos)`}</button>
-      {error && <p className="w-full text-sm text-red-700">{error}</p>}
+      {error && <p className="w-full text-sm text-error">{error}</p>}
     </div>
   );
 }

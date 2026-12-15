@@ -30,3 +30,15 @@ export const ORIGENES: Record<string, string> = {
   viatico: "Viático",
   caja_menor: "Caja menor",
 };
+
+// Rango compacto de fechas: "18–20 dic 2026", "30 nov – 2 dic 2026" o fechas completas si cambia el año.
+export function rango(ini: string | null | undefined, fin: string | null | undefined): string {
+  if (!ini) return "—";
+  if (!fin || fin === ini) return fecha(ini);
+  const [a, b] = [ini, fin].map((v) => new Date(`${v}T12:00:00-05:00`));
+  const parte = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("es-CO", { ...o, timeZone: ZONA_HORARIA }).replace(".", "");
+  if (a.getFullYear() !== b.getFullYear()) return `${fecha(ini)} – ${fecha(fin)}`;
+  const anio = b.getFullYear();
+  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${parte(b, { day: "numeric", month: "short" })} ${anio}`;
+  return `${parte(a, { day: "numeric", month: "short" })} – ${parte(b, { day: "numeric", month: "short" })} ${anio}`;
+}

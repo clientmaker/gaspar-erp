@@ -7,6 +7,8 @@ import { filasSiigo } from "@/lib/siigo";
 import { cop } from "@/lib/formato";
 import RevisionCosto from "@/components/revision-costo";
 import Exportar from "./exportar";
+import { Encabezado, Indicador, Seccion, Vacio } from "@/components/ui";
+import { CheckCircle2, ClipboardCheck, FileSpreadsheet, History } from "lucide-react";
 
 export default async function Costos() {
   const u = (await usuarioActual())!;
@@ -30,15 +32,21 @@ export default async function Costos() {
   const previa = filasSiigo(exportables, config, Object.fromEntries(tipos.map((t) => [t, 1])));
   const motivos = new Map(previa.errores.map((e) => [e.id, e.motivo]));
 
+  const totalExportable = exportables.reduce((s, c) => s + c.valor, 0);
   return (
-    <main className="flex flex-col gap-5">
-      <h1 className="titulo text-2xl">Costos y Siigo</h1>
+    <main className="flex flex-col gap-6">
+      <Encabezado titulo="Costos y Siigo" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a Siigo." />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {revisa && <Indicador icono={ClipboardCheck} tono="azul" titulo="Por revisar" valor={String(pendientes?.length ?? 0)} detalle={cop((pendientes ?? []).reduce((s, c) => s + +c.valor, 0))} />}
+        {exporta && <Indicador icono={FileSpreadsheet} tono="morado" titulo="Listos para Siigo" valor={String(previa.incluidos.length)} detalle={`${exportables.length} aprobados · ${cop(totalExportable)}`} />}
+        {exporta && <Indicador icono={History} tono="oscuro" titulo="Exportaciones" valor={String(lotes?.length ?? 0)} detalle="Últimas 10" />}
+      </div>
 
       {revisa && (
-        <section className="tarjeta p-4">
-          <h2 className="font-semibold">Legalizaciones por revisar ({pendientes?.length ?? 0})</h2>
-          {!pendientes?.length ? <p className="mt-2 text-sm text-suave">No hay nada pendiente.</p> : (
-            <div className="mt-3 overflow-x-auto">
+        <Seccion sinRelleno titulo="Legalizaciones por revisar" detalle="Para asignar la partida del presupuesto, abre el costo desde el proyecto.">
+          {!pendientes?.length ? <Vacio icono={CheckCircle2} titulo="Todo al día" texto="No hay legalizaciones pendientes de revisión." /> : (
+            <div className="overflow-x-auto">
               <table className="tabla min-w-[900px]">
                 <thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Clasificación</th><th className="num">Valor</th><th /></tr></thead>
                 <tbody>
@@ -63,45 +71,40 @@ export default async function Costos() {
               </table>
             </div>
           )}
-          <p className="mt-2 text-xs text-suave">Para asignar la partida del presupuesto, abre el costo desde el proyecto.</p>
-        </section>
+        </Seccion>
       )}
 
       {exporta && (
-        <section className="tarjeta p-4">
-          <h2 className="font-semibold">Exportar a Siigo</h2>
-          <p className="mt-1 text-sm text-suave">
-            {exportables.length} costos aprobados sin exportar · {cop(exportables.reduce((s, c) => s + c.valor, 0))}.
-            {previa.errores.length > 0 && ` ${previa.errores.length} no están listos y quedarán por fuera.`}
-          </p>
-          {exportables.length > 0 && (
+        <Seccion sinRelleno titulo="Exportar a Siigo"
+          detalle={`${exportables.length} costos aprobados sin exportar · ${cop(totalExportable)}${previa.errores.length ? ` · ${previa.errores.length} no están listos y quedan por fuera` : ""}`}>
+          {exportables.length === 0 ? <Vacio icono={FileSpreadsheet} titulo="Nada por exportar" texto="Los costos aprobados aparecen aquí hasta que se exportan a Siigo." /> : (
             <>
-              <div className="mt-3 overflow-x-auto">
+              <div className="overflow-x-auto">
                 <table className="tabla min-w-[800px]">
                   <thead><tr><th>Fecha</th><th>Proyecto</th><th>Concepto</th><th className="num">Valor</th><th>Estado</th></tr></thead>
                   <tbody>
                     {exportables.map((c) => (
                       <tr key={c.id}>
-                        <td>{c.fecha}</td><td>{c.proyecto}</td><td>{c.concepto}{c.proveedor ? ` · ${c.proveedor}` : ""}</td>
-                        <td className="num">{cop(c.valor)}</td>
-                        <td className={motivos.has(c.id) ? "text-sm text-red-700" : "text-sm"}>{motivos.get(c.id) ?? "Listo"}</td>
+                        <td className="whitespace-nowrap text-suave">{c.fecha}</td><td>{c.proyecto}</td><td>{c.concepto}{c.proveedor ? <span className="text-suave"> · {c.proveedor}</span> : ""}</td>
+                        <td className="num font-semibold">{cop(c.valor)}</td>
+                        <td>{motivos.has(c.id) ? <span className="text-sm text-error">{motivos.get(c.id)}</span> : <span className="etiqueta etiqueta-verde">Listo</span>}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <Exportar tipos={tipos} listos={previa.incluidos.length} />
+              <div className="border-t border-borde p-5"><Exportar tipos={tipos} listos={previa.incluidos.length} /></div>
             </>
           )}
           {!!lotes?.length && (
-            <div className="mt-4 text-sm">
+            <div className="border-t border-borde p-5 text-sm">
               <p className="font-semibold">Últimas exportaciones</p>
-              <ul className="mt-1 space-y-0.5 text-suave">
-                {lotes.map((l) => <li key={l.id}>{new Date(l.creado_en).toLocaleString("es-CO", { timeZone: "America/Bogota" })} · {l.filas} líneas · {(l.usuario as unknown as { nombre: string } | null)?.nombre ?? ""}</li>)}
+              <ul className="mt-2 divide-y divide-borde text-suave">
+                {lotes.map((l) => <li key={l.id} className="flex justify-between py-1.5"><span>{new Date(l.creado_en).toLocaleString("es-CO", { timeZone: "America/Bogota" })}</span><span>{l.filas} líneas · {(l.usuario as unknown as { nombre: string } | null)?.nombre ?? ""}</span></li>)}
               </ul>
             </div>
           )}
-        </section>
+        </Seccion>
       )}
     </main>
   );

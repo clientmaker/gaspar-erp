@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { enviar } from "@/lib/cliente";
+import { RefreshCw } from "lucide-react";
 
 export default function Regenerar() {
   const [cargando, setCargando] = useState(false);
@@ -19,7 +20,7 @@ export default function Regenerar() {
         }
       }}
     >
-      {cargando ? "Revisando proyectos…" : "Revisar ahora"}
+      <RefreshCw className={`ico ${cargando ? "animate-spin" : ""}`} /> {cargando ? "Revisando proyectos…" : "Revisar ahora"}
     </button>
   );
 }

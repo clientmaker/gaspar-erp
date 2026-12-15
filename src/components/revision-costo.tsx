@@ -11,7 +11,11 @@ export type CostoVista = {
   motivo_rechazo: string | null; exportado: boolean; registrador: string | null; proyecto?: string;
 };
 
-const ESTADO_COSTO: Record<string, string> = { pendiente: "Por revisar", aprobado: "Aprobado", rechazado: "Rechazado" };
+const ESTADO_COSTO: Record<string, [string, string]> = {
+  pendiente: ["Por revisar", "etiqueta-azul"],
+  aprobado: ["Aprobado", "etiqueta-verde"],
+  rechazado: ["Rechazado", "etiqueta-gris"],
+};
 
 // Una fila de costo con las acciones del controller: completar datos, aprobar o rechazar.
 export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }: {
@@ -36,16 +40,16 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
   }
 
   return (
-    <tr className={c.estado === "rechazado" ? "opacity-60" : ""}>
-      <td className="whitespace-nowrap">{fecha(c.fecha)}</td>
+    <tr className={c.estado === "rechazado" ? "opacity-60" : c.estado === "pendiente" && editable ? "bg-azul/[0.04]" : ""}>
+      <td className="whitespace-nowrap text-suave">{fecha(c.fecha)}</td>
       <td>
         <p className="font-medium">{c.concepto}</p>
         <p className="text-xs text-suave">
           {[ORIGENES[c.origen] ?? c.origen, c.proyecto, c.registrador].filter(Boolean).join(" · ")}
           {c.soporte_path && <> · <a href={`/api/archivo?bucket=soportes&ruta=${encodeURIComponent(c.soporte_path)}`} target="_blank">ver soporte</a></>}
         </p>
-        {c.motivo_rechazo && <p className="text-xs text-red-700">Rechazo: {c.motivo_rechazo}</p>}
-        {error && <p className="text-xs text-red-700">{error}</p>}
+        {c.motivo_rechazo && <p className="text-xs text-error">Rechazo: {c.motivo_rechazo}</p>}
+        {error && <p className="text-xs text-error">{error}</p>}
       </td>
       <td>
         <p>{c.proveedor ?? "—"}</p>
@@ -69,14 +73,14 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
           </div>
         ) : <span className="text-xs">{categorias.find((k) => k.id === c.categoria_id)?.nombre ?? "—"}</span>}
       </td>
-      <td className="num whitespace-nowrap">{cop(c.valor)}</td>
+      <td className="num whitespace-nowrap font-semibold">{cop(c.valor)}</td>
       <td className="whitespace-nowrap">
-        {c.exportado ? <span className="etiqueta">En Siigo</span> : editable && c.estado === "pendiente" ? (
+        {c.exportado ? <span className="etiqueta etiqueta-oscuro">En Siigo</span> : editable && c.estado === "pendiente" ? (
           <div className="flex gap-1">
             <button className="btn px-2 py-1 text-xs" disabled={ocupado} onClick={() => cambiar({ estado: "aprobado" })}>Aprobar</button>
             <button className="btn btn-secundario px-2 py-1 text-xs" disabled={ocupado} onClick={() => { const m = prompt("Motivo del rechazo"); if (m?.trim()) cambiar({ estado: "rechazado", motivo: m }); }}>Rechazar</button>
           </div>
-        ) : <span className="etiqueta">{ESTADO_COSTO[c.estado]}</span>}
+        ) : <span className={`etiqueta ${ESTADO_COSTO[c.estado]?.[1] ?? ""}`}>{ESTADO_COSTO[c.estado]?.[0] ?? c.estado}</span>}
       </td>
     </tr>
   );

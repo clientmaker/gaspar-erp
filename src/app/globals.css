@@ -2,10 +2,10 @@
 
 /* Paleta y tipografía de gaspar.com.co: morado, azul, verde sobre negro y blanco; Archivo. */
 :root {
-  --color-fondo: #f5f4f8;
+  --color-fondo: #f6f5f9;
   --color-superficie: #ffffff;
   --color-superficie-2: #f1eafa;
-  --color-borde: #e4dfec;
+  --color-borde: #e8e4ef;
   --color-texto: #0e0e1c;
   --color-texto-suave: #5f5b6e;
   --color-primario: #8229d2;
@@ -60,11 +60,17 @@ a { color: var(--color-primario); }
 .celda { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: .25rem .4rem; font-size: .9rem; }
 .celda:hover { border-color: var(--color-borde); }
 .celda:focus { outline: 2px solid var(--color-primario); background: var(--color-superficie); }
-.tarjeta { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); }
+.tarjeta { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 14px; box-shadow: 0 1px 2px rgb(14 14 28 / .04); }
 .etiqueta { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .15rem .6rem; font-size: .78rem; font-weight: 600; background: var(--color-superficie-2); color: var(--color-texto-suave); }
 .tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.tabla th { text-align: left; font-weight: 600; color: var(--color-texto-suave); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; padding: .5rem; border-bottom: 1px solid var(--color-borde); }
-.tabla td { padding: .5rem; border-bottom: 1px solid var(--color-borde); vertical-align: top; }
+.tabla th { text-align: left; font-weight: 600; color: var(--color-texto-suave); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: .6rem .75rem; border-bottom: 1px solid var(--color-borde); background: #faf9fc; white-space: nowrap; }
+.tabla td { padding: .7rem .75rem; border-bottom: 1px solid #f0edf4; vertical-align: middle; }
+.tabla tbody tr:last-child td { border-bottom: 0; }
+.tabla-compacta th, .tabla-compacta td { padding-left: .45rem; padding-right: .45rem; }
+.tabla-compacta td { padding-top: .4rem; padding-bottom: .4rem; }
+.tabla-compacta th:first-child, .tabla-compacta td:first-child { padding-left: 1.25rem; }
+.fila-enlace { cursor: pointer; transition: background-color .12s; }
+.fila-enlace:hover td { background: #faf7fe; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .etiqueta-morado { background: #f1eafa; color: var(--color-primario); }
 .etiqueta-azul { background: #e3f6fc; color: #0f7ea0; }
@@ -75,3 +81,13 @@ a { color: var(--color-primario); }
 .sobretitulo { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 600; color: var(--color-texto-suave); }
 .ico { width: 1.05em; height: 1.05em; stroke-width: 2; flex-shrink: 0; }
 }
+.segmento { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: 12px; background: #ece8f3; }
+.segmento a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem; border-radius: 9px; font-size: .85rem; font-weight: 600; color: var(--color-texto-suave); text-decoration: none; white-space: nowrap; }
+.segmento a:hover { color: var(--color-texto); }
+.segmento a[aria-current="page"] { background: #fff; color: var(--color-primario); box-shadow: 0 1px 2px rgb(14 14 28 / .08); }
+.contador { display: inline-flex; min-width: 1.35rem; justify-content: center; border-radius: 999px; padding: 0 .35rem; font-size: .7rem; font-weight: 700; background: rgb(130 41 210 / .1); color: var(--color-primario); }
+.pestanas { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--color-borde); overflow-x: auto; }
+.pestanas a { display: inline-flex; align-items: center; gap: .45rem; padding: .7rem 0; margin-bottom: -1px; border-bottom: 2px solid transparent; font-weight: 600; font-size: .92rem; color: var(--color-texto-suave); text-decoration: none; white-space: nowrap; }
+.pestanas a:hover { color: var(--color-texto); }
+.pestanas a[aria-current="page"] { color: var(--color-primario); border-color: var(--color-primario); }
+.cifra { font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }

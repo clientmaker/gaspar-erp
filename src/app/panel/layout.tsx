@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { puede, usuarioActual } from "@/lib/supabase/server";
+import { puede, ROLES, usuarioActual } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import Salir from "@/components/salir";
 import Marca from "@/components/marca";
 import Navegacion, { type Enlace } from "@/components/navegacion";
@@ -10,27 +11,42 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const u = await usuarioActual();
   if (!u) redirect("/ingresar");
   if (u.rol === "produccion") redirect("/campo");
+  const revisa = puede(u, "revisarCostos");
+  const { count: pendientes } = revisa
+    ? await supabaseAdmin().from("costo").select("id", { count: "exact", head: true }).eq("estado", "pendiente")
+    : { count: 0 };
   const enlaces: Enlace[] = [
     ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
     { href: "/panel/proyectos", texto: "Proyectos", icono: "proyectos" },
-    ...(puede(u, "revisarCostos") || puede(u, "exportarSiigo") ? [{ href: "/panel/costos", texto: "Costos y Siigo", icono: "costos" as const }] : []),
-    ...(puede(u, "legalizar") ? [{ href: "/campo", texto: "Legalizar", icono: "campo" as const }] : []),
-    ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración", icono: "configuracion" as const }] : []),
-    ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const }] : []),
+    ...(revisa || puede(u, "exportarSiigo") ? [{ href: "/panel/costos", texto: "Costos y Siigo", icono: "costos" as const, contador: pendientes ?? 0 }] : []),
+    ...(puede(u, "legalizar") ? [{ href: "/campo", texto: "Legalizar gasto", icono: "campo" as const }] : []),
+    ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración contable", icono: "configuracion" as const, grupo: "admin" as const }] : []),
+    ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const, grupo: "admin" as const }] : []),
   ];
+  const iniciales = u.nombre.split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
   return (
-    <div className="min-h-dvh">
-      <nav className="sticky top-0 z-10 bg-primario text-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-4">
-          <a href="/panel" className="no-underline"><Marca /></a>
-          <Navegacion enlaces={enlaces} />
-          <div className="ml-auto flex items-center gap-4">
-            <span className="text-sm text-white/80">{u.nombre}</span>
-            <Salir />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_1fr]">
+      <aside className="sticky top-0 z-20 bg-oscuro text-white lg:h-dvh lg:overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 lg:py-6">
+          <a href="/panel" className="no-underline"><Marca alto={26} /></a>
+          <div className="lg:hidden"><Salir /></div>
+        </div>
+        <div className="lg:hidden"><Navegacion enlaces={enlaces} horizontal /></div>
+        <div className="hidden px-3 lg:block"><Navegacion enlaces={enlaces} /></div>
+        <div className="absolute inset-x-0 bottom-0 hidden border-t border-white/10 p-4 lg:block">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-full bg-primario text-xs font-bold">{iniciales}</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{u.nombre}</p>
+              <p className="truncate text-xs text-white/50">{ROLES[u.rol]}</p>
+            </div>
+            <Salir soloIcono />
           </div>
         </div>
-      </nav>
-      <div className="mx-auto max-w-7xl p-4 md:p-6">{children}</div>
+      </aside>
+      <div className="min-w-0">
+        <div className="mx-auto max-w-[88rem] px-4 py-6 md:px-8 md:py-8">{children}</div>
+      </div>
     </div>
   );
 }

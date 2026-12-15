@@ -44,7 +44,7 @@ export default function Usuarios({ usuarios, roles, yo }: { usuarios: U[]; roles
         </select>
         <button className="btn" disabled={ocupado}>Agregar usuario</button>
       </form>
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
       <section className="tarjeta overflow-x-auto p-4">
         <table className="tabla">
           <thead><tr><th>Nombre</th><th>Correo</th><th>Cédula</th><th>Rol</th><th>Estado</th></tr></thead>

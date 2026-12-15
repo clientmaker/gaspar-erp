@@ -1,10 +1,26 @@
 import { redirect } from "next/navigation";
+import { AlertTriangle, CheckCircle2, FileText, Hammer, Flag, Receipt, Sparkles, TrendingUp } from "lucide-react";
 import { puede, usuarioActual } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { proyectosConResumen } from "@/lib/datos";
 import { cop, fecha, hoyBogota, pct } from "@/lib/formato";
 import type { Senal } from "@/lib/senales";
+import { Encabezado, Indicador, Seccion, Vacio } from "@/components/ui";
 import Regenerar from "./regenerar";
+
+const GRAVEDAD = {
+  alta: { texto: "Urgente", punto: "bg-error", etiqueta: "bg-error/10 text-error" },
+  media: { texto: "Atención", punto: "bg-alerta", etiqueta: "bg-alerta/10 text-alerta" },
+  baja: { texto: "Seguimiento", punto: "bg-azul", etiqueta: "bg-azul/15 text-[#0f7ea0]" },
+} as const;
+
+// Etapas del embudo, con los colores de la marca.
+const ETAPAS = [
+  { estado: "borrador", texto: "En entrevista", color: "#c9b8dc" },
+  { estado: "propuesta", texto: "Propuesta presentada", color: "#24b9e3" },
+  { estado: "aprobado", texto: "En producción", color: "#8229d2" },
+  { estado: "ejecutado", texto: "Por cerrar", color: "#93c121" },
+] as const;
 
 export default async function Tablero() {
   const u = await usuarioActual();
@@ -15,70 +31,92 @@ export default async function Tablero() {
     supabaseAdmin().from("tablero_diario").select("fecha, resumen, senales, generado_en").order("fecha", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const de = (e: string) => proyectos.filter((p) => p.estado === e);
+  const valor = (ps: typeof proyectos) => ps.reduce((s, p) => s + p.resumen.subtotalSinIva, 0);
   const propuestas = de("propuesta");
   const produccion = de("aprobado");
   const porCerrar = de("ejecutado");
   const pendientes = proyectos.flatMap((p) => p.pendientes);
-  const decididas = proyectos.filter((p) => p.estado !== "borrador" && p.estado !== "propuesta");
+  const decididas = proyectos.filter((p) => !["borrador", "propuesta"].includes(p.estado));
   const ganadas = decididas.filter((p) => p.estado !== "perdido");
   const senales = (tablero?.senales ?? []) as Senal[];
   const esDeHoy = tablero?.fecha === hoyBogota();
-
-  const kpis = [
-    { titulo: "Propuestas abiertas", valor: String(propuestas.length), detalle: cop(propuestas.reduce((s, p) => s + p.resumen.subtotalSinIva, 0)) },
-    { titulo: "En producción", valor: String(produccion.length), detalle: cop(produccion.reduce((s, p) => s + p.resumen.subtotalSinIva, 0)) },
-    { titulo: "Por cerrar", valor: String(porCerrar.length), detalle: `${porCerrar.filter((p) => p.pendientes.length).length} con costos por revisar` },
-    { titulo: "Legalizaciones por revisar", valor: String(pendientes.length), detalle: cop(pendientes.reduce((s, x) => s + x.valor, 0)) },
-    { titulo: "Conversión de propuestas", valor: decididas.length ? pct(ganadas.length / decididas.length) : "—", detalle: `${ganadas.length} de ${decididas.length} decididas` },
-  ];
+  const embudo = ETAPAS.map((e) => ({ ...e, n: de(e.estado).length, valor: valor(de(e.estado)) }));
+  const totalEmbudo = embudo.reduce((s, e) => s + e.n, 0);
+  const nombre = u!.nombre.split(" ")[0];
 
   return (
-    <main className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="titulo text-2xl">Tablero de la mañana</h1>
-          <p className="text-sm text-suave">
-            {tablero ? `Revisión del ${fecha(tablero.fecha)}${esDeHoy ? "" : " (no se ha generado la de hoy)"}` : "El agente aún no ha hecho su primera revisión."}
-          </p>
+    <main className="flex flex-col gap-6">
+      <Encabezado
+        titulo={`Buenos días, ${nombre}`}
+        detalle={tablero ? `Revisión del agente: ${fecha(tablero.fecha)}${esDeHoy ? "" : " · la de hoy aún no se ha generado"}` : "El agente aún no ha hecho su primera revisión."}
+        acciones={<Regenerar />}
+      />
+
+      <section className="grid grid-cols-2 gap-4 xl:grid-cols-5">
+        <Indicador icono={FileText} tono="azul" titulo="Propuestas abiertas" valor={String(propuestas.length)} detalle={cop(valor(propuestas))} href="/panel/proyectos?ver=propuesta" />
+        <Indicador icono={Hammer} tono="morado" titulo="En producción" valor={String(produccion.length)} detalle={cop(valor(produccion))} href="/panel/proyectos?ver=aprobado" />
+        <Indicador icono={Flag} tono="verde" titulo="Por cerrar" valor={String(porCerrar.length)} detalle={`${porCerrar.filter((p) => p.pendientes.length).length} con costos por revisar`} href="/panel/proyectos?ver=ejecutado" />
+        <Indicador icono={Receipt} tono="ambar" titulo="Legalizaciones por revisar" valor={String(pendientes.length)} detalle={cop(pendientes.reduce((s, x) => s + x.valor, 0))} href="/panel/costos" />
+        <Indicador icono={TrendingUp} tono="oscuro" titulo="Conversión" valor={decididas.length ? pct(ganadas.length / decididas.length) : "—"} detalle={`${ganadas.length} de ${decididas.length} propuestas decididas`} />
+      </section>
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="flex flex-col gap-6">
+          {tablero?.resumen && (
+            <section className="relative overflow-hidden rounded-[14px] bg-oscuro p-6 text-white">
+              <div className="absolute -right-10 -top-10 size-40 rounded-full bg-primario/40 blur-3xl" />
+              <p className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#c9a3f2]"><Sparkles className="size-4" /> Resumen del agente</p>
+              <p className="relative mt-3 max-w-3xl text-[1.05rem] leading-relaxed text-white/90">{tablero.resumen}</p>
+            </section>
+          )}
+
+          <Seccion titulo="Por gestionar" detalle={senales.length ? `${senales.length} alertas en la última revisión` : undefined} sinRelleno>
+            {senales.length === 0 ? (
+              <Vacio icono={CheckCircle2} titulo="Nada pendiente" texto="En la última revisión no hubo proyectos con alertas." />
+            ) : (
+              <ul className="divide-y divide-borde">
+                {senales.map((s, i) => {
+                  const g = GRAVEDAD[s.gravedad as keyof typeof GRAVEDAD] ?? GRAVEDAD.baja;
+                  return (
+                    <li key={i}>
+                      <a href={`/panel/proyectos/${s.proyecto_id}`} className="flex items-start gap-4 px-5 py-4 text-texto no-underline transition-colors hover:bg-[#faf7fe]">
+                        <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${g.punto}`} />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold">{s.proyecto}</p>
+                          <p className="text-sm text-suave">{s.texto}</p>
+                        </div>
+                        <span className={`etiqueta shrink-0 ${g.etiqueta}`}>{g.texto}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Seccion>
         </div>
-        <Regenerar />
-      </header>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {kpis.map((k, i) => (
-          <div key={k.titulo} className="tarjeta border-t-4 p-4" style={{ borderTopColor: ["var(--color-primario)", "var(--color-azul)", "var(--color-verde)", "var(--color-alerta)", "var(--color-oscuro)"][i] }}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-suave">{k.titulo}</p>
-            <p className="titulo mt-1 text-3xl">{k.valor}</p>
-            <p className="text-sm text-suave">{k.detalle}</p>
-          </div>
-        ))}
-      </section>
-
-      {tablero?.resumen && (
-        <section className="tarjeta border-l-4 border-l-primario p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primario">Resumen del agente</p>
-          <p className="mt-2 leading-relaxed">{tablero.resumen}</p>
-        </section>
-      )}
-
-      <section className="tarjeta p-4">
-        <h2 className="font-semibold">Por gestionar ({senales.length})</h2>
-        {senales.length === 0 ? (
-          <p className="mt-2 text-sm text-suave">Nada pendiente en la última revisión.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-borde">
-            {senales.map((s, i) => (
-              <li key={i} className="flex gap-3 py-2">
-                <span className={`etiqueta shrink-0 ${s.gravedad === "alta" ? "!bg-error/10 !text-error" : s.gravedad === "media" ? "!bg-alerta/10 !text-alerta" : ""}`}>{s.gravedad}</span>
-                <div>
-                  <a href={`/panel/proyectos/${s.proyecto_id}`} className="font-medium">{s.proyecto}</a>
-                  <p className="text-sm text-suave">{s.texto}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <Seccion titulo="Proyectos activos" detalle={`${totalEmbudo} proyectos · ${cop(embudo.reduce((s, e) => s + e.valor, 0))}`}>
+          {totalEmbudo === 0 ? (
+            <Vacio icono={AlertTriangle} titulo="Sin proyectos activos" texto="Cuando el equipo comercial suba propuestas, aquí verás en qué etapa va cada una." />
+          ) : (
+            <div className="flex flex-col gap-5">
+              <div className="flex h-3 overflow-hidden rounded-full bg-superficie-2">
+                {embudo.filter((e) => e.n).map((e) => <div key={e.estado} style={{ width: `${(e.n / totalEmbudo) * 100}%`, background: e.color }} title={e.texto} />)}
+              </div>
+              <ul className="flex flex-col gap-3">
+                {embudo.map((e) => (
+                  <li key={e.estado} className="flex items-center gap-3 text-sm">
+                    <span className="size-2.5 rounded-sm" style={{ background: e.color }} />
+                    <span className="flex-1">{e.texto}</span>
+                    <span className="cifra w-6 text-right">{e.n}</span>
+                    <span className="w-28 text-right text-xs tabular-nums text-suave">{cop(e.valor)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Seccion>
+      </div>
     </main>
   );
 }

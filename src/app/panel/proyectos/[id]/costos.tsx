@@ -5,6 +5,8 @@ import { useState } from "react";
 import { enviar } from "@/lib/cliente";
 import { cop, hoyBogota } from "@/lib/formato";
 import RevisionCosto, { type CostoVista } from "@/components/revision-costo";
+import { Seccion, Vacio } from "@/components/ui";
+import { Plus, ReceiptText, X } from "lucide-react";
 
 export default function Costos(props: {
   proyectoId: string; estado: string; costos: CostoVista[]; partidas: { id: string; nombre: string }[];
@@ -35,17 +37,19 @@ export default function Costos(props: {
     }
   }
 
+  const total = props.costos.filter((c) => c.estado !== "rechazado").reduce((t, c) => t + c.valor, 0);
   return (
-    <section className="tarjeta p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">
-          Costos reales {pendientes.length > 0 && <span className="etiqueta ml-2">{pendientes.length} por revisar · {cop(pendientes.reduce((s, c) => s + c.valor, 0))}</span>}
-        </h2>
-        {props.puedeFactura && enProduccion && <button className="btn btn-secundario" onClick={() => setAbierto(!abierto)}>{abierto ? "Cancelar" : "Registrar factura de proveedor"}</button>}
-      </div>
-
+    <Seccion
+      sinRelleno
+      titulo={<span className="flex items-center gap-2">Costos reales {pendientes.length > 0 && <span className="contador">{pendientes.length}</span>}</span>}
+      detalle={props.costos.length ? `${props.costos.length} registros · ${cop(total)} sin rechazados${pendientes.length ? ` · ${cop(pendientes.reduce((s, c) => s + c.valor, 0))} por revisar` : ""}` : "Facturas de proveedores y legalizaciones del equipo de campo"}
+      acciones={props.puedeFactura && enProduccion && (
+        <button className={`btn ${abierto ? "btn-secundario" : ""}`} onClick={() => setAbierto(!abierto)}>{abierto ? <><X className="ico" /> Cancelar</> : <><Plus className="ico" /> Registrar factura</>}</button>
+      )}
+    >
       {abierto && (
-        <form onSubmit={registrar} className="mt-3 grid gap-2 rounded-lg border border-borde p-3 md:grid-cols-4">
+        <form onSubmit={registrar} className="grid gap-3 border-b border-borde bg-fondo/60 p-5 md:grid-cols-4">
+          <p className="text-sm font-semibold md:col-span-4">Factura de proveedor</p>
           <input name="proveedor" className="campo" placeholder="Proveedor" required />
           <input name="nit" className="campo" placeholder="NIT" required />
           <input name="documento" className="campo" placeholder="N.º de factura" required />
@@ -62,14 +66,15 @@ export default function Costos(props: {
           </select>
           <input name="soporte" type="file" accept="image/*,application/pdf" className="campo" />
           <button className="btn" disabled={guardando}>{guardando ? "Guardando…" : "Registrar"}</button>
-          {error && <p className="text-sm text-red-700 md:col-span-4">{error}</p>}
+          {error && <p className="text-sm text-error md:col-span-4">{error}</p>}
         </form>
       )}
 
       {props.costos.length === 0 ? (
-        <p className="mt-3 text-sm text-suave">{enProduccion ? "Aún no hay costos registrados." : "Los costos se registran cuando el proyecto pasa a producción."}</p>
+        <Vacio icono={ReceiptText} titulo={enProduccion ? "Aún no hay costos" : "Los costos llegan en producción"}
+          texto={enProduccion ? "Aquí aparecen las legalizaciones que sube el equipo desde el celular y las facturas de proveedores." : "Cuando el proyecto se apruebe, el equipo podrá legalizar gastos y registrar facturas."} />
       ) : (
-        <div className="mt-3 overflow-x-auto">
+        <div className="overflow-x-auto">
           <table className="tabla min-w-[900px]">
             <thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Clasificación</th><th className="num">Valor</th><th>Estado</th></tr></thead>
             <tbody>
@@ -78,6 +83,6 @@ export default function Costos(props: {
           </table>
         </div>
       )}
-    </section>
+    </Seccion>
   );
 }

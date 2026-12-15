@@ -23,7 +23,7 @@ const BOTONES: Record<Estado, { a: Estado; texto: string; controller?: boolean; 
 };
 
 export default function Acciones(props: {
-  id: string; estado: Estado; codigo: string | null; centroCosto: string | null; puedeAprobar: boolean; puedeCambiar: boolean;
+  id: string; estado: Estado; codigo: string | null; centroCosto: string | null; puedeAprobar: boolean; puedeCambiar: boolean; modo: "botones" | "codigo";
 }) {
   const router = useRouter();
   const [codigo, setCodigo] = useState(props.codigo ?? "");
@@ -49,36 +49,38 @@ export default function Acciones(props: {
   const cambioCodigo = codigo !== (props.codigo ?? "") || centro !== (props.centroCosto ?? "");
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+    <div className={`flex flex-col gap-2 ${props.modo === "botones" ? "items-end" : ""}`}>
+      {props.modo === "botones" && <div className="flex flex-wrap justify-end gap-2">
         {botones.map((b) => (
           <button
             key={b.a}
             className={b.peligro ? "btn btn-secundario" : "btn"}
             disabled={ocupado}
             onClick={() => {
-              if (b.a === "aprobado" && !(codigo && centro)) return setError("Antes de aprobar, asigna el código del proyecto y el centro de costo de Siigo.");
+              if (b.a === "aprobado" && !(codigo && centro)) return setError("Antes de aprobar, asigna el código del proyecto y el centro de costo en Resumen → Datos para Siigo.");
               guardar({ estado: b.a, ...(cambioCodigo ? { codigo, centro_costo: centro } : {}) }, b.peligro ? `¿Seguro que quieres ${b.texto.toLowerCase()}?` : undefined);
             }}
           >
             {b.texto}
           </button>
         ))}
-      </div>
-      {props.puedeAprobar && !["cerrado", "perdido"].includes(props.estado) && (
-        <div className="flex flex-wrap items-end justify-end gap-2 text-sm">
+      </div>}
+      {props.modo === "codigo" && (props.puedeAprobar && !["cerrado", "perdido"].includes(props.estado) ? (
+        <div className="flex flex-wrap items-end gap-3 text-sm">
           <label className="flex flex-col">
             <span className="text-xs text-suave">Código del proyecto</span>
-            <input className="campo w-44" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
+            <input className="campo w-48" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
           </label>
           <label className="flex flex-col">
             <span className="text-xs text-suave">Centro de costo Siigo</span>
             <input className="campo w-32" value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="2026-54" />
           </label>
-          {cambioCodigo && <button className="btn btn-secundario" disabled={ocupado} onClick={() => guardar({ codigo, centro_costo: centro })}>Guardar</button>}
+          {cambioCodigo && <button className="btn" disabled={ocupado} onClick={() => guardar({ codigo, centro_costo: centro })}>Guardar</button>}
         </div>
-      )}
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      ) : (
+        <p className="text-sm">{props.codigo ?? "Sin código"} · centro de costo {props.centroCosto ?? "sin asignar"}</p>
+      ))}
+      {error && <p className="text-sm text-error">{error}</p>}
     </div>
   );
 }
