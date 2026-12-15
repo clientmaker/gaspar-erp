@@ -40,7 +40,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       if ((nuevo === "aprobado" || nuevo === "cerrado") && !puede(u, "aprobarProyecto")) return error("Esa decisión la toma el controller.", 403);
       if (nuevo === "cerrado") {
         const { count } = await sb.from("costo").select("id", { count: "exact", head: true }).eq("proyecto_id", id).eq("estado", "pendiente");
-        if (count) return error(`Hay ${count} costos por revisar; no se puede cerrar.`);
+        if (count) return error(`Hay ${count} costos por revisar. Revísalos antes de cerrar el proyecto.`);
       }
       cambios.estado = nuevo;
       if (nuevo === "aprobado") cambios.aprobado_en = new Date().toISOString();

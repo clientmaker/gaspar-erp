@@ -43,7 +43,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
         cantidad: x.cantidad ?? 1, dias: x.dias ?? 1, valor_unitario: x.valor_unitario || 0, costo_unitario: 0, orden: i,
       })));
     }
-    await bitacora(id, "estado", "Propuesta presentada: ficha completa.", u.id);
+    await bitacora(id, "estado", "Ficha completa; la propuesta queda presentada.", u.id);
     return json({ ok: true });
   });
 }

@@ -48,7 +48,7 @@ export default function Ingresar() {
     setEnviando(true);
     const { error } = await supabaseNavegador().auth.signInWithOtp({ email: correo.trim().toLowerCase(), options: { shouldCreateUser: false } });
     setEnviando(false);
-    if (error) return setError("No encontramos un usuario activo con ese correo, o hay que esperar un momento para pedir otro código.");
+    if (error) return setError("No encontramos un usuario activo con ese correo. Si ya pediste un código, espera un minuto para pedir otro.");
     setPaso("codigo");
   }
 
@@ -75,7 +75,7 @@ export default function Ingresar() {
       <div className="mx-auto flex w-full max-w-sm flex-col justify-center gap-6 px-5 py-10">
       <div>
         <p className="sobretitulo">Ingreso</p>
-        <h1 className="titulo mt-1 text-2xl">Ingresa con tu correo</h1>
+        <h1 className="titulo mt-1 text-2xl">Ingresa al sistema</h1>
       </div>
       {paso === "correo" && (
         <>

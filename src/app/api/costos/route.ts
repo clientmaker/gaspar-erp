@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const proyectoId = String(f.get("proyecto_id") ?? "");
     const valor = Number(f.get("valor"));
     const concepto = String(f.get("concepto") ?? "").trim().slice(0, 200);
-    if (!proyectoId || !concepto || !(valor > 0)) return error("Proyecto, concepto y valor son obligatorios.");
+    if (!proyectoId || !concepto || !(valor > 0)) return error("Falta el proyecto, el concepto o el valor.");
 
     const sb = supabaseAdmin();
     const { data: p } = await sb.from("proyecto").select("estado, nombre").eq("id", proyectoId).maybeSingle();

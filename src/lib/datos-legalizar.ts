@@ -1,0 +1,22 @@
+import "server-only";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { categorias } from "@/lib/datos";
+import type { MiCosto } from "@/components/mis-legalizaciones";
+
+// Lo que necesita la pantalla de legalizar: proyectos en producción, categorías y los gastos de la persona.
+export async function datosLegalizar(usuarioId: string) {
+  const sb = supabaseAdmin();
+  const [{ data: proyectos }, cats, { data: mias }] = await Promise.all([
+    sb.from("proyecto").select("id, codigo, nombre").in("estado", ["aprobado", "ejecutado"]).order("fecha_inicio", { ascending: false }),
+    categorias(),
+    sb.from("costo").select("id, fecha, concepto, valor, estado, origen, motivo_rechazo, proyecto(nombre)").eq("registrado_por", usuarioId).neq("origen", "factura").order("creado_en", { ascending: false }).limit(30),
+  ]);
+  return {
+    proyectos: (proyectos ?? []).map((p) => ({ id: p.id, nombre: [p.codigo, p.nombre].filter(Boolean).join(" · ") })),
+    categorias: cats.map((c) => ({ id: c.id, nombre: c.nombre })),
+    mias: (mias ?? []).map((c): MiCosto => ({
+      id: c.id, fecha: c.fecha, concepto: c.concepto, valor: +c.valor, estado: c.estado, origen: c.origen, motivo_rechazo: c.motivo_rechazo,
+      proyecto: (c.proyecto as unknown as { nombre: string } | null)?.nombre ?? null,
+    })),
+  };
+}

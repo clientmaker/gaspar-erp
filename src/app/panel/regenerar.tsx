@@ -15,7 +15,7 @@ export default function Regenerar() {
           await enviar("/api/cron/tablero", "POST");
           window.location.reload();
         } catch (e) {
-          alert(e instanceof Error ? e.message : "No se pudo actualizar.");
+          alert(e instanceof Error ? e.message : "No pudimos actualizar.");
           setCargando(false);
         }
       }}

@@ -53,7 +53,7 @@ export function revisar(proyectos: ProyectoRevision[], hoy: string): Senal[] {
         if (faltan >= 0 && faltan <= 7) add("evento_proximo", "media", faltan === 0 ? "El evento empieza hoy." : `El evento empieza en ${faltan} días.`);
       }
       if (p.fecha_fin && dias(p.fecha_fin, hoy) > 0) {
-        add("evento_terminado", "media", `El evento terminó hace ${dias(p.fecha_fin, hoy)} días y el proyecto sigue en producción: hay que pasarlo a cierre.`);
+        add("evento_terminado", "media", `El evento terminó hace ${dias(p.fecha_fin, hoy)} días y el proyecto sigue en producción. Hay que pasarlo a por cerrar.`);
       }
     }
     if (p.estado === "ejecutado" && p.fecha_fin && dias(p.fecha_fin, hoy) > 30) {

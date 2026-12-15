@@ -13,7 +13,7 @@ export const env = {
   get modeloChat() { return process.env.OPENAI_MODELO_CHAT || "gpt-5.4-mini"; },
   get modeloAnalisis() { return process.env.OPENAI_MODELO_ANALISIS || "gpt-5.5"; },
   get resendKey() { return process.env.RESEND_API_KEY || ""; },
-  get correoRemitente() { return process.env.CORREO_REMITENTE || "Gaspar · ClientMaker <no-responder@clientmaker.co>"; },
+  get correoRemitente() { return process.env.CORREO_REMITENTE || "Gaspar · ClientMaker <no-responder@notificaciones.clientmaker.co>"; },
   get correoAlertas() { return process.env.CORREO_ALERTAS_PRESUPUESTO || ""; },
   get correoTablero() { return process.env.CORREO_TABLERO || ""; },
   get presupuestoIaUsdMes() { return Number(process.env.PRESUPUESTO_IA_USD_MES || 60); },

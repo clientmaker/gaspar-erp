@@ -32,7 +32,7 @@ export default function Entrevista({ id, inicial, fichaInicial, propuestaUrl }: 
       setTexto("");
     } catch (e) {
       setTurnos((t) => t.slice(0, -1));
-      setError(e instanceof Error ? e.message : "No se pudo enviar.");
+      setError(e instanceof Error ? e.message : "No pudimos enviar tu respuesta.");
     }
     setEnviando(false);
   }
@@ -44,7 +44,7 @@ export default function Entrevista({ id, inicial, fichaInicial, propuestaUrl }: 
       await enviar(`/api/propuestas/${id}/crear`, "POST");
       window.location.reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo crear el proyecto.");
+      setError(e instanceof Error ? e.message : "No pudimos crear el proyecto.");
       setEnviando(false);
     }
   }

@@ -43,12 +43,14 @@ export default async function Tablero() {
   const embudo = ETAPAS.map((e) => ({ ...e, n: de(e.estado).length, valor: valor(de(e.estado)) }));
   const totalEmbudo = embudo.reduce((s, e) => s + e.n, 0);
   const nombre = u!.nombre.split(" ")[0];
+  const hora = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/Bogota" }));
+  const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
 
   return (
     <main className="flex flex-col gap-6">
       <Encabezado
-        titulo={`Buenos días, ${nombre}`}
-        detalle={tablero ? `Revisión del agente: ${fecha(tablero.fecha)}${esDeHoy ? "" : " · la de hoy aún no se ha generado"}` : "El agente aún no ha hecho su primera revisión."}
+        titulo={`${saludo}, ${nombre}`}
+        detalle={tablero ? `Revisión del agente: ${fecha(tablero.fecha)}${esDeHoy ? "" : " · la de hoy sale a las 5:00 a. m."}` : "El agente aún no ha hecho su primera revisión."}
         acciones={<Regenerar />}
       />
 

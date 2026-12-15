@@ -15,11 +15,11 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   return conPermiso("editarPresupuesto", async (u) => {
     const { id } = await ctx.params;
     const { partidas, gestion_pct } = await leerJson<{ partidas?: PartidaEntrada[]; gestion_pct?: number }>(req);
-    if (!Array.isArray(partidas)) return error("Datos incompletos.");
+    if (!Array.isArray(partidas)) return error("Faltan datos.");
     const sb = supabaseAdmin();
     const { data: p } = await sb.from("proyecto").select("estado").eq("id", id).maybeSingle();
     if (!p) return error("Proyecto no encontrado.", 404);
-    if (p.estado === "cerrado" || p.estado === "perdido") return error("El proyecto está cerrado; el presupuesto no se puede cambiar.", 409);
+    if (p.estado === "cerrado" || p.estado === "perdido") return error("El proyecto está cerrado y su presupuesto quedó fijo.", 409);
 
     const filas = partidas
       .filter((x) => (x.concepto ?? "").trim())

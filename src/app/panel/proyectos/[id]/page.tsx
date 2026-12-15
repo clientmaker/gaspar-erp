@@ -155,7 +155,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
       )}
 
       {activa === "bitacora" && (
-        <Seccion titulo="Bitácora" detalle="Todo lo que ha pasado en el proyecto, del más reciente al más antiguo">
+        <Seccion titulo="Bitácora" detalle="Movimientos del proyecto, del más reciente al más antiguo">
           <ol className="relative ml-2 border-l border-borde">
             {(eventos ?? []).map((e) => (
               <li key={e.id} className="relative pb-5 pl-6 last:pb-0">

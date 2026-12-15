@@ -71,7 +71,7 @@ export default function Costos(props: {
       )}
 
       {props.costos.length === 0 ? (
-        <Vacio icono={ReceiptText} titulo={enProduccion ? "Aún no hay costos" : "Los costos llegan en producción"}
+        <Vacio icono={ReceiptText} titulo={enProduccion ? "Aún no hay costos" : "Aún no hay costos"}
           texto={enProduccion ? "Aquí aparecen las legalizaciones que sube el equipo desde el celular y las facturas de proveedores." : "Cuando el proyecto se apruebe, el equipo podrá legalizar gastos y registrar facturas."} />
       ) : (
         <div className="overflow-x-auto">

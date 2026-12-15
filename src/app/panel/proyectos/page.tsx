@@ -40,7 +40,7 @@ export default async function Proyectos({ searchParams }: { searchParams: Promis
           <Vacio
             icono={FolderOpen}
             titulo={filtro.clave === "activos" ? "Aún no hay proyectos" : "No hay proyectos en esta vista"}
-            texto={filtro.clave === "activos" ? "Cada proyecto nace de una propuesta: súbela y la IA arma la ficha y entrevista al comercial por lo que falte." : undefined}
+            texto={filtro.clave === "activos" ? "Cada proyecto empieza con su propuesta. Súbela y la IA arma la ficha y le pregunta al comercial lo que falte." : undefined}
             accion={filtro.clave === "activos" ? nueva : undefined}
           />
         ) : (

@@ -45,7 +45,7 @@ export default async function Costos() {
 
       {revisa && (
         <Seccion sinRelleno titulo="Legalizaciones por revisar" detalle="Para asignar la partida del presupuesto, abre el costo desde el proyecto.">
-          {!pendientes?.length ? <Vacio icono={CheckCircle2} titulo="Todo al día" texto="No hay legalizaciones pendientes de revisión." /> : (
+          {!pendientes?.length ? <Vacio icono={CheckCircle2} titulo="Nada pendiente" texto="No hay legalizaciones pendientes de revisión." /> : (
             <div className="overflow-x-auto">
               <table className="tabla min-w-[900px]">
                 <thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Clasificación</th><th className="num">Valor</th><th /></tr></thead>
@@ -77,7 +77,7 @@ export default async function Costos() {
       {exporta && (
         <Seccion sinRelleno titulo="Exportar a Siigo"
           detalle={`${exportables.length} costos aprobados sin exportar · ${cop(totalExportable)}${previa.errores.length ? ` · ${previa.errores.length} no están listos y quedan por fuera` : ""}`}>
-          {exportables.length === 0 ? <Vacio icono={FileSpreadsheet} titulo="Nada por exportar" texto="Los costos aprobados aparecen aquí hasta que se exportan a Siigo." /> : (
+          {exportables.length === 0 ? <Vacio icono={FileSpreadsheet} titulo="Nada por exportar" texto="Aquí aparecen los costos aprobados hasta que se exportan a Siigo." /> : (
             <>
               <div className="overflow-x-auto">
                 <table className="tabla min-w-[800px]">

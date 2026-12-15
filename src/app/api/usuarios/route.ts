@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     const b = await leerJson<{ nombre?: string; correo?: string; rol?: Rol; documento?: string }>(req);
     const nombre = (b.nombre ?? "").trim().slice(0, 80);
     const correo = (b.correo ?? "").trim().toLowerCase();
-    if (!nombre || !correoValido(correo)) return error("Nombre y correo válidos son obligatorios.");
+    if (!nombre || !correoValido(correo)) return error("Escribe el nombre y un correo válido.");
     if (!b.rol || !(b.rol in ROLES)) return error("Rol no válido.");
     const sb = supabaseAdmin();
     const { data: ya } = await sb.from("usuario").select("id").eq("correo", correo).maybeSingle();
@@ -31,8 +31,8 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   return conPermiso("gestionarUsuarios", async (u) => {
     const b = await leerJson<{ id?: string; activo?: boolean; rol?: Rol; documento?: string }>(req);
-    if (!b.id) return error("Datos incompletos.");
-    if (b.id === u.id && b.activo === false) return error("No puedes desactivarte a ti mismo.");
+    if (!b.id) return error("Faltan datos.");
+    if (b.id === u.id && b.activo === false) return error("No puedes desactivar tu propio usuario.");
     const cambios: Record<string, unknown> = {};
     if (typeof b.activo === "boolean") cambios.activo = b.activo;
     if (b.rol && b.rol in ROLES) cambios.rol = b.rol;

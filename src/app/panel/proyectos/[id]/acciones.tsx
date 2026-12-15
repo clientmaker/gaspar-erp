@@ -10,10 +10,10 @@ type Estado = "borrador" | "propuesta" | "aprobado" | "ejecutado" | "cerrado" | 
 const BOTONES: Record<Estado, { a: Estado; texto: string; controller?: boolean; peligro?: boolean }[]> = {
   borrador: [{ a: "perdido", texto: "Descartar", peligro: true }],
   propuesta: [
-    { a: "aprobado", texto: "Cliente aprobó: pasar a producción", controller: true },
-    { a: "perdido", texto: "Marcar perdida", peligro: true },
+    { a: "aprobado", texto: "Pasar a producción", controller: true },
+    { a: "perdido", texto: "Marcar como perdida", peligro: true },
   ],
-  aprobado: [{ a: "ejecutado", texto: "Evento realizado: por cerrar" }],
+  aprobado: [{ a: "ejecutado", texto: "Marcar evento realizado" }],
   ejecutado: [
     { a: "cerrado", texto: "Cerrar proyecto", controller: true },
     { a: "aprobado", texto: "Volver a producción" },

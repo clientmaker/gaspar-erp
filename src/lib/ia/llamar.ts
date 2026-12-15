@@ -16,7 +16,7 @@ export async function pedirJson<T>(p: {
   esquema: Record<string, unknown>;
   proyectoId?: string | null;
 }): Promise<T> {
-  if (await presupuestoAgotado()) throw new IaNoDisponible("Se alcanzó el tope mensual de consumo de IA.");
+  if (await presupuestoAgotado()) throw new IaNoDisponible("Este mes ya se usó todo el presupuesto de IA. Habla con el administrador.");
   const r = await openai().responses.create({
     model: p.modelo,
     instructions: p.instrucciones,
@@ -29,7 +29,7 @@ export async function pedirJson<T>(p: {
 
 // Texto libre (resumen del tablero).
 export async function pedirTexto(p: { canal: string; modelo: string; instrucciones: string; texto: string }): Promise<string> {
-  if (await presupuestoAgotado()) throw new IaNoDisponible("Se alcanzó el tope mensual de consumo de IA.");
+  if (await presupuestoAgotado()) throw new IaNoDisponible("Este mes ya se usó todo el presupuesto de IA. Habla con el administrador.");
   const r = await openai().responses.create({ model: p.modelo, instructions: p.instrucciones, input: p.texto });
   await registrarConsumo({ canal: p.canal, modelo: p.modelo, uso: usoDeResponses(r.usage) });
   return r.output_text.trim();
