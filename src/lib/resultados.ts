@@ -8,7 +8,7 @@ export type CsvResultados =
 
 const limpiar = (s: string) => s.trim().replace(/^"|"$/g, "").trim();
 const norm = (s: string) => limpiar(s).toLocaleLowerCase("es").normalize("NFD").replace(/[̀-ͯ]/g, "");
-const numero = (s: string) => {
+export const numero = (s: string) => {
   const t = limpiar(s).replace(/[\s$]/g, "");
   if (!t) return NaN;
   const coma = t.lastIndexOf(","), punto = t.lastIndexOf(".");

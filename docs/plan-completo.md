@@ -14,6 +14,6 @@ Orden de construcción; cada módulo se publica por separado (migración en loca
 | 8 | Resultados del evento (manual, CSV, API) e informe del proyecto en PDF | publicado |
 | 9 | Embudo comercial | publicado |
 | 10 | Tablero de socios | publicado |
-| 11 | Conciliación con Siigo por centro de costo | pendiente |
+| 11 | Conciliación con Siigo por centro de costo | publicado (falta probar con un reporte real de Gaspar) |
 
 Pendientes con Gaspar (no inventar): margen mínimo, si los salarios entran al costeo, formato del reporte de Siigo, si Siigo importa órdenes de compra, NIT y dirección de Gaspar, condiciones de la OC.

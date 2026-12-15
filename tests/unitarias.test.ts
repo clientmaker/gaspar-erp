@@ -264,3 +264,30 @@ test("embudo: tasa por comercial, días de decisión, motivos y flujo de caja", 
     { clave: "despues", valor: 5 }, { clave: "sin_fecha", valor: 1 },
   ]);
 });
+
+test("conciliación: encabezado con títulos, auxiliares, clases del PUC y tolerancia", async () => {
+  const { detectarColumnas, leerMovimientos, soloAuxiliares, conciliar } = await import("../src/lib/conciliacion.ts");
+  const filas = [
+    ["GASPAR EXPERIENTIAL SAS", null, null, null, null],
+    ["Movimiento por centro de costo", null, null, null, null],
+    ["Centro de costo", "Cuenta contable", "Nombre cuenta", "Débito", "Crédito"],
+    ["2026-54 Lanzamiento", "4170", "Servicios", 0, 1000000],
+    ["2026-54 Lanzamiento", "41709501", "Servicios eventos", 0, 1000000],
+    ["2026-54 Lanzamiento", "61359501", "Costo producción", "600.000", 0],
+    ["2026-54 Lanzamiento", "51950501", "Gastos varios", 20000, 0],
+    ["2026-54 Lanzamiento", "24080101", "IVA", 0, 190000],
+    ["2026-99", "61359501", "Costo", 5000, 0],
+  ];
+  const d = detectarColumnas(filas)!;
+  assert.equal(d.fila, 2);
+  assert.deepEqual(d.columnas, { centro: 0, cuenta: 1, debito: 3, credito: 4, valor: null });
+  const limpias = soloAuxiliares(filas, d.fila, d.columnas);
+  const movs = leerMovimientos(limpias, d.fila, d.columnas, []);
+  assert.equal(movs.length, 4);
+  const r = conciliar(movs, [{ id: "p1", nombre: "Lanzamiento", codigo: "105", centro_costo: "2026-54", facturado: 1000400, costo: 650000 }]);
+  assert.equal(r.filas[0].contableIngresos, 1000000);
+  assert.equal(r.filas[0].difCostos, -50000);
+  assert.equal(r.filas[0].gastos, 20000);
+  assert.equal(r.filas[0].cuadra, false);
+  assert.deepEqual(r.sinProyecto, [{ centro: "2026-99", valor: 5000 }]);
+});
