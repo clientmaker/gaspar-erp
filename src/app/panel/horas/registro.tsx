@@ -44,9 +44,11 @@ export default function Registro({ proyectos, clientes, actividades, hoy }: {
           <optgroup label="Proyectos activos">
             {proyectos.map((p) => <option key={p.id} value={`p:${p.id}`}>{p.nombre}{p.cliente ? ` · ${p.cliente}` : ""}</option>)}
           </optgroup>
-          <optgroup label="Cliente, sin proyecto todavía">
-            {clientes.map((c) => <option key={c.id} value={`c:${c.id}`}>{c.nombre}</option>)}
-          </optgroup>
+          {clientes.length > 0 && (
+            <optgroup label="Cliente, sin proyecto todavía">
+              {clientes.map((c) => <option key={c.id} value={`c:${c.id}`}>{c.nombre}</option>)}
+            </optgroup>
+          )}
         </select>
       </label>
       <label className="etiqueta-campo">Fecha

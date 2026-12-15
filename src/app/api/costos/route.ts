@@ -48,6 +48,14 @@ export async function POST(req: Request) {
     const texto = (k: string) => String(f.get(k) ?? "").trim() || null;
     const lectura = texto("lectura_ia");
     const prov = await resolverProveedor({ nit: texto("nit"), nombre: texto("proveedor") });
+    // Un gasto de campo se descuenta de un anticipo entregado a la persona; un viático sin anticipo se le reembolsa.
+    let anticipoId: string | null = null;
+    const pedido = texto("anticipo_id");
+    if (pedido && origen !== "factura") {
+      const { data: a } = await sb.from("anticipo").select("id, usuario_id, estado").eq("id", pedido).maybeSingle();
+      if (!a || a.usuario_id !== u.id || a.estado !== "entregado") return error("Ese anticipo no está abierto a tu nombre. Elige otro o déjalo en blanco.");
+      anticipoId = a.id;
+    }
     const { error: e } = await sb.from("costo").insert({
       proyecto_id: proyectoId,
       partida_id: texto("partida_id"),
@@ -57,6 +65,8 @@ export async function POST(req: Request) {
       proveedor: texto("proveedor"),
       nit: texto("nit") ?? prov?.nit ?? null,
       proveedor_id: prov?.id ?? null,
+      anticipo_id: anticipoId,
+      reembolsable: origen === "viatico" && !anticipoId,
       documento: texto("documento"),
       concepto,
       valor,

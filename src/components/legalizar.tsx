@@ -13,8 +13,9 @@ const MAX_MB = 15;
 
 // Soporte (foto o PDF) → la IA prellena → la persona revisa y envía.
 // En el celular ocupa una columna; en el computador, soporte a la izquierda y datos a la derecha.
-export default function Legalizar({ proyectos, categorias, sinDocumento, escritorio }: {
+export default function Legalizar({ proyectos, categorias, sinDocumento, escritorio, anticipos = [] }: {
   proyectos: { id: string; nombre: string }[]; categorias: { id: number; nombre: string }[]; sinDocumento: boolean; escritorio?: boolean;
+  anticipos?: { id: string; nombre: string; proyecto_id: string | null }[];
 }) {
   const router = useRouter();
   const camara = useRef<HTMLInputElement>(null);
@@ -25,6 +26,7 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
   const [lectura, setLectura] = useState<Lectura | null>(null);
   const [proyecto, setProyecto] = useState(proyectos.length === 1 ? proyectos[0].id : "");
   const [origen, setOrigen] = useState("viatico");
+  const [anticipo, setAnticipo] = useState(anticipos.length === 1 ? anticipos[0].id : "");
   const [leyendo, setLeyendo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [encima, setEncima] = useState(false);
@@ -74,6 +76,7 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
     fd.set("soporte", archivo);
     fd.set("origen", origen);
     fd.set("proyecto_id", proyecto);
+    if (anticipo && origen !== "tarjeta") fd.set("anticipo_id", anticipo);
     for (const [k, v] of Object.entries(datos)) fd.set(k, v);
     if (lectura) fd.set("lectura_ia", JSON.stringify(lectura));
     try {
@@ -160,6 +163,14 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
             <option value="tarjeta">Tarjeta corporativa</option>
           </select>
         </label>
+        {origen !== "tarjeta" && anticipos.length > 0 && (
+          <label className="etiqueta-campo sm:col-span-2">Se descuenta de
+            <select className="campo" value={anticipo} onChange={(e) => setAnticipo(e.target.value)}>
+              <option value="">{origen === "viatico" ? "Lo pagué yo: me lo reembolsan" : "Ningún anticipo"}</option>
+              {anticipos.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
+            </select>
+          </label>
+        )}
         <label className="etiqueta-campo">Valor total<input className="campo" type="number" inputMode="numeric" min="1" required {...campo("valor")} /></label>
         <label className="etiqueta-campo sm:col-span-2">Concepto<input className="campo" required {...campo("concepto")} placeholder="Ej. almuerzo del equipo de montaje" /></label>
         <label className="etiqueta-campo sm:col-span-2">Categoría

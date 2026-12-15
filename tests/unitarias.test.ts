@@ -211,3 +211,11 @@ test("cierre: bloqueos y advertencias", async () => {
   assert.deepEqual(r2.bloqueos, []);
   assert.equal(r2.advertencias.length, 2);
 });
+
+test("anticipos: saldo, reintegro y saldo a favor", async () => {
+  const { saldoAnticipo } = await import("../src/lib/anticipos.ts");
+  const s1 = saldoAnticipo(1000, [{ valor: 600, estado: "aprobado" }, { valor: 100, estado: "pendiente" }, { valor: 900, estado: "rechazado" }]);
+  assert.deepEqual(s1, { legalizado: 600, enRevision: 100, saldo: 300, porReintegrar: 300, aFavor: 0 });
+  const s2 = saldoAnticipo(500, [{ valor: 650, estado: "aprobado" }]);
+  assert.equal(s2.aFavor, 150);
+});

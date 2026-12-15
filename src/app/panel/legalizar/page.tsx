@@ -12,7 +12,7 @@ export default async function PaginaLegalizar() {
   return (
     <main className="entrada flex flex-col gap-6">
       <Encabezado titulo="Legalizar gasto" detalle="Adjunta la factura o el recibo. La IA llena los datos y tú los revisas antes de enviarlos a contabilidad." />
-      <Legalizar escritorio proyectos={d.proyectos} categorias={d.categorias} sinDocumento={!u.documento} />
+      <Legalizar escritorio proyectos={d.proyectos} categorias={d.categorias} sinDocumento={!u.documento} anticipos={d.anticipos} />
       <MisLegalizaciones costos={d.mias} />
     </main>
   );

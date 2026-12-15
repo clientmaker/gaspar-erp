@@ -9,7 +9,7 @@ Orden de construcción; cada módulo se publica por separado (migración en loca
 | 3 | Ingresos del proyecto: facturas al cliente, anticipos, cartera; P&G del proyecto | publicado |
 | 4 | Cierre del proyecto: acta, provisionar o liberar saldos de OC, utilidad final, aprobaciones | publicado |
 | 5 | Horas del equipo con costo por hora (costo de equipo aparte del margen) | publicado (el costo por hora de cada persona se define en Usuarios; pendiente que Gaspar lo entregue) |
-| 6 | Anticipos y reembolsos a empleados con aprobación y legalización contra el anticipo | pendiente |
+| 6 | Anticipos y reembolsos a empleados con aprobación y legalización contra el anticipo | publicado |
 | 7 | NPS al cierre con enlace público para el contacto del cliente | pendiente |
 | 8 | Resultados del evento (manual, CSV, API) e informe del proyecto en PDF | pendiente |
 | 9 | Embudo comercial | pendiente |

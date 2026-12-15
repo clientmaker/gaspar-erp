@@ -19,6 +19,9 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const { count: porEmitir } = puede(u, "facturarCliente")
     ? await supabaseAdmin().from("factura_cliente").select("id", { count: "exact", head: true }).eq("estado", "solicitada")
     : { count: 0 };
+  const { count: porAprobarAnt } = revisa
+    ? await supabaseAdmin().from("anticipo").select("id", { count: "exact", head: true }).eq("estado", "solicitado").neq("usuario_id", u.id)
+    : { count: 0 };
   const enlaces: Enlace[] = [
     ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
     { href: "/panel/proyectos", texto: "Proyectos", icono: "proyectos" },
@@ -29,6 +32,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
       { href: "/panel/proveedores", texto: "Proveedores", icono: "proveedores" as const },
     ] : []),
     ...(puede(u, "registrarHoras") ? [{ href: "/panel/horas", texto: "Horas", icono: "horas" as const }] : []),
+    ...(puede(u, "legalizar") || puede(u, "registrarFactura") ? [{ href: "/panel/anticipos", texto: "Anticipos", icono: "anticipos" as const, contador: porAprobarAnt ?? 0 }] : []),
     ...(puede(u, "legalizar") ? [{ href: "/panel/legalizar", texto: "Legalizar gasto", icono: "campo" as const }] : []),
     ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración contable", icono: "configuracion" as const, grupo: "admin" as const }] : []),
     ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const, grupo: "admin" as const }] : []),
