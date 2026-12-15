@@ -219,3 +219,17 @@ test("anticipos: saldo, reintegro y saldo a favor", async () => {
   const s2 = saldoAnticipo(500, [{ valor: 650, estado: "aprobado" }]);
   assert.equal(s2.aFavor, 150);
 });
+
+test("resultados: CSV de indicadores y de registros", async () => {
+  const { leerCsv, cumplimiento } = await import("../src/lib/resultados.ts");
+  const a = leerCsv("Indicador;Valor;Meta\nLeads;1.250;1.000\nVisitas;3.400,5;\n");
+  assert.equal(a.tipo, "indicadores");
+  if (a.tipo === "indicadores") {
+    assert.deepEqual(a.filas[0], { nombre: "Leads", valor: 1250, meta: 1000 });
+    assert.equal(a.filas[1].valor, 3400.5);
+    assert.equal(a.filas[1].meta, null);
+  }
+  const b = leerCsv("﻿nombre_completo,correo,telefono\nAna,a@x.co,300\nLuis,l@x.co,301\n");
+  assert.deepEqual(b, { tipo: "registros", total: 2, columnas: ["nombre_completo", "correo", "telefono"] });
+  assert.equal(cumplimiento(1250, 1000), 1.25);
+});

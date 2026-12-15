@@ -11,7 +11,7 @@ Orden de construcción; cada módulo se publica por separado (migración en loca
 | 5 | Horas del equipo con costo por hora (costo de equipo aparte del margen) | publicado (el costo por hora de cada persona se define en Usuarios; pendiente que Gaspar lo entregue) |
 | 6 | Anticipos y reembolsos a empleados con aprobación y legalización contra el anticipo | publicado |
 | 7 | NPS al cierre con enlace público para el contacto del cliente | publicado (envío automático apagado por defecto; se enciende en Configuración del sistema) |
-| 8 | Resultados del evento (manual, CSV, API) e informe del proyecto en PDF | pendiente |
+| 8 | Resultados del evento (manual, CSV, API) e informe del proyecto en PDF | publicado |
 | 9 | Embudo comercial | pendiente |
 | 10 | Tablero de socios | pendiente |
 | 11 | Conciliación con Siigo por centro de costo | pendiente |

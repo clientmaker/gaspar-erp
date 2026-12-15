@@ -1,6 +1,6 @@
 import { nombresProveedores } from "@/lib/terceros";
 import { notFound } from "next/navigation";
-import { Banknote, Calculator, Check, ClipboardCheck, FileText, HandCoins, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
+import { Banknote, BarChart3, Calculator, Check, ClipboardCheck, FileText, HandCoins, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede, usuarioActual } from "@/lib/supabase/server";
 import { resumen, totalCosto } from "@/lib/presupuesto";
@@ -19,6 +19,8 @@ import { avisosTope } from "@/lib/sobrecosto";
 import Costos from "./costos";
 import Facturacion from "./facturacion";
 import Cierre from "./cierre";
+import Resultados from "./resultados";
+import { env } from "@/lib/env";
 import EncuestaProyecto from "./encuesta";
 import { enlaceEncuesta, prepararEncuesta } from "@/lib/encuestas";
 import { datosCierre } from "@/lib/cierre-datos";
@@ -88,6 +90,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     ...(verDinero && p.estado !== "propuesta" ? [{ clave: "ordenes", texto: "Órdenes de compra", icono: ShoppingCart, contador: ocs.filter((o) => o.estado === "borrador").length || undefined }] : []),
     { clave: "costos", texto: "Costos reales", icono: Receipt, contador: pendientes || undefined },
     ...(verDinero && facturable ? [{ clave: "facturacion", texto: "Facturación", icono: HandCoins, contador: facturas.filter((f) => f.estado === "solicitada").length || undefined }] : []),
+    ...(facturable ? [{ clave: "resultados", texto: "Resultados", icono: BarChart3 }] : []),
     ...(verDinero && ["ejecutado", "cerrado"].includes(p.estado) ? [{ clave: "cierre", texto: "Cierre", icono: ClipboardCheck }] : []),
     { clave: "bitacora", texto: "Bitácora", icono: Wallet },
   ];
@@ -180,6 +183,15 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
       {activa === "ordenes" && verDinero && (
         <Ordenes proyectoId={id} enProduccion={["aprobado", "ejecutado"].includes(p.estado)} ordenes={ocs} puedeGestionar={puede(u, "aprobarProyecto")} sinOrden={sinOrden} />
       )}
+
+      {activa === "resultados" && (await (async () => {
+        const { data: ind } = await sb.from("indicador_evento").select("id, nombre, valor, meta, unidad, fuente").eq("proyecto_id", id).order("orden");
+        const edita = puede(u, "registrarResultados") && p.estado !== "cerrado";
+        return (
+          <Resultados id={id} edita={edita} token={edita ? p.token_resultados : null} urlApi={`${env.appUrl}/api/resultados`}
+            inicial={(ind ?? []).map((x) => ({ ...x, valor: +x.valor, meta: x.meta === null ? null : +x.meta }))} />
+        );
+      })())}
 
       {activa === "cierre" && verDinero && (await (async () => {
         const d = await datosCierre(id);
