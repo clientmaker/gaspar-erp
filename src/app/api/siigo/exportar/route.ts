@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     return new Response(buf, {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": `attachment; filename="siigo-comprobantes-${new Date().toISOString().slice(0, 10)}.xlsx"`,
+        "Content-Disposition": `attachment; filename="comprobantes-contables-${new Date().toISOString().slice(0, 10)}.xlsx"`,
         "X-Costos-Exportados": String(r.incluidos.length),
         "X-Costos-Con-Error": String(r.errores.length),
       },

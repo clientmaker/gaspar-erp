@@ -75,7 +75,7 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
       </td>
       <td className="num whitespace-nowrap font-semibold">{cop(c.valor)}</td>
       <td className="whitespace-nowrap">
-        {c.exportado ? <span className="etiqueta etiqueta-oscuro">En Siigo</span> : editable && c.estado === "pendiente" ? (
+        {c.exportado ? <span className="etiqueta etiqueta-oscuro">Exportado</span> : editable && c.estado === "pendiente" ? (
           <div className="flex gap-1">
             <button className="btn px-2 py-1 text-xs" disabled={ocupado} onClick={() => cambiar({ estado: "aprobado" })}>Aprobar</button>
             <button className="btn btn-secundario px-2 py-1 text-xs" disabled={ocupado} onClick={() => { const m = prompt("¿Por qué rechazas este gasto? Quien lo legalizó verá este motivo."); if (m?.trim()) cambiar({ estado: "rechazado", motivo: m }); }}>Rechazar</button>

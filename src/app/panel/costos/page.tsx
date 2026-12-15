@@ -39,7 +39,7 @@ export default async function Costos() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {revisa && <Indicador icono={ClipboardCheck} tono="azul" titulo="Por revisar" valor={String(pendientes?.length ?? 0)} detalle={cop((pendientes ?? []).reduce((s, c) => s + +c.valor, 0))} />}
-        {exporta && <Indicador icono={FileSpreadsheet} tono="morado" titulo="Listos para Siigo" valor={String(previa.incluidos.length)} detalle={`${exportables.length} aprobados · ${cop(totalExportable)}`} />}
+        {exporta && <Indicador icono={FileSpreadsheet} tono="morado" titulo="Listos para exportar" valor={String(previa.incluidos.length)} detalle={`${exportables.length} aprobados · ${cop(totalExportable)}`} />}
         {exporta && <Indicador icono={History} tono="oscuro" titulo="Exportaciones" valor={String(lotes?.length ?? 0)} detalle="Últimas 10" />}
       </div>
 
@@ -75,9 +75,9 @@ export default async function Costos() {
       )}
 
       {exporta && (
-        <Seccion sinRelleno titulo="Exportar a Siigo"
+        <Seccion sinRelleno titulo="Exportar a contabilidad"
           detalle={`${exportables.length} costos aprobados sin exportar · ${cop(totalExportable)}${previa.errores.length ? ` · ${previa.errores.length} no están listos y quedan por fuera` : ""}`}>
-          {exportables.length === 0 ? <Vacio icono={FileSpreadsheet} titulo="Nada por exportar" texto="Aquí aparecen los costos aprobados hasta que se exportan a Siigo." /> : (
+          {exportables.length === 0 ? <Vacio icono={FileSpreadsheet} titulo="Nada por exportar" texto="Aquí aparecen los costos aprobados hasta que se exportan a contabilidad." /> : (
             <>
               <div className="overflow-x-auto">
                 <table className="tabla min-w-[800px]">

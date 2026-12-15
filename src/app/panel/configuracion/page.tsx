@@ -15,7 +15,7 @@ export default async function Configuracion() {
   ]);
   return (
     <main className="entrada flex flex-col gap-6">
-      <Encabezado titulo="Configuración contable" detalle="Cuentas de Siigo que usa la exportación de comprobantes. Las define contabilidad." />
+      <Encabezado titulo="Configuración contable" detalle="Cuentas contables que usa la exportación de comprobantes. Las define contabilidad." />
       <Formulario categorias={cats} origenes={(origenes ?? []).map((o) => ({ ...o, nombre: ORIGENES[o.origen] ?? o.origen }))} />
     </main>
   );

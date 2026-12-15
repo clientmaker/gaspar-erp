@@ -12,7 +12,7 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
   const completos = tipos.every((t) => Number(consecutivos[t]) > 0);
 
   async function exportar() {
-    if (!confirm(`¿Exportar ${listos} costos a Siigo? Quedan marcados como exportados y ya no se pueden editar.`)) return;
+    if (!confirm(`¿Exportar ${listos} costos a contabilidad? Quedan marcados como exportados y ya no se pueden editar.`)) return;
     setError(null);
     setOcupado(true);
     try {
@@ -21,11 +21,11 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ consecutivos: Object.fromEntries(tipos.map((t) => [t, Number(consecutivos[t])])) }),
       });
-      if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error || "No pudimos generar el archivo para Siigo. Intenta de nuevo en un momento.");
+      if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error || "No pudimos generar el archivo de comprobantes. Intenta de nuevo en un momento.");
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a");
       a.href = url;
-      a.download = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") ?? "")?.[1] ?? "siigo.xlsx";
+      a.download = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") ?? "")?.[1] ?? "comprobantes-contables.xlsx";
       a.click();
       URL.revokeObjectURL(url);
       router.refresh();
@@ -45,7 +45,7 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
           <input aria-label={`Consecutivo del comprobante ${t}`} type="number" min="1" className="campo w-48" value={consecutivos[t] ?? ""} onChange={(e) => setConsecutivos({ ...consecutivos, [t]: e.target.value })} />
         </label>
       ))}
-      <button className="btn" disabled={!completos || ocupado} onClick={exportar}>{ocupado ? "Generando archivo…" : `Exportar ${listos} costos a Siigo`}</button>
+      <button className="btn" disabled={!completos || ocupado} onClick={exportar}>{ocupado ? "Generando archivo…" : `Exportar ${listos} costos`}</button>
       {error && <p className="w-full text-sm text-error">{error}</p>}
     </div>
   );

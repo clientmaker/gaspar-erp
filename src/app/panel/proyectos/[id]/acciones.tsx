@@ -57,7 +57,7 @@ export default function Acciones(props: {
             className={b.peligro ? "btn btn-secundario" : "btn"}
             disabled={ocupado}
             onClick={() => {
-              if (b.a === "aprobado" && !(codigo && centro)) return setError("Para pasar a producción, asigna antes el código del proyecto y el centro de costo en Resumen, en Datos para Siigo.");
+              if (b.a === "aprobado" && !(codigo && centro)) return setError("Para pasar a producción, asigna antes el código del proyecto y el centro de costo en Resumen, en Datos contables.");
               guardar({ estado: b.a, ...(cambioCodigo ? { codigo, centro_costo: centro } : {}) }, b.confirmar);
             }}
           >
@@ -72,8 +72,8 @@ export default function Acciones(props: {
             <input aria-label="Código del proyecto" className="campo w-48" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
           </label>
           <label className="flex flex-col">
-            <span className="text-xs text-suave">Centro de costo en Siigo</span>
-            <input aria-label="Centro de costo en Siigo" className="campo w-32" value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="2026-54" />
+            <span className="text-xs text-suave">Centro de costo</span>
+            <input aria-label="Centro de costo" className="campo w-32" value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="2026-54" />
           </label>
           {cambioCodigo && <button className="btn" disabled={ocupado} onClick={() => guardar({ codigo, centro_costo: centro })}>Guardar datos</button>}
         </div>

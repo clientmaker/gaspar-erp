@@ -46,7 +46,7 @@ export function revisar(proyectos: ProyectoRevision[], hoy: string): Senal[] {
       add("propuesta_sin_respuesta", "media", `La propuesta lleva ${dias(p.presentado_en, hoy)} días presentada sin respuesta del cliente.`);
     }
     if (p.estado === "aprobado") {
-      if (!p.codigo || !p.centro_costo) add("sin_centro_costo", "alta", "Está aprobado y no tiene código de proyecto o centro de costo en Siigo.");
+      if (!p.codigo || !p.centro_costo) add("sin_centro_costo", "alta", "Está aprobado y no tiene código de proyecto o centro de costo.");
       if (p.partidas === 0) add("sin_presupuesto", "alta", "Está aprobado y no tiene presupuesto cargado.");
       if (p.fecha_inicio) {
         const faltan = -dias(p.fecha_inicio, hoy);

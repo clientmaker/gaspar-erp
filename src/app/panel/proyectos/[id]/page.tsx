@@ -119,7 +119,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
                 {p.notas && <Dato ancho t="Notas" v={p.notas} />}
               </dl>
             </Seccion>
-            <Seccion titulo="Datos para Siigo" detalle="Los asigna el controller al aprobar el proyecto">
+            <Seccion titulo="Datos contables" detalle="Los asigna el controller al aprobar el proyecto">
               <Acciones modo="codigo" id={id} estado={p.estado} codigo={p.codigo} centroCosto={p.centro_costo} puedeAprobar={puede(u, "aprobarProyecto")} puedeCambiar={puede(u, "cambiarEstado")} />
             </Seccion>
           </div>

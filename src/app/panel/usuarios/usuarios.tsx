@@ -37,7 +37,7 @@ export default function Usuarios({ usuarios, roles, yo }: { usuarios: U[]; roles
       <form onSubmit={crear} className="tarjeta grid gap-2 p-4 md:grid-cols-5">
         <input aria-label="Nombre" name="nombre" className="campo" placeholder="Nombre" required />
         <input aria-label="Correo" name="correo" type="email" className="campo" placeholder="Correo" required />
-        <input aria-label="Cédula" name="documento" className="campo" placeholder="Cédula (para Siigo)" />
+        <input aria-label="Cédula" name="documento" className="campo" placeholder="Cédula (para contabilidad)" />
         <select aria-label="Rol" name="rol" className="campo" required defaultValue="">
           <option value="" disabled>Rol</option>
           {Object.entries(roles).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
