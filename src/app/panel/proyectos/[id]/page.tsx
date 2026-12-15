@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { Banknote, Calculator, Check, FileText, Receipt, TrendingUp, Wallet } from "lucide-react";
+import { Banknote, Calculator, Check, FileText, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede, usuarioActual } from "@/lib/supabase/server";
-import { resumen } from "@/lib/presupuesto";
+import { resumen, totalCosto } from "@/lib/presupuesto";
 import { categorias } from "@/lib/datos";
 import { cop, fecha, pct, rango } from "@/lib/formato";
 import type { Ficha } from "@/lib/ficha";
@@ -11,6 +11,8 @@ import { Encabezado, Indicador, Seccion } from "@/components/ui";
 import Entrevista from "./entrevista";
 import Acciones from "./acciones";
 import Presupuesto from "./presupuesto";
+import Ordenes from "./ordenes";
+import { ordenes } from "@/lib/ordenes";
 import { configSistema, tolerancia } from "@/lib/config";
 import { avisosTope } from "@/lib/sobrecosto";
 import Costos from "./costos";
@@ -48,13 +50,16 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(50),
     categorias(),
   ]);
-  const [{ data: cotizaciones }, cfg, avisos] = await Promise.all([
+  const [{ data: cotizaciones }, cfg, avisos, ocs] = await Promise.all([
     sb.from("cotizacion").select("id, proveedor, archivo_path").eq("proyecto_id", id),
     configSistema(),
     avisosTope((costos ?? []).filter((c) => c.estado === "pendiente").map((c) => ({ id: c.id, proyecto_id: id, partida_id: c.partida_id, valor: +c.valor }))),
+    ordenes({ proyectoId: id }),
   ]);
+  const enOrden = new Set(ocs.filter((o) => o.estado !== "anulada").flatMap((o) => o.items.map((i) => i.partida_id)));
   const pp = (partidas ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario, tope_costo: x.tope_costo === null ? null : +x.tope_costo }));
   const cc = (costos ?? []).map((x) => ({ ...x, valor: +x.valor }));
+  const sinOrden = ocs.length ? pp.filter((x) => totalCosto(x) > 0 && !enOrden.has(x.id)).map((x) => x.concepto) : [];
   const r = resumen(pp, cc, +p.gestion_pct, +p.iva_pct);
   const verDinero = puede(u, "verPresupuesto");
   const editable = puede(u, "editarPresupuesto") && !["cerrado", "perdido"].includes(p.estado);
@@ -63,6 +68,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const pestanas = [
     { clave: "resumen", texto: "Resumen", icono: FileText },
     ...(verDinero ? [{ clave: "presupuesto", texto: "Presupuesto", icono: Calculator, contador: pp.length }] : []),
+    ...(verDinero && p.estado !== "propuesta" ? [{ clave: "ordenes", texto: "Órdenes de compra", icono: ShoppingCart, contador: ocs.filter((o) => o.estado === "borrador").length || undefined }] : []),
     { clave: "costos", texto: "Costos reales", icono: Receipt, contador: pendientes || undefined },
     { clave: "bitacora", texto: "Bitácora", icono: Wallet },
   ];
@@ -149,6 +155,10 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
           puedeCotizar={editable}
           fijado={p.costo_aprobado !== null}
         />
+      )}
+
+      {activa === "ordenes" && verDinero && (
+        <Ordenes proyectoId={id} enProduccion={["aprobado", "ejecutado"].includes(p.estado)} ordenes={ocs} puedeGestionar={puede(u, "aprobarProyecto")} sinOrden={sinOrden} />
       )}
 
       {activa === "costos" && (

@@ -21,4 +21,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/panel/:path*", "/campo/:path*", "/api/:path*"] };
+export const config = { matcher: ["/panel/:path*", "/campo/:path*", "/oc/:path*", "/api/:path*"] };

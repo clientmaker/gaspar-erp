@@ -1,5 +1,6 @@
 import { conPermiso, error, json, leerJson, bitacora, confirmar } from "@/lib/api";
 import { configSistema } from "@/lib/config";
+import { generarBorradores } from "@/lib/ordenes";
 import { partidasSinCosto, resumen, totalCosto } from "@/lib/presupuesto";
 import { cop, pct } from "@/lib/formato";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -30,6 +31,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() };
     let topes: string | null = null;
     let bajoMargen: string | null = null;
+    let ordenesTras = false;
 
     for (const c of CAMPOS_EDITABLES) if (c in b) cambios[c] = b[c] === "" ? null : b[c];
 
@@ -70,6 +72,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
         cambios.costo_aprobado = r.costoPresupuestado;
         cambios.margen_aprobado = Math.round(r.margenPresupuestado * 10000) / 10000;
         topes = `Topes fijados: costo aprobado ${cop(r.costoPresupuestado)}, margen ${pct(r.margenPresupuestado)}.`;
+        ordenesTras = true;
       }
       cambios.estado = nuevo;
       if (nuevo === "aprobado") cambios.aprobado_en = new Date().toISOString();
@@ -79,6 +82,10 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const { error: e } = await sb.from("proyecto").update(cambios).eq("id", id);
     if (e) return error(e.code === "23505" ? "Ya existe otro proyecto con ese código." : "No pudimos guardar.", e.code === "23505" ? 409 : 500);
     if (cambios.estado) await bitacora(id, "estado", `Pasó a "${ESTADOS[cambios.estado as string]}".${topes ? ` ${topes}` : ""}`, u.id);
+    if (ordenesTras) {
+      const oc = await generarBorradores(id, u.id);
+      if (oc.creadas) await bitacora(id, "orden", `Quedaron ${oc.creadas === 1 ? "una orden de compra" : `${oc.creadas} órdenes de compra`} en borrador, una por proveedor.`, u.id);
+    }
     if (bajoMargen) await bitacora(id, "margen", `${u.nombre} aprobó el proyecto bajo el margen mínimo. ${bajoMargen}`, u.id);
     if (cambios.codigo !== undefined || cambios.centro_costo !== undefined) await bitacora(id, "nota", `Código ${cambios.codigo ?? p.codigo ?? "—"} · centro de costo ${cambios.centro_costo ?? p.centro_costo ?? "—"}.`, u.id);
     return json({ ok: true });

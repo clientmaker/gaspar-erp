@@ -29,6 +29,12 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
   const [tolPct, setTolPct] = useState(aPct(inicial.tolerancia_pct));
   const [tolValor, setTolValor] = useState(inicial.tolerancia_valor);
   const [dias, setDias] = useState(Object.fromEntries(ALERTAS.map((a) => [a.clave, String(inicial[a.clave])])) as Record<string, string>);
+  const [empresa, setEmpresa] = useState({
+    empresa_razon_social: inicial.empresa_razon_social ?? "",
+    empresa_nit: inicial.empresa_nit ?? "",
+    empresa_direccion: inicial.empresa_direccion ?? "",
+    oc_condiciones: inicial.oc_condiciones ?? "",
+  });
   const [tope, setTope] = useState(1_000_000);
   const [factura, setFactura] = useState(1_200_000);
   const [guardando, setGuardando] = useState(false);
@@ -47,6 +53,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
         tolerancia_pct: dePct(tolPct) ?? 0,
         tolerancia_valor: tolValor,
         ...Object.fromEntries(Object.entries(dias).map(([k, v]) => [k, Number(v)])),
+        ...empresa,
       });
       setAviso({ ok: true, texto: "Configuración guardada. Rige desde ya para aprobaciones y costos, y desde el próximo tablero para las alertas." });
       router.refresh();
@@ -116,6 +123,27 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
                 <span className="text-xs font-normal">{a.ayuda}</span>
               </label>
             ))}
+          </div>
+        </Seccion>
+
+        <Seccion titulo="Órdenes de compra" detalle="Datos de Gaspar que van en el encabezado y las condiciones que ve el proveedor.">
+          <div className="grid gap-4 md:grid-cols-3">
+            <label className="etiqueta-campo">
+              Razón social
+              <input className="campo" value={empresa.empresa_razon_social} placeholder="Gaspar Experiential" onChange={(e) => setEmpresa({ ...empresa, empresa_razon_social: e.target.value })} />
+            </label>
+            <label className="etiqueta-campo">
+              NIT
+              <input className="campo" value={empresa.empresa_nit} placeholder="Pendiente" onChange={(e) => setEmpresa({ ...empresa, empresa_nit: e.target.value })} />
+            </label>
+            <label className="etiqueta-campo">
+              Dirección
+              <input className="campo" value={empresa.empresa_direccion} placeholder="Pendiente" onChange={(e) => setEmpresa({ ...empresa, empresa_direccion: e.target.value })} />
+            </label>
+            <label className="etiqueta-campo md:col-span-3">
+              Condiciones de la orden
+              <textarea className="campo min-h-24" value={empresa.oc_condiciones} placeholder="Plazo de pago, documentos que debe adjuntar la factura, a dónde enviarla…" onChange={(e) => setEmpresa({ ...empresa, oc_condiciones: e.target.value })} />
+            </label>
           </div>
         </Seccion>
 

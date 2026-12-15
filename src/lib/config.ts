@@ -12,6 +12,10 @@ export type ConfigSistema = {
   dias_evento_proximo: number;
   dias_cierre: number;
   dias_legalizacion: number;
+  empresa_razon_social: string | null;
+  empresa_nit: string | null;
+  empresa_direccion: string | null;
+  oc_condiciones: string | null;
   actualizado_en: string | null;
   actualizado_por: string | null;
 };
@@ -26,6 +30,10 @@ export const CONFIG_BASE: ConfigSistema = {
   dias_evento_proximo: 7,
   dias_cierre: 30,
   dias_legalizacion: 3,
+  empresa_razon_social: null,
+  empresa_nit: null,
+  empresa_direccion: null,
+  oc_condiciones: null,
   actualizado_en: null,
   actualizado_por: null,
 };

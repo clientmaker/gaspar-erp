@@ -34,6 +34,9 @@ export async function PATCH(req: Request) {
       if (!(Number.isInteger(n) && n >= 1 && n <= 365)) return error("Los días de las alertas deben ser un número entero entre 1 y 365.");
       cambios[d] = n;
     }
+    for (const t of ["empresa_razon_social", "empresa_nit", "empresa_direccion", "oc_condiciones"] as const) {
+      if (t in b) cambios[t] = String(b[t] ?? "").trim().slice(0, 2000) || null;
+    }
     const { error: e } = await supabaseAdmin().from("config_sistema").update(cambios).eq("id", true);
     if (e) return error("No pudimos guardar la configuración. Intenta de nuevo en un momento.", 500);
     return json({ ok: true });

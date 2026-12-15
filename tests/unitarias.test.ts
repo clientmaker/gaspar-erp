@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resumen, totalCliente, totalCosto, realPorPartida, evaluarSobrecosto, partidasSinCosto } from "../src/lib/presupuesto.ts";
+import { resumen, totalCliente, totalCosto, realPorPartida, evaluarSobrecosto, partidasSinCosto, agruparPorProveedor, cruceOrden } from "../src/lib/presupuesto.ts";
 import { FICHA_VACIA, asegurarFaltantes, faltantes, fichaCompleta, unirFicha } from "../src/lib/ficha.ts";
 import { filasSiigo, COLUMNAS_SIIGO, type CostoExportable } from "../src/lib/siigo.ts";
 import { revisar, type ProyectoRevision } from "../src/lib/senales.ts";
@@ -137,4 +137,24 @@ test("partidas vendidas sin costo bloquean el paso a producción", () => {
     { cantidad: 1, dias: 1, valor_unitario: 0, costo_unitario: 0 },
   ];
   assert.equal(partidasSinCosto(ps).length, 1);
+});
+
+test("órdenes de compra: una por proveedor y su saldo por facturar", () => {
+  const ps = [
+    { id: "a", proveedor: "Hotel Las Américas", cantidad: 40, dias: 2, valor_unitario: 380_000, costo_unitario: 300_000 },
+    { id: "b", proveedor: "hotel las américas ", cantidad: 1, dias: 1, valor_unitario: 2_000_000, costo_unitario: 1_500_000 },
+    { id: "c", proveedor: "Audio Total", cantidad: 1, dias: 2, valor_unitario: 4_000_000, costo_unitario: 2_600_000 },
+    { id: "d", proveedor: null, cantidad: 1, dias: 1, valor_unitario: 1_000_000, costo_unitario: 500_000 },
+  ];
+  const g = agruparPorProveedor(ps);
+  assert.equal(g.length, 2);
+  assert.equal(g[0].partidas.length, 2);
+  const c = cruceOrden(
+    [{ partida_id: "a", valor_total: 24_000_000 }, { partida_id: "b", valor_total: 1_500_000 }],
+    [{ partida_id: "a", valor: 20_000_000, estado: "aprobado" }, { partida_id: "b", valor: 1_500_000, estado: "pendiente" }, { partida_id: "c", valor: 9, estado: "aprobado" }],
+  );
+  assert.equal(c.valor, 25_500_000);
+  assert.equal(c.facturado, 20_000_000);
+  assert.equal(c.porRevisar, 1_500_000);
+  assert.equal(c.saldo, 5_500_000);
 });

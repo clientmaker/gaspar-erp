@@ -144,3 +144,11 @@ a.tarjeta:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255
   .tarjeta, .segmento, .pestanas { background: #fff; }
   .vidrio-oscuro { background: var(--color-oscuro); }
 }
+
+/* Orden de compra imprimible: hoja blanca, colores exactos y sin el fondo de la app. */
+@media print {
+  @page { size: letter; margin: 12mm; }
+  body { background: #fff !important; }
+  body::before, body::after { display: none !important; }
+  .oc-hoja { max-width: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

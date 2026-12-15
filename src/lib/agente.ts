@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { proyectosConResumen } from "@/lib/datos";
 import { revisar, type Senal } from "@/lib/senales";
 import { configSistema, tolerancia } from "@/lib/config";
+import { codigoOrden, ordenes } from "@/lib/ordenes";
 import { pedirTexto } from "@/lib/ia/llamar";
 import { enviarCorreo } from "@/lib/correo";
 import { hoyBogota } from "@/lib/formato";
@@ -13,6 +14,7 @@ export async function generarTablero(): Promise<{ fecha: string; senales: Senal[
   const fecha = hoyBogota();
   const proyectos = await proyectosConResumen(["borrador", "propuesta", "aprobado", "ejecutado"]);
   const cfg = await configSistema();
+  const emitidas = await ordenes({ estado: "emitida" });
   const senales = revisar(
     proyectos.map((p) => ({
       ...p,
@@ -21,6 +23,7 @@ export async function generarTablero(): Promise<{ fecha: string; senales: Senal[
       costoReal: p.resumen.costoReal,
       margenPresupuestado: p.resumen.margenPresupuestado,
       margenReal: p.resumen.margenReal,
+      ordenesPorFacturar: emitidas.filter((o) => o.proyecto_id === p.id).map((o) => ({ codigo: codigoOrden(o.numero), proveedor: o.proveedor, saldo: o.cruce.saldo })),
     })),
     fecha,
     {

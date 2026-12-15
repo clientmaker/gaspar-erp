@@ -9,7 +9,8 @@ import RevisionCosto from "@/components/revision-costo";
 import { avisosTope } from "@/lib/sobrecosto";
 import Exportar from "./exportar";
 import { Encabezado, Indicador, Seccion, Vacio } from "@/components/ui";
-import { CheckCircle2, ClipboardCheck, FileSpreadsheet, History } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, FileSpreadsheet, History, ShoppingCart } from "lucide-react";
+import { codigoOrden, ordenes } from "@/lib/ordenes";
 
 export default async function Costos() {
   const u = (await usuarioActual())!;
@@ -28,6 +29,15 @@ export default async function Costos() {
     sb.from("exportacion_siigo").select("id, filas, creado_en, usuario(nombre)").order("creado_en", { ascending: false }).limit(10),
   ]);
 
+  // Provisiones: lo que falta por facturar de las órdenes emitidas en proyectos abiertos.
+  const [emitidas, { data: abiertos }] = await Promise.all([
+    ordenes({ estado: "emitida" }),
+    sb.from("proyecto").select("id, codigo, nombre").in("estado", ["aprobado", "ejecutado"]),
+  ]);
+  const nombreProyecto = new Map((abiertos ?? []).map((p) => [p.id, [p.codigo, p.nombre].filter(Boolean).join(" ")]));
+  const provisiones = emitidas.filter((o) => nombreProyecto.has(o.proyecto_id) && o.cruce.saldo > 0);
+  const totalProvision = provisiones.reduce((s, o) => s + o.cruce.saldo, 0);
+
   const avisos = revisa ? await avisosTope((pendientes ?? []).map((c) => ({ id: c.id, proyecto_id: c.proyecto_id, partida_id: c.partida_id, valor: +c.valor }))) : new Map();
 
   // Vista previa: qué costos quedarían por fuera y por qué. El consecutivo se pide al exportar.
@@ -40,9 +50,10 @@ export default async function Costos() {
     <main className="entrada flex flex-col gap-6">
       <Encabezado titulo="Costos" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a contabilidad." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {revisa && <Indicador icono={ClipboardCheck} tono="azul" titulo="Por revisar" valor={String(pendientes?.length ?? 0)} detalle={cop((pendientes ?? []).reduce((s, c) => s + +c.valor, 0))} />}
         {exporta && <Indicador icono={FileSpreadsheet} tono="morado" titulo="Listos para exportar" valor={String(previa.incluidos.length)} detalle={`${exportables.length} aprobados · ${cop(totalExportable)}`} />}
+        <Indicador icono={ShoppingCart} tono="verde" titulo="Por facturar" valor={cop(totalProvision)} detalle={`${provisiones.length} ${provisiones.length === 1 ? "orden emitida" : "órdenes emitidas"} con saldo`} />
         {exporta && <Indicador icono={History} tono="oscuro" titulo="Exportaciones" valor={String(lotes?.length ?? 0)} detalle="Últimas 10" />}
       </div>
 
@@ -75,6 +86,28 @@ export default async function Costos() {
               </table>
             </div>
           )}
+        </Seccion>
+      )}
+
+      {provisiones.length > 0 && (
+        <Seccion sinRelleno titulo="Provisiones de costo" detalle={`Órdenes de compra emitidas que aún no se han facturado completas · ${cop(totalProvision)}`}>
+          <div className="overflow-x-auto">
+            <table className="tabla min-w-[800px]">
+              <thead><tr><th>Proyecto</th><th>Orden</th><th>Proveedor</th><th className="num">Valor</th><th className="num">Facturado</th><th className="num">Por facturar</th></tr></thead>
+              <tbody>
+                {provisiones.map((o) => (
+                  <tr key={o.id}>
+                    <td><a href={`/panel/proyectos/${o.proyecto_id}?tab=ordenes`}>{nombreProyecto.get(o.proyecto_id)}</a></td>
+                    <td className="whitespace-nowrap tabular-nums">{codigoOrden(o.numero)}{o.numero_siigo ? <span className="text-suave"> · Siigo {o.numero_siigo}</span> : ""}</td>
+                    <td>{o.proveedor}</td>
+                    <td className="num">{cop(o.cruce.valor)}</td>
+                    <td className="num">{cop(o.cruce.facturado)}</td>
+                    <td className="num font-semibold text-primario">{cop(o.cruce.saldo)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Seccion>
       )}
 

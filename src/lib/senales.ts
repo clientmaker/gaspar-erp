@@ -45,6 +45,7 @@ export type ProyectoRevision = {
   pendientes: { valor: number; creado_en: string }[];
   costoAprobado?: number | null;           // tope total fijado al pasar a producción
   detallePartidas?: PartidaRevision[];
+  ordenesPorFacturar?: { codigo: string; proveedor: string; saldo: number }[];
 };
 
 export type Senal = {
@@ -110,6 +111,14 @@ export function revisar(proyectos: ProyectoRevision[], hoy: string, reglas: Regl
         add("sobrecosto", "alta", `El costo real (${pesos(p.costoReal)}) pasa el ${p.costoAprobado ? "tope aprobado" : "costo presupuestado"} (${pesos(tope)}) en ${porc(r.pct)}.`);
       } else if (p.margenReal < p.margenPresupuestado - 0.05 && p.costoReal > 0) {
         add("margen_bajo", "media", `La rentabilidad real va en ${(p.margenReal * 100).toFixed(1)} % contra ${(p.margenPresupuestado * 100).toFixed(1)} % presupuestada.`);
+      }
+    }
+    // Órdenes emitidas sin facturar completas cuando el evento ya terminó: hay que pedirle la factura al proveedor.
+    if (enProduccion && p.fecha_fin && dias(p.fecha_fin, hoy) > 0) {
+      const oc = (p.ordenesPorFacturar ?? []).filter((o) => o.saldo > 0);
+      if (oc.length) {
+        const total = oc.reduce((a, o) => a + o.saldo, 0);
+        add("ordenes_sin_factura", "media", `El evento terminó y faltan facturas por ${pesos(total)} de ${oc.length === 1 ? `la orden ${oc[0].codigo} (${oc[0].proveedor})` : `${oc.length} órdenes de compra`}.`);
       }
     }
     const viejas = p.pendientes.filter((x) => dias(x.creado_en, hoy) >= R.diasLegalizacion);
