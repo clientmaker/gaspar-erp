@@ -3,9 +3,16 @@
 // Requiere: SUPABASE_ACCESS_TOKEN, RESEND_API_KEY. Opcional: SUPABASE_ORG_ID, SUPABASE_PROJECT_REF (si ya existe),
 // CORREO_REMITENTE_DIRECCION (ej. no-responder@clientmaker.co), APP_URL.
 // Uso: node scripts/configurar-supabase.mjs
-// Al final imprime las variables para .env.local y Vercel (las llaves no se escriben en ningún archivo).
+// Al final guarda las llaves en .env.local (fuera del repo); no las imprime.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+
+// Agrega o reemplaza variables en .env.local sin tocar las demás.
+function guardarEnv(valores) {
+  const lineas = existsSync(".env.local") ? readFileSync(".env.local", "utf8").split(/\r?\n/).filter(Boolean) : [];
+  const fuera = lineas.filter((l) => !Object.keys(valores).some((k) => l.startsWith(`${k}=`)));
+  writeFileSync(".env.local", [...fuera, ...Object.entries(valores).map(([k, v]) => `${k}=${v}`)].join("\n") + "\n", { mode: 0o600 });
+}
 import { randomBytes } from "node:crypto";
 
 const API = "https://api.supabase.com/v1";
@@ -104,10 +111,13 @@ async function main() {
   const llaves = await api(`/projects/${ref}/api-keys?reveal=true`);
   const anon = llaves.find((k) => k.name === "anon")?.api_key;
   const service = llaves.find((k) => k.name === "service_role")?.api_key;
-  console.log("\nVariables:");
-  console.log(`NEXT_PUBLIC_SUPABASE_URL=https://${ref}.supabase.co`);
-  console.log(`NEXT_PUBLIC_SUPABASE_ANON_KEY=${anon}`);
-  console.log(`SUPABASE_SERVICE_ROLE_KEY=${service}`);
+  // Las llaves van a .env.local (fuera del repo) y no a la consola.
+  guardarEnv({
+    NEXT_PUBLIC_SUPABASE_URL: `https://${ref}.supabase.co`,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: anon,
+    SUPABASE_SERVICE_ROLE_KEY: service,
+  });
+  console.log(`Llaves de Supabase guardadas en .env.local (proyecto ${ref}).`);
 }
 
 main().catch((e) => {
