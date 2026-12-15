@@ -19,6 +19,8 @@ import { avisosTope } from "@/lib/sobrecosto";
 import Costos from "./costos";
 import Facturacion from "./facturacion";
 import Cierre from "./cierre";
+import EncuestaProyecto from "./encuesta";
+import { enlaceEncuesta, prepararEncuesta } from "@/lib/encuestas";
 import { datosCierre } from "@/lib/cierre-datos";
 import { horasProyecto } from "@/lib/horas";
 import { facturasCliente } from "@/lib/facturas";
@@ -187,7 +189,11 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
           ? { ingresos: foto.ingresos, costoReal: foto.costoReal, provisiones: foto.provisiones, liberado: foto.liberado, utilidad: foto.utilidad, margen: foto.margen, margenAprobado: d.margenAprobado, facturado: foto.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: foto.horas ?? 0, costoEquipo: foto.costoEquipo ?? 0, utilidadDespuesEquipo: foto.utilidadDespuesEquipo ?? foto.utilidad }
           : { ingresos: d.g.ingresos, costoReal: d.g.costoReal, provisiones: d.g.provisiones, liberado: d.liberado, utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado, facturado: d.ing.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: d.horas, costoEquipo: d.g.costoEquipo, utilidadDespuesEquipo: d.g.utilidadDespuesEquipo };
         const control = puede(u, "aprobarProyecto");
+        if (p.estado === "cerrado" && control) await prepararEncuesta(id, u.id);
+        const { data: enc } = await sb.from("encuesta").select("token, nombre, correo, enviada_en, respondida_en, nota, calidad, servicio, comentario").eq("proyecto_id", id).maybeSingle();
         return (
+          <div className="flex flex-col gap-6">
+          {p.estado === "cerrado" && <EncuestaProyecto id={id} puede={control} encuesta={enc ? { ...enc, enlace: enlaceEncuesta(enc.token) } : null} />}
           <Cierre
             id={id}
             estado={p.estado}
@@ -202,6 +208,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
             pg={pg}
             cerradoEn={p.estado === "cerrado" ? d.cerradoEn : null}
           />
+          </div>
         );
       })())}
 

@@ -17,6 +17,7 @@ export async function PATCH(req: Request) {
         cambios.margen_minimo = m;
       }
     }
+    if ("nps_automatico" in b) cambios.nps_automatico = !!b.nps_automatico;
     if ("bloquear_bajo_margen" in b) cambios.bloquear_bajo_margen = !!b.bloquear_bajo_margen;
     if ("tolerancia_pct" in b) {
       const t = Number(b.tolerancia_pct);

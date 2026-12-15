@@ -5,6 +5,8 @@ import { datosCierre } from "@/lib/cierre-datos";
 import { ROLES_CIERRE, type Aprobacion, type RolCierre } from "@/lib/cierre";
 import { codigoOrden } from "@/lib/ordenes";
 import { cop, pct, hoyBogota } from "@/lib/formato";
+import { configSistema } from "@/lib/config";
+import { enviarEncuesta, prepararEncuesta } from "@/lib/encuestas";
 
 async function guardarActa(proyectoId: string, cambios: Record<string, unknown>) {
   await supabaseAdmin().from("cierre_proyecto").upsert({ proyecto_id: proyectoId, ...cambios, actualizado_en: new Date().toISOString() });
@@ -67,6 +69,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     await supabaseAdmin().from("proyecto").update({ estado: "cerrado", cerrado_en: ahora, actualizado_en: ahora }).eq("id", id);
     const dif = d.margenAprobado !== null ? ` (aprobado ${pct(d.margenAprobado)})` : "";
     await bitacora(id, "estado", `${u.nombre} cerró el proyecto. Utilidad final ${cop(d.g.utilidad)}, margen ${pct(d.g.margen)}${dif}.${d.revision.advertencias.length ? ` Cerrado con observaciones: ${d.revision.advertencias.join(" ")}` : ""}`, u.id);
+    // Encuesta de satisfacción: queda lista y, si la configuración lo pide, sale de una vez.
+    const enc = await prepararEncuesta(id, u.id);
+    if (enc && (await configSistema()).nps_automatico) {
+      const r = await enviarEncuesta(enc.id);
+      if (r.ok) await bitacora(id, "encuesta", "Se envió la encuesta de satisfacción al cliente.", u.id);
+    }
     return json({ ok: true });
   });
 }

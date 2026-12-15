@@ -16,6 +16,7 @@ export type ConfigSistema = {
   empresa_nit: string | null;
   empresa_direccion: string | null;
   oc_condiciones: string | null;
+  nps_automatico: boolean;
   actualizado_en: string | null;
   actualizado_por: string | null;
 };
@@ -34,6 +35,7 @@ export const CONFIG_BASE: ConfigSistema = {
   empresa_nit: null,
   empresa_direccion: null,
   oc_condiciones: null,
+  nps_automatico: false,
   actualizado_en: null,
   actualizado_por: null,
 };

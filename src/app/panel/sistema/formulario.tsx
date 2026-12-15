@@ -26,6 +26,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
   const router = useRouter();
   const [margen, setMargen] = useState(aPct(inicial.margen_minimo));
   const [bloquear, setBloquear] = useState(inicial.bloquear_bajo_margen);
+  const [npsAuto, setNpsAuto] = useState(inicial.nps_automatico);
   const [tolPct, setTolPct] = useState(aPct(inicial.tolerancia_pct));
   const [tolValor, setTolValor] = useState(inicial.tolerancia_valor);
   const [dias, setDias] = useState(Object.fromEntries(ALERTAS.map((a) => [a.clave, String(inicial[a.clave])])) as Record<string, string>);
@@ -50,6 +51,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
       await enviar("/api/config/sistema", "PATCH", {
         margen_minimo: dePct(margen),
         bloquear_bajo_margen: bloquear,
+        nps_automatico: npsAuto,
         tolerancia_pct: dePct(tolPct) ?? 0,
         tolerancia_valor: tolValor,
         ...Object.fromEntries(Object.entries(dias).map(([k, v]) => [k, Number(v)])),
@@ -145,6 +147,13 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
               <textarea className="campo min-h-24" value={empresa.oc_condiciones} placeholder="Plazo de pago, documentos que debe adjuntar la factura, a dónde enviarla…" onChange={(e) => setEmpresa({ ...empresa, oc_condiciones: e.target.value })} />
             </label>
           </div>
+        </Seccion>
+
+        <Seccion titulo="Encuesta de satisfacción" detalle="Al cerrar un proyecto se prepara una encuesta corta para el contacto principal del cliente.">
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-1 accent-[var(--color-primario)]" checked={npsAuto} onChange={(e) => setNpsAuto(e.target.checked)} />
+            <span><b>Enviarla sola al cerrar el proyecto.</b><span className="block text-suave">Si está apagado, la encuesta queda lista en la pestaña Cierre y el controller decide cuándo enviarla.</span></span>
+          </label>
         </Seccion>
 
         <div className="flex flex-wrap items-center justify-end gap-3">
