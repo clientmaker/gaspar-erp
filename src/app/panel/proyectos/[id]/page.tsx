@@ -30,11 +30,10 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
     );
   }
 
-  const [{ data: partidas }, { data: costos }, { data: eventos }, { data: equipo }, cats] = await Promise.all([
+  const [{ data: partidas }, { data: costos }, { data: eventos }, cats] = await Promise.all([
     sb.from("partida").select("*").eq("proyecto_id", id).order("orden"),
     sb.from("costo").select("*, registrador:usuario!costo_registrado_por_fkey(nombre)").eq("proyecto_id", id).order("creado_en", { ascending: false }),
     sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(30),
-    sb.from("usuario").select("id, nombre, rol").eq("activo", true).order("nombre"),
     categorias(),
   ]);
   const pp = (partidas ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario }));
@@ -86,8 +85,8 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
         <Dato t="Ciudad y lugar" v={[p.ciudad, p.lugar].filter(Boolean).join(" · ") || "—"} />
         <Dato t="Contacto del cliente" v={p.contacto_cliente ?? "—"} />
         <Dato t="Condiciones de pago" v={p.condiciones_pago ?? "—"} />
-        <Dato t="Comercial" v={(p.comercial as { nombre: string } | null)?.nombre ?? "—"} />
-        <Dato t="Productor" v={(p.productor as { nombre: string } | null)?.nombre ?? "—"} />
+        <Dato t="Comercial" v={(p.comercial as unknown as { nombre: string } | null)?.nombre ?? "—"} />
+        <Dato t="Productor" v={(p.productor as unknown as { nombre: string } | null)?.nombre ?? "—"} />
         {p.notas && <div className="md:col-span-3"><Dato t="Notas" v={p.notas} /></div>}
         {propuestaUrl && <div><a href={propuestaUrl} target="_blank">Ver propuesta original</a></div>}
       </section>
@@ -110,7 +109,7 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
         costos={cc.map((c) => ({
           id: c.id, origen: c.origen, estado: c.estado, fecha: c.fecha, proveedor: c.proveedor, nit: c.nit, documento: c.documento,
           concepto: c.concepto, valor: c.valor, partida_id: c.partida_id, categoria_id: c.categoria_id, soporte_path: c.soporte_path,
-          motivo_rechazo: c.motivo_rechazo, exportado: !!c.exportacion_id, registrador: (c.registrador as { nombre: string } | null)?.nombre ?? null,
+          motivo_rechazo: c.motivo_rechazo, exportado: !!c.exportacion_id, registrador: (c.registrador as unknown as { nombre: string } | null)?.nombre ?? null,
         }))}
         partidas={pp.map((x) => ({ id: x.id, nombre: `${x.seccion} · ${x.concepto}` }))}
         categorias={cats}
@@ -122,11 +121,10 @@ export default async function Proyecto({ params }: { params: Promise<{ id: strin
         <h2 className="font-semibold">Bitácora</h2>
         <ul className="mt-2 space-y-1 text-sm">
           {(eventos ?? []).map((e) => (
-            <li key={e.id}><span className="text-suave">{fecha(e.creado_en)}</span> · {e.texto}{(e.usuario as { nombre: string } | null)?.nombre ? ` (${(e.usuario as { nombre: string }).nombre})` : ""}</li>
+            <li key={e.id}><span className="text-suave">{fecha(e.creado_en)}</span> · {e.texto}{(e.usuario as unknown as { nombre: string } | null)?.nombre ? ` (${(e.usuario as unknown as { nombre: string }).nombre})` : ""}</li>
           ))}
         </ul>
       </section>
-      {equipo && null}
     </main>
   );
 }
