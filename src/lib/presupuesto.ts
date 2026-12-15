@@ -122,3 +122,14 @@ export function agruparPorProveedor<T extends PartidaCalculo & { proveedor: stri
   }
   return [...grupos.values()];
 }
+
+// Comisión por referencia de cliente, como en el real cumplido del Excel de Gaspar:
+// un % sobre el ingreso neto (valor a facturar − costo real), sin las partidas excluidas
+// (cada una resta su venta menos su costo real). Entra como costo del proyecto.
+export function comisionReferido(p: {
+  activa: boolean; pct: number; subtotalSinIva: number; costoReal: number; excluidas: { venta: number; real: number }[];
+}): { base: number; valor: number } {
+  if (!p.activa || !(p.pct > 0)) return { base: 0, valor: 0 };
+  const base = redondear(p.subtotalSinIva - p.costoReal - p.excluidas.reduce((s, x) => s + x.venta - x.real, 0));
+  return { base, valor: redondear(Math.max(0, base) * p.pct) };
+}

@@ -9,6 +9,7 @@ export type CostoVista = {
   id: string; origen: string; estado: string; fecha: string; proveedor: string | null; nit: string | null; documento: string | null;
   concepto: string; valor: number; partida_id: string | null; categoria_id: number | null; soporte_path: string | null;
   motivo_rechazo: string | null; exportado: boolean; registrador: string | null; proyecto?: string;
+  cargo?: string; tarjeta?: string | null;
   aviso?: { texto: string; grave: boolean } | null;
 };
 
@@ -45,7 +46,7 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
       <td>
         <p className="font-medium">{c.concepto}</p>
         <p className="text-xs text-suave">
-          {[ORIGENES[c.origen] ?? c.origen, c.proyecto, c.registrador].filter(Boolean).join(" · ")}
+          {[ORIGENES[c.origen] ?? c.origen, c.cargo === "agencia" ? "cargo agencia" : c.cargo === "cliente" ? "cargo cliente" : null, c.tarjeta, c.proyecto, c.registrador].filter(Boolean).join(" · ")}
           {c.soporte_path && <> · <a href={`/api/archivo?bucket=soportes&ruta=${encodeURIComponent(c.soporte_path)}`} target="_blank">ver soporte</a></>}
         </p>
         {c.aviso && c.estado === "pendiente" && <p className={`text-xs font-semibold ${c.aviso.grave ? "text-error" : "text-alerta"}`}>{c.aviso.texto}{c.aviso.grave ? "; necesitará tu aprobación del sobrecosto." : ", dentro de la tolerancia."}</p>}

@@ -16,13 +16,21 @@ async function guardarActa(proyectoId: string, cambios: Record<string, unknown>)
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   return conPermiso("verPresupuesto", async (u) => {
     const { id } = await ctx.params;
-    const b = await leerJson<{ notas?: string; orden_id?: string; decision?: string; nota?: string; aprobar?: RolCierre; retirar?: RolCierre }>(req);
+    const b = await leerJson<{ notas?: string; orden_id?: string; decision?: string; nota?: string; aprobar?: RolCierre; retirar?: RolCierre; ocs_recibidas?: boolean; provisiones_cruzadas?: boolean }>(req);
     const d = await datosCierre(id);
     if (!d) return error("No encontramos el proyecto. Recarga la página.", 404);
     if (d.estado !== "ejecutado") return error("El acta se prepara cuando el evento ya se realizó y el proyecto está por cerrar.", 409);
     const sb = supabaseAdmin();
 
     if (typeof b.notas === "string") await guardarActa(id, { notas: b.notas.trim() || null, aprobaciones: d.aprobaciones });
+
+    for (const k of ["ocs_recibidas", "provisiones_cruzadas"] as const) {
+      if (typeof b[k] !== "boolean") continue;
+      if (!puede(u, "aprobarProyecto")) return error("Esta verificación la hace Controlling.", 403);
+      await guardarActa(id, { [k]: b[k], aprobaciones: d.aprobaciones, notas: d.notas || null });
+      const texto = k === "ocs_recibidas" ? "todas las órdenes de compra están recibidas en el sistema contable" : "el ingreso quedó cruzado con las provisiones previas y contabilidad tiene el aviso para reclasificar";
+      await bitacora(id, "cierre", `${u.nombre} ${b[k] ? "confirmó que" : "retiró la confirmación de que"} ${texto}.`, u.id);
+    }
 
     if (b.orden_id) {
       if (!puede(u, "aprobarProyecto")) return error("El saldo de las órdenes lo decide Controlling.", 403);
@@ -62,7 +70,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const resultado = {
       ingresos: d.g.ingresos, facturado: d.ing.facturado, costoReal: d.g.costoReal, provisiones: d.g.provisiones, liberado: d.liberado,
       utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado ?? 0, costoAprobado: d.costoAprobado ?? 0,
-      cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: d.horas, costoEquipo: d.g.costoEquipo, utilidadDespuesEquipo: d.g.utilidadDespuesEquipo,
+      cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: d.horas, comision: d.g.comision, costoEquipo: d.g.costoEquipo, utilidadDespuesEquipo: d.g.utilidadDespuesEquipo,
     };
     const ahora = new Date().toISOString();
     await guardarActa(id, { resultado, cerrado_por: u.id, cerrado_en: ahora, aprobaciones: d.aprobaciones, notas: d.notas || null });

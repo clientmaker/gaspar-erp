@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Circle, Loader2, Lock, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Circle, FileImage, Loader2, Lock, Upload, XCircle } from "lucide-react";
 import { enviar, enviarConfirmando } from "@/lib/cliente";
 import { cop, fecha, pct } from "@/lib/formato";
 import { ROLES_CIERRE, type Aprobacion, type RolCierre } from "@/lib/cierre";
@@ -14,8 +14,9 @@ export default function Cierre(props: {
   id: string; estado: string; notas: string; aprobaciones: Aprobacion[]; requeridas: RolCierre[];
   puedoAprobar: RolCierre[]; esController: boolean;
   ordenes: OrdenSaldo[]; bloqueos: string[]; advertencias: string[];
-  pg: { ingresos: number; costoReal: number; provisiones: number; liberado: number; utilidad: number; margen: number; margenAprobado: number | null; facturado: number; cartera: number; porFacturar: number; horas: number; costoEquipo: number; utilidadDespuesEquipo: number };
+  pg: { ingresos: number; costoReal: number; provisiones: number; comision: number; liberado: number; utilidad: number; margen: number; margenAprobado: number | null; facturado: number; cartera: number; porFacturar: number; horas: number; costoEquipo: number; utilidadDespuesEquipo: number };
   cerradoEn: string | null;
+  verificacion: { ocsRecibidas: boolean; provisionesCruzadas: boolean; pantallazo: string | null; provisiones: { periodo: string; provision: number; reclasificar: number }[] };
 }) {
   const router = useRouter();
   const [notas, setNotas] = useState(props.notas);
@@ -39,6 +40,7 @@ export default function Cierre(props: {
   }
   const patch = (cuerpo: Record<string, unknown>) => enviar(`/api/proyectos/${props.id}/cierre`, "PATCH", cuerpo);
   const listo = props.bloqueos.length === 0;
+  const v = props.verificacion;
   const dif = props.pg.margenAprobado !== null ? props.pg.margen - props.pg.margenAprobado : null;
 
   return (
@@ -70,6 +72,50 @@ export default function Cierre(props: {
               ))}
             </ul>
           )}
+        </Seccion>
+
+        <Seccion titulo="Verificación con contabilidad" detalle="Según el calendario de cierre de Gaspar. Si el resultado coincide con el estimado, se cierra y se guarda el pantallazo.">
+          <div className="flex flex-col gap-4 text-sm">
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-primario)]" checked={v.ocsRecibidas} disabled={!abierto || !props.esController || !!ocupado}
+                onChange={(e) => correr("ocs", () => patch({ ocs_recibidas: e.target.checked }))} />
+              <span><b>Órdenes de compra recibidas.</b> Todas las órdenes del proyecto están recibidas en el sistema contable.</span>
+            </label>
+            {v.provisiones.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-primario)]" checked={v.provisionesCruzadas} disabled={!abierto || !props.esController || !!ocupado}
+                    onChange={(e) => correr("prov", () => patch({ provisiones_cruzadas: e.target.checked }))} />
+                  <span><b>Ingreso cruzado con las provisiones.</b> Contabilidad tiene el aviso para reclasificar el ingreso provisionado en los cierres mensuales.</span>
+                </label>
+                <ul className="ml-6 flex flex-col gap-1 text-xs text-suave">
+                  {v.provisiones.map((x) => (
+                    <li key={x.periodo} className="flex justify-between gap-4"><span>Cierre de {x.periodo}</span><span className="tabular-nums">{x.provision >= 0 ? "provisión" : "diferido"} {cop(Math.abs(x.provision))}{x.reclasificar ? ` · reclasificado del anticipo ${cop(x.reclasificar)}` : ""}</span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {v.pantallazo ? <CheckCircle2 className="size-5 text-acento" /> : <Circle className="size-5 text-borde" />}
+              <div className="flex-1">
+                <p><b>Pantallazo del sistema contable</b></p>
+                {v.pantallazo
+                  ? <a href={`/api/archivo?bucket=documentos&ruta=${encodeURIComponent(v.pantallazo)}`} target="_blank" className="inline-flex items-center gap-1 text-xs"><FileImage className="size-3.5" /> Ver el pantallazo</a>
+                  : <p className="text-xs text-suave">Con el resultado del centro de costo del proyecto.</p>}
+              </div>
+              {abierto && props.esController && (
+                <label className="btn btn-secundario cursor-pointer">
+                  {ocupado === "pantallazo" ? <Loader2 className="ico animate-spin" /> : <Upload className="ico" />} {v.pantallazo ? "Cambiar" : "Adjuntar"}
+                  <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => {
+                    const archivo = e.target.files?.[0];
+                    if (!archivo) return;
+                    const fd = new FormData(); fd.set("archivo", archivo);
+                    correr("pantallazo", () => enviar(`/api/proyectos/${props.id}/cierre/pantallazo`, "POST", fd), "Pantallazo guardado.");
+                  }} />
+                </label>
+              )}
+            </div>
+          </div>
         </Seccion>
 
         <Seccion titulo="Observaciones del cierre" detalle="Lo que salió bien, lo que hay que cuidar la próxima vez y cualquier acuerdo con el cliente o los proveedores.">
@@ -109,6 +155,7 @@ export default function Cierre(props: {
             <Linea t="Ingresos sin IVA" v={cop(props.pg.ingresos)} />
             <Linea t="Costos facturados" v={`− ${cop(props.pg.costoReal)}`} />
             <Linea t="Saldos provisionados" v={`− ${cop(props.pg.provisiones)}`} />
+            {props.pg.comision > 0 && <Linea t="Comisión por referencia de cliente" v={`− ${cop(props.pg.comision)}`} />}
             {props.pg.liberado > 0 && <Linea t="Saldos liberados" v={cop(props.pg.liberado)} tenue />}
             <Linea t="Utilidad final" v={cop(props.pg.utilidad)} fuerte />
             <Linea t="Margen final" v={pct(props.pg.margen)} />

@@ -13,9 +13,10 @@ const MAX_MB = 15;
 
 // Soporte (foto o PDF) → la IA prellena → la persona revisa y envía.
 // En el celular ocupa una columna; en el computador, soporte a la izquierda y datos a la derecha.
-export default function Legalizar({ proyectos, categorias, sinDocumento, escritorio, anticipos = [] }: {
+export default function Legalizar({ proyectos, categorias, sinDocumento, escritorio, anticipos = [], aprobadores = [] }: {
   proyectos: { id: string; nombre: string }[]; categorias: { id: number; nombre: string }[]; sinDocumento: boolean; escritorio?: boolean;
-  anticipos?: { id: string; nombre: string; proyecto_id: string | null }[];
+  anticipos?: { id: string; nombre: string; proyecto_id: string | null; cargo?: "cliente" | "agencia" | null }[];
+  aprobadores?: { id: string; nombre: string }[];
 }) {
   const router = useRouter();
   const camara = useRef<HTMLInputElement>(null);
@@ -27,6 +28,8 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
   const [proyecto, setProyecto] = useState(proyectos.length === 1 ? proyectos[0].id : "");
   const [origen, setOrigen] = useState("viatico");
   const [anticipo, setAnticipo] = useState(anticipos.length === 1 ? anticipos[0].id : "");
+  const [cargo, setCargo] = useState<"" | "cliente" | "agencia">("");
+  const [tarjeta, setTarjeta] = useState({ titular: "", autorizado_por: "" });
   const [leyendo, setLeyendo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [encima, setEncima] = useState(false);
@@ -77,6 +80,9 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
     fd.set("origen", origen);
     fd.set("proyecto_id", proyecto);
     if (anticipo && origen !== "tarjeta") fd.set("anticipo_id", anticipo);
+    const cargoFinal = cargo || (origen !== "tarjeta" ? anticipos.find((a) => a.id === anticipo)?.cargo : null) || "";
+    if (cargoFinal) fd.set("cargo", cargoFinal);
+    if (origen === "tarjeta") { fd.set("tarjeta_titular", tarjeta.titular); fd.set("autorizado_por", tarjeta.autorizado_por); }
     for (const [k, v] of Object.entries(datos)) fd.set(k, v);
     if (lectura) fd.set("lectura_ia", JSON.stringify(lectura));
     try {
@@ -170,6 +176,27 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
               {anticipos.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
             </select>
           </label>
+        )}
+        <label className="etiqueta-campo">A cargo de
+          <select className="campo" value={cargo || (origen !== "tarjeta" ? anticipos.find((a) => a.id === anticipo)?.cargo ?? "" : "")} onChange={(e) => setCargo(e.target.value as "" | "cliente" | "agencia")} required>
+            <option value="" disabled>Elige</option>
+            <option value="cliente">Cliente: se le factura</option>
+            <option value="agencia">Agencia: lo asume Gaspar</option>
+          </select>
+        </label>
+        {origen === "tarjeta" && (
+          <>
+            <label className="etiqueta-campo">Tarjeta de
+              <input className="campo" value={tarjeta.titular} onChange={(e) => setTarjeta({ ...tarjeta, titular: e.target.value })} list="titulares-tarjeta" placeholder="Nombre del titular" required />
+              <datalist id="titulares-tarjeta">{aprobadores.map((a) => <option key={a.id} value={a.nombre} />)}</datalist>
+            </label>
+            <label className="etiqueta-campo">Autorizó la compra
+              <select className="campo" value={tarjeta.autorizado_por} onChange={(e) => setTarjeta({ ...tarjeta, autorizado_por: e.target.value })} required>
+                <option value="" disabled>Elige quién autorizó</option>
+                {aprobadores.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
+              </select>
+            </label>
+          </>
         )}
         <label className="etiqueta-campo">Valor total<input className="campo" type="number" inputMode="numeric" min="1" required {...campo("valor")} /></label>
         <label className="etiqueta-campo sm:col-span-2">Concepto<input className="campo" required {...campo("concepto")} placeholder="Ej. almuerzo del equipo de montaje" /></label>

@@ -19,11 +19,11 @@ export default async function Campo() {
   return (
     <main className="entrada flex flex-col gap-5">
       <h1 className="titulo text-xl">Legalizar un gasto</h1>
-      <Legalizar proyectos={d.proyectos} categorias={d.categorias} sinDocumento={!u.documento} anticipos={d.anticipos} />
+      <Legalizar proyectos={d.proyectos} categorias={d.categorias} sinDocumento={!u.documento} anticipos={d.anticipos} aprobadores={d.aprobadores} />
       <MisLegalizaciones costos={d.mias} />
 
       <h2 className="titulo mt-4 text-lg">Anticipos</h2>
-      <section className="tarjeta p-4"><SolicitarAnticipo proyectos={d.proyectos} /></section>
+      <section className="tarjeta p-4"><SolicitarAnticipo proyectos={d.proyectos} aprobadores={d.aprobadores.filter((x) => x.id !== u.id)} /></section>
       {mios.length > 0 && (
         <section className="tarjeta overflow-hidden">
           <ListaAnticipos filas={mios.slice(0, 10).map((a) => ({ ...a, codigo: codigoAnticipo(a.numero), mio: true }))} aprueba={false} entrega={false} verPersona={false} />

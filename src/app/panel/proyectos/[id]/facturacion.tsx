@@ -157,6 +157,7 @@ export default function Facturacion({ id, facturas, ing, g, hoy, factura, solici
             <Linea t="Ingresos sin IVA" v={cop(g.ingresos)} />
             <Linea t="Costos facturados" v={`− ${cop(g.costoReal)}`} />
             <Linea t="Provisiones (órdenes sin factura)" v={`− ${cop(g.provisiones)}`} />
+            {g.comision > 0 && <Linea t="Comisión por referencia de cliente" v={`− ${cop(g.comision)}`} />}
             <Linea t="Utilidad del proyecto" v={cop(g.utilidad)} fuerte />
             <Linea t="Margen" v={pct(g.margen)} />
             {g.costoEquipo > 0 && (

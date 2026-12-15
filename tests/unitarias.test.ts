@@ -291,3 +291,26 @@ test("conciliación: encabezado con títulos, auxiliares, clases del PUC y toler
   assert.equal(r.filas[0].cuadra, false);
   assert.deepEqual(r.sinProyecto, [{ centro: "2026-99", valor: 5000 }]);
 });
+
+test("comisión por referencia: cuadra con el real cumplido del Excel de Acme (Q84)", async () => {
+  const { comisionReferido } = await import("../src/lib/presupuesto.ts");
+  const { pyg } = await import("../src/lib/ingresos.ts");
+  // Excluidas en el Excel: transporte (T59), operación (T70) y financiación (T72).
+  const c = comisionReferido({ activa: true, pct: 0.15, subtotalSinIva: 40_211_496.64, costoReal: 27_649_313, excluidas: [{ venta: 600_000, real: 480_000 }, { venta: 200_000, real: 0 }, { venta: 1_045_722, real: 0 }] });
+  assert.equal(c.base, 11_196_461.64);
+  assert.equal(c.valor, 1_679_469.25);
+  const g = pyg({ venta: 40_211_496.64, facturado: 40_211_496.64, costoReal: 27_649_313, provisiones: 0, comision: c.valor });
+  assert.equal(g.costoTotal, 29_328_782.25);
+  assert.equal(Math.round(g.margen * 10000) / 10000, 0.2706);
+  assert.deepEqual(comisionReferido({ activa: false, pct: 0.15, subtotalSinIva: 1, costoReal: 0, excluidas: [] }), { base: 0, valor: 0 });
+});
+
+test("cierre mensual: utilidad en cero con provisión, reclasificación de anticipo y diferido", async () => {
+  const { provisionIngreso } = await import("../src/lib/provision.ts");
+  // Costo 10 M, nada facturado como ingreso, anticipo de 4 M: se reclasifican 4 M y se provisionan 6 M.
+  assert.deepEqual(provisionIngreso({ costo: 10_000_000, facturado: 0, anticipos: 4_000_000 }), { costo: 10_000_000, facturado: 0, anticipos: 4_000_000, diferencia: 10_000_000, reclasificar: 4_000_000, provision: 6_000_000 });
+  // Facturado 12 M contra costo 10 M: se difieren 2 M.
+  assert.equal(provisionIngreso({ costo: 10_000_000, facturado: 12_000_000, anticipos: 0 }).provision, -2_000_000);
+  // Anticipo mayor que la diferencia: solo se reclasifica lo necesario.
+  assert.equal(provisionIngreso({ costo: 3_000_000, facturado: 0, anticipos: 5_000_000 }).reclasificar, 3_000_000);
+});

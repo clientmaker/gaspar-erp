@@ -11,6 +11,8 @@ import Estado from "@/components/estado";
 import { Encabezado, Indicador, Seccion } from "@/components/ui";
 import Entrevista from "./entrevista";
 import Acciones from "./acciones";
+import Comision from "./comision";
+import { comisionProyecto } from "@/lib/comision";
 import { decideComoSocio, quienDecide } from "@/lib/socio";
 import Presupuesto from "./presupuesto";
 import Ordenes from "./ordenes";
@@ -59,7 +61,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
 
   const [{ data: partidas }, { data: costos }, { data: eventos }, cats] = await Promise.all([
     sb.from("partida").select("*").eq("proyecto_id", id).order("orden"),
-    sb.from("costo").select("*, registrador:usuario!costo_registrado_por_fkey(nombre)").eq("proyecto_id", id).order("creado_en", { ascending: false }),
+    sb.from("costo").select("*, registrador:usuario!costo_registrado_por_fkey(nombre), autorizo:usuario!costo_autorizado_por_fkey(nombre)").eq("proyecto_id", id).order("creado_en", { ascending: false }),
     sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(50),
     categorias(),
   ]);
@@ -76,13 +78,15 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const cc = (costos ?? []).map((x) => ({ ...x, valor: +x.valor }));
   const sinOrden = ocs.length ? pp.filter((x) => totalCosto(x) > 0 && !enOrden.has(x.id)).map((x) => x.concepto) : [];
   const r = resumen(pp, cc, +p.gestion_pct, +p.iva_pct);
+  const com = comisionProyecto(p, pp, cc, r.subtotalSinIva, r.costoReal);
+  const utilidadReal = r.utilidadReal - com.valor;
   const verDinero = puede(u, "verPresupuesto");
   const editable = puede(u, "editarPresupuesto") && !["cerrado", "perdido"].includes(p.estado);
   const pendientes = cc.filter((c) => c.estado === "pendiente").length;
   const hoy = hoyBogota();
   const ing = ingresos(r.subtotalSinIva, facturas, hoy);
   const provisiones = ocs.reduce((s, o) => s + provisionVigente(o), 0);
-  const g = pyg({ venta: r.subtotalSinIva, facturado: ing.facturado, costoReal: r.costoReal, provisiones, costoEquipo: horasP.costo });
+  const g = pyg({ venta: r.subtotalSinIva, facturado: ing.facturado, costoReal: r.costoReal, provisiones, costoEquipo: horasP.costo, comision: com.valor });
   const facturable = ["aprobado", "ejecutado", "cerrado"].includes(p.estado);
 
   const pestanas = [
@@ -147,7 +151,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
               <Indicador icono={Banknote} tono="morado" titulo="Valor a facturar (sin IVA)" valor={cop(r.subtotalSinIva)} detalle={`Total con IVA ${cop(r.total)}`} />
               <Indicador icono={Calculator} tono="azul" titulo="Costo presupuestado" valor={cop(r.costoPresupuestado)} detalle={r.costoPresupuestado ? `Margen ${pct(r.margenPresupuestado)}` : "Faltan los costos del presupuesto"} />
               <Indicador icono={Receipt} tono="verde" titulo="Costo real aprobado" valor={cop(r.costoReal)} detalle={r.costoPendiente ? `${cop(r.costoPendiente)} por revisar` : r.costoPresupuestado ? `Ejecución ${pct(r.ejecucion)}` : undefined} />
-              <Indicador icono={TrendingUp} tono="oscuro" titulo={p.estado === "aprobado" ? "Margen a la fecha" : "Rentabilidad real"} valor={r.costoReal ? pct(r.margenReal) : "—"} detalle={r.costoReal ? `Ingreso neto ${cop(r.utilidadReal)}` : "Sin costos aprobados"} />
+              <Indicador icono={TrendingUp} tono="oscuro" titulo={p.estado === "aprobado" ? "Margen a la fecha" : "Rentabilidad real"} valor={r.costoReal ? pct(r.subtotalSinIva ? utilidadReal / r.subtotalSinIva : 0) : "—"} detalle={r.costoReal ? `Ingreso neto ${cop(utilidadReal)}${com.valor ? ", después de la comisión" : ""}` : "Sin costos aprobados"} />
             </section>
           )}
           <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
@@ -167,6 +171,14 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
               <Acciones modo="codigo" id={id} estado={p.estado} codigo={p.codigo} centroCosto={p.centro_costo} puedeAprobar={puede(u, "aprobarProyecto")} puedeCambiar={puede(u, "cambiarEstado")} />
             </Seccion>
           </div>
+          {verDinero && (
+            <Comision
+              id={id}
+              edita={puede(u, "aprobarProyecto") && p.estado !== "cerrado"}
+              activa={com.activa} pct={com.pct} base={com.base} valor={com.valor}
+              partidas={pp.map((x) => ({ id: x.id, concepto: x.concepto, seccion: x.seccion, excluida: !!x.excluir_comision }))}
+            />
+          )}
         </div>
       )}
 
@@ -207,8 +219,8 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
         if (!d) return null;
         const foto = d.resultado as null | Record<string, number>;
         const pg = foto && p.estado === "cerrado"
-          ? { ingresos: foto.ingresos, costoReal: foto.costoReal, provisiones: foto.provisiones, liberado: foto.liberado, utilidad: foto.utilidad, margen: foto.margen, margenAprobado: d.margenAprobado, facturado: foto.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: foto.horas ?? 0, costoEquipo: foto.costoEquipo ?? 0, utilidadDespuesEquipo: foto.utilidadDespuesEquipo ?? foto.utilidad }
-          : { ingresos: d.g.ingresos, costoReal: d.g.costoReal, provisiones: d.g.provisiones, liberado: d.liberado, utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado, facturado: d.ing.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: d.horas, costoEquipo: d.g.costoEquipo, utilidadDespuesEquipo: d.g.utilidadDespuesEquipo };
+          ? { ingresos: foto.ingresos, costoReal: foto.costoReal, provisiones: foto.provisiones, comision: foto.comision ?? 0, liberado: foto.liberado, utilidad: foto.utilidad, margen: foto.margen, margenAprobado: d.margenAprobado, facturado: foto.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: foto.horas ?? 0, costoEquipo: foto.costoEquipo ?? 0, utilidadDespuesEquipo: foto.utilidadDespuesEquipo ?? foto.utilidad }
+          : { ingresos: d.g.ingresos, costoReal: d.g.costoReal, provisiones: d.g.provisiones, comision: d.g.comision, liberado: d.liberado, utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado, facturado: d.ing.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar, horas: d.horas, costoEquipo: d.g.costoEquipo, utilidadDespuesEquipo: d.g.utilidadDespuesEquipo };
         const control = puede(u, "aprobarProyecto");
         if (p.estado === "cerrado" && control) await prepararEncuesta(id, u.id);
         const { data: enc } = await sb.from("encuesta").select("token, nombre, correo, enviada_en, respondida_en, nota, calidad, servicio, comentario").eq("proyecto_id", id).maybeSingle();
@@ -225,6 +237,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
             esController={control}
             ordenes={d.ordenesConSaldo.map((o) => ({ id: o.id, codigo: o.codigo, proveedor: o.proveedor, saldo: o.cruce.saldo, valor: o.cruce.valor, facturado: o.cruce.facturado, decision: o.cierre_decision, nota: o.cierre_nota }))}
             bloqueos={d.revision.bloqueos}
+            verificacion={{ ocsRecibidas: d.ocsRecibidas, provisionesCruzadas: d.provisionesCruzadas, pantallazo: d.pantallazo, provisiones: d.provisiones }}
             advertencias={d.revision.advertencias}
             pg={pg}
             cerradoEn={p.estado === "cerrado" ? d.cerradoEn : null}
@@ -255,7 +268,8 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
             id: c.id, origen: c.origen, estado: c.estado, fecha: c.fecha, proveedor: c.proveedor, nit: c.nit, documento: c.documento,
             concepto: c.concepto, valor: c.valor, partida_id: c.partida_id, categoria_id: c.categoria_id, soporte_path: c.soporte_path,
             motivo_rechazo: c.motivo_rechazo, exportado: !!c.exportacion_id, registrador: (c.registrador as unknown as { nombre: string } | null)?.nombre ?? null,
-            aviso: avisos.get(c.id) ?? null,
+            aviso: avisos.get(c.id) ?? null, cargo: c.cargo,
+            tarjeta: c.origen === "tarjeta" ? [c.tarjeta_titular && `tarjeta de ${c.tarjeta_titular}`, (c.autorizo as unknown as { nombre: string } | null)?.nombre && `autorizó ${(c.autorizo as unknown as { nombre: string }).nombre}`].filter(Boolean).join(", ") || null : null,
           }))}
           partidas={pp.map((x) => ({ id: x.id, nombre: `${x.seccion} · ${x.concepto}` }))}
           categorias={cats}

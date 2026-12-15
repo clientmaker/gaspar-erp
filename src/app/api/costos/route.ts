@@ -1,4 +1,5 @@
-import { decideComoSocio, socioDeProyecto } from "@/lib/socio";
+import { decideComoSocio, socioDeProyecto, sociosPosibles } from "@/lib/socio";
+import { TIPOS_ANTICIPO } from "@/lib/anticipos";
 import { resolverProveedor } from "@/lib/terceros";
 import { conPermiso, error, json, bitacora, confirmar } from "@/lib/api";
 import { revisarTope } from "@/lib/sobrecosto";
@@ -51,12 +52,16 @@ export async function POST(req: Request) {
     const prov = await resolverProveedor({ nit: texto("nit"), nombre: texto("proveedor") });
     // Un gasto de campo se descuenta de un anticipo entregado a la persona; un viático sin anticipo se le reembolsa.
     let anticipoId: string | null = null;
+    let cargoAnticipo: "cliente" | "agencia" | null = null;
     const pedido = texto("anticipo_id");
     if (pedido && origen !== "factura") {
-      const { data: a } = await sb.from("anticipo").select("id, usuario_id, estado").eq("id", pedido).maybeSingle();
+      const { data: a } = await sb.from("anticipo").select("id, usuario_id, estado, tipo").eq("id", pedido).maybeSingle();
       if (!a || a.usuario_id !== u.id || a.estado !== "entregado") return error("Ese anticipo no está abierto a tu nombre. Elige otro o déjalo en blanco.");
       anticipoId = a.id;
+      if (!texto("cargo") && a.tipo) cargoAnticipo = TIPOS_ANTICIPO[a.tipo]?.cargo ?? null;
     }
+    const autorizado = texto("autorizado_por");
+    if (origen === "tarjeta" && autorizado && !(await sociosPosibles()).some((x) => x.id === autorizado)) return error("Quien autorizó la compra no está en la lista de aprobadores.");
     const { error: e } = await sb.from("costo").insert({
       proyecto_id: proyectoId,
       partida_id: texto("partida_id"),
@@ -71,7 +76,9 @@ export async function POST(req: Request) {
       documento: texto("documento"),
       concepto,
       valor,
-      cargo: texto("cargo") === "agencia" ? "agencia" : "cliente",
+      cargo: texto("cargo") === "agencia" ? "agencia" : texto("cargo") === "cliente" ? "cliente" : cargoAnticipo ?? "cliente",
+      tarjeta_titular: origen === "tarjeta" ? texto("tarjeta_titular") : null,
+      autorizado_por: origen === "tarjeta" ? autorizado : null,
       categoria_id: Number(f.get("categoria_id")) || null,
       soporte_path,
       lectura_ia: lectura ? JSON.parse(lectura) : null,

@@ -21,7 +21,7 @@ export default async function Costos() {
 
   const [{ data: pendientes }, cats, exportables, config, { data: lotes }] = await Promise.all([
     sb.from("costo")
-      .select("*, proyecto(codigo, nombre), registrador:usuario!costo_registrado_por_fkey(nombre)")
+      .select("*, proyecto(codigo, nombre), registrador:usuario!costo_registrado_por_fkey(nombre), autorizo:usuario!costo_autorizado_por_fkey(nombre)")
       .eq("estado", "pendiente").order("creado_en"),
     categorias(),
     exporta ? costosExportables() : Promise.resolve([]),
@@ -48,7 +48,7 @@ export default async function Costos() {
   const totalExportable = exportables.reduce((s, c) => s + c.valor, 0);
   return (
     <main className="entrada flex flex-col gap-6">
-      <Encabezado titulo="Costos" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a contabilidad." acciones={exporta ? <a href="/panel/costos/conciliacion" className="btn btn-secundario no-underline">Conciliar con contabilidad</a> : undefined} />
+      <Encabezado titulo="Costos" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a contabilidad." acciones={exporta ? <div className="flex flex-wrap gap-2"><a href="/panel/costos/cierre-mensual" className="btn btn-secundario no-underline">Cierre del mes</a><a href="/panel/costos/conciliacion" className="btn btn-secundario no-underline">Conciliar con contabilidad</a></div> : undefined} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {revisa && <Indicador icono={ClipboardCheck} tono="azul" titulo="Por revisar" valor={String(pendientes?.length ?? 0)} detalle={cop((pendientes ?? []).reduce((s, c) => s + +c.valor, 0))} />}
@@ -74,7 +74,8 @@ export default async function Costos() {
                         c={{
                           id: c.id, origen: c.origen, estado: c.estado, fecha: c.fecha, proveedor: c.proveedor, nit: c.nit, documento: c.documento,
                           concepto: c.concepto, valor: +c.valor, partida_id: c.partida_id, categoria_id: c.categoria_id, soporte_path: c.soporte_path,
-                          motivo_rechazo: c.motivo_rechazo, exportado: false,
+                          motivo_rechazo: c.motivo_rechazo, exportado: false, cargo: c.cargo,
+                          tarjeta: c.origen === "tarjeta" ? [c.tarjeta_titular && `tarjeta de ${c.tarjeta_titular}`, (c.autorizo as unknown as { nombre: string } | null)?.nombre && `autorizó ${(c.autorizo as unknown as { nombre: string }).nombre}`].filter(Boolean).join(", ") || null : null,
                           registrador: (c.registrador as unknown as { nombre: string } | null)?.nombre ?? null,
                           proyecto: p ? [p.codigo, p.nombre].filter(Boolean).join(" ") : undefined,
                           aviso: avisos.get(c.id) ?? null,

@@ -10,23 +10,39 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ aid: string }
     const { aid } = await ctx.params;
     const b = await leerJson<{ accion?: string; motivo?: string; referencia?: string; nota?: string }>(req);
     const sb = supabaseAdmin();
-    const { data: a } = await sb.from("anticipo").select("id, numero, estado, usuario_id, proyecto_id, valor").eq("id", aid).maybeSingle();
+    const { data: a } = await sb.from("anticipo").select("id, numero, estado, usuario_id, proyecto_id, valor, aprobador_id, validado_en, aprobador:usuario!anticipo_aprobador_id_fkey(nombre)").eq("id", aid).maybeSingle();
     if (!a) return error("No encontramos el anticipo. Recarga la página.", 404);
     const ahora = new Date().toISOString();
     const cod = codigoAnticipo(a.numero);
     const nota = (t: string) => (a.proyecto_id ? bitacora(a.proyecto_id, "anticipo", t, u.id) : Promise.resolve());
 
     switch (b.accion) {
+      // Doble aprobación de Gaspar: Controlling valida y luego el aprobador del gasto aprueba.
+      // Si quien valida es también el aprobador (o el anticipo no tiene aprobador), queda aprobado de una vez.
+      case "validar":
       case "aprobar":
       case "rechazar": {
-        if (!puede(u, "revisarCostos")) return error("Los anticipos los aprueba Controlling.", 403);
         if (a.estado !== "solicitado") return error("Este anticipo ya no está por aprobar.", 409);
         if (a.usuario_id === u.id) return error("No puedes aprobar tu propio anticipo.", 403);
-        if (b.accion === "rechazar" && !b.motivo?.trim()) return error("Escribe el motivo del rechazo para que la persona sepa qué ajustar.");
-        await sb.from("anticipo").update(b.accion === "aprobar"
-          ? { estado: "aprobado", aprobado_por: u.id, aprobado_en: ahora }
-          : { estado: "rechazado", motivo_rechazo: b.motivo!.trim(), aprobado_por: u.id, aprobado_en: ahora }).eq("id", aid);
-        await nota(`${u.nombre} ${b.accion === "aprobar" ? "aprobó" : "rechazó"} el anticipo ${cod} por ${cop(+a.valor)}.`);
+        const aprobador = (a.aprobador as unknown as { nombre: string } | null)?.nombre ?? "el aprobador del gasto";
+        const esAprobador = !a.aprobador_id || a.aprobador_id === u.id || u.rol === "admin";
+        if (b.accion === "rechazar") {
+          if (!puede(u, "revisarCostos") && !esAprobador) return error("Los anticipos los rechaza Controlling o el aprobador del gasto.", 403);
+          if (!b.motivo?.trim()) return error("Escribe el motivo del rechazo para que la persona sepa qué ajustar.");
+          await sb.from("anticipo").update({ estado: "rechazado", motivo_rechazo: b.motivo.trim(), aprobado_por: u.id, aprobado_en: ahora }).eq("id", aid);
+          await nota(`${u.nombre} rechazó el anticipo ${cod} por ${cop(+a.valor)}.`);
+          return json({ ok: true });
+        }
+        if (!a.validado_en) {
+          if (!puede(u, "revisarCostos")) return error("Primero lo valida Controlling.", 403);
+          const tambienAprueba = esAprobador;
+          await sb.from("anticipo").update({ validado_por: u.id, validado_en: ahora, ...(tambienAprueba ? { estado: "aprobado", aprobado_por: u.id, aprobado_en: ahora } : {}) }).eq("id", aid);
+          await nota(tambienAprueba ? `${u.nombre} validó y aprobó el anticipo ${cod} por ${cop(+a.valor)}.` : `${u.nombre} validó el anticipo ${cod} por ${cop(+a.valor)}. Falta la aprobación de ${aprobador}.`);
+          return json({ ok: true });
+        }
+        if (!esAprobador) return error(`Este anticipo lo aprueba ${aprobador}.`, 403);
+        await sb.from("anticipo").update({ estado: "aprobado", aprobado_por: u.id, aprobado_en: ahora }).eq("id", aid);
+        await nota(`${u.nombre} aprobó el anticipo ${cod} por ${cop(+a.valor)}.`);
         return json({ ok: true });
       }
       case "entregar": {

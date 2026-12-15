@@ -12,3 +12,11 @@ export function saldoAnticipo(valor: number, gastos: GastoAnticipo[]): SaldoAnti
 export const ESTADOS_ANTICIPO: Record<string, string> = {
   solicitado: "Por aprobar", aprobado: "Por entregar", entregado: "Por legalizar", legalizado: "Cerrado", rechazado: "Rechazado",
 };
+
+// Tipos del formulario de anticipos de Gaspar. El cargo pasa a los gastos que se legalizan contra el anticipo.
+export const TIPOS_ANTICIPO: Record<string, { texto: string; ayuda: string; cargo: "cliente" | "agencia" }> = {
+  cargo_cliente: { texto: "Cargo cliente", ayuda: "Servicios del evento (producción, transporte, logística, talento) que asume el cliente. Se legaliza con factura del proveedor.", cargo: "cliente" },
+  cargo_agencia: { texto: "Cargo agencia", ayuda: "Viaje del equipo de Gaspar (transporte, hospedaje, alimentación) que cubre la agencia. Se legaliza con factura del proveedor.", cargo: "agencia" },
+  viaticos_cliente: { texto: "Viáticos cargo cliente", ayuda: "Alimentación del equipo durante el viaje, que cubre el cliente.", cargo: "cliente" },
+  viaticos_agencia: { texto: "Viáticos cargo agencia", ayuda: "Alimentación del equipo que corre por cuenta de la agencia, sin facturársela al cliente.", cargo: "agencia" },
+};

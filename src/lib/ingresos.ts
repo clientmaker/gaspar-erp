@@ -56,6 +56,7 @@ export type PyG = {
   base: "facturado" | "presupuesto";
   costoReal: number;
   provisiones: number;      // saldos de órdenes emitidas sin factura
+  comision: number;         // comisión por referencia de cliente, si aplica
   costoTotal: number;
   utilidad: number;
   margen: number;
@@ -63,11 +64,12 @@ export type PyG = {
   utilidadDespuesEquipo: number;
 };
 
-export function pyg(p: { venta: number; facturado: number; costoReal: number; provisiones: number; costoEquipo?: number }): PyG {
+export function pyg(p: { venta: number; facturado: number; costoReal: number; provisiones: number; costoEquipo?: number; comision?: number }): PyG {
   const base = p.facturado >= p.venta * 0.99 && p.facturado > 0 ? "facturado" : "presupuesto";
   const ing = base === "facturado" ? p.facturado : p.venta;
-  const costoTotal = r2(p.costoReal + p.provisiones);
+  const comision = p.comision ?? 0;
+  const costoTotal = r2(p.costoReal + p.provisiones + comision);
   const utilidad = r2(ing - costoTotal);
   const eq = p.costoEquipo ?? 0;
-  return { ingresos: ing, base, costoReal: p.costoReal, provisiones: p.provisiones, costoTotal, utilidad, margen: ing ? utilidad / ing : 0, costoEquipo: eq, utilidadDespuesEquipo: r2(utilidad - eq) };
+  return { ingresos: ing, base, costoReal: p.costoReal, provisiones: p.provisiones, comision, costoTotal, utilidad, margen: ing ? utilidad / ing : 0, costoEquipo: eq, utilidadDespuesEquipo: r2(utilidad - eq) };
 }
