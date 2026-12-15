@@ -1,6 +1,8 @@
 # Estado del MVP
 
-Rama claude/mvp-base. Compila, las 7 pruebas de cálculo pasan y las 7 de permisos sobre la base de datos también (`npm test`, `scripts/probar-db.sh`). Todavía no corre contra Supabase, Vercel ni OpenAI reales.
+Publicado en https://gaspar.clientmaker.co desde la rama main (cada cambio en main se publica solo). Las 8 pruebas de cálculo y las 7 de permisos pasan (`npm test`, `scripts/probar-db.sh`).
+
+Prueba completa en producción del 14 de diciembre de 2026, con el presupuesto de ejemplo de Acme como propuesta: la IA extrajo cliente, fechas, valor sin IVA (40.211.497), anticipo y las 37 partidas (subtotal 35.903.122, igual al Excel); la entrevista completó lo indispensable; la IA leyó la foto de una factura de restaurante sin errores; la exportación a Siigo generó el débito y el crédito esperados. Costo de IA de la prueba: USD 0,31 (USD 0,26 por análisis de propuesta). Los datos de prueba se borraron.
 
 ## Qué hace
 
@@ -17,6 +19,9 @@ Rama claude/mvp-base. Compila, las 7 pruebas de cálculo pasan y las 7 de permis
 * Cuenta de costo por categoría de proveedor, cuentas de contrapartida e impuestos; hoy el valor va bruto (con contabilidad).
 * Cómo se relaciona el código del proyecto (105-08-2026) con el centro de costo de Siigo (2026-54).
 * Si Siigo importa también órdenes de compra y facturas de proveedor.
+* Qué significa una partida con 0 días en el Excel (hoy suma 0, como en el Excel; en Acme le pasa a la conceptualización de 2.000.000).
+* Las propuestas al cliente traen precios pero no costos: los costos de cada partida se cargan en el sistema. Confirmar si el comercial los tiene en otro archivo que convenga leer.
+* Quién recibe el tablero de la mañana y las alertas de gasto de IA.
 
 ## Siguiente etapa
 
