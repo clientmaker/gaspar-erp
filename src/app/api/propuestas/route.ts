@@ -11,9 +11,9 @@ export async function POST(req: Request) {
   return conPermiso("crearPropuesta", async (u) => {
     const form = await req.formData();
     const archivo = form.get("archivo");
-    if (!(archivo instanceof File)) return error("Adjunta la propuesta.");
+    if (!(archivo instanceof File)) return error("Adjunta el archivo de la propuesta.");
     if (!TIPOS.includes(archivo.type)) return error("La propuesta debe ser PDF o imagen. Si está en PowerPoint o Word, expórtala a PDF.");
-    if (archivo.size > MAX_MB * 1024 * 1024) return error(`La propuesta supera ${MAX_MB} MB.`);
+    if (archivo.size > MAX_MB * 1024 * 1024) return error(`La propuesta pesa más de ${MAX_MB} MB. Expórtala a PDF con menor calidad de imagen.`);
 
     const sb = supabaseAdmin();
     const { data: p, error: e1 } = await sb
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       .insert({ nombre: archivo.name.replace(/\.[^.]+$/, "").slice(0, 120), estado: "borrador", comercial_id: u.id, creado_por: u.id })
       .select("id")
       .single();
-    if (e1 || !p) return error("No pudimos crear el proyecto.", 500);
+    if (e1 || !p) return error("No pudimos crear el proyecto. Intenta de nuevo en un momento.", 500);
 
     const datos = Buffer.from(await archivo.arrayBuffer());
     const ruta = `${p.id}/${Date.now()}-${archivo.name.replace(/[^\w.-]+/g, "_")}`;

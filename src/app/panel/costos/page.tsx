@@ -87,7 +87,7 @@ export default async function Costos() {
                       <tr key={c.id}>
                         <td className="whitespace-nowrap text-suave">{c.fecha}</td><td>{c.proyecto}</td><td>{c.concepto}{c.proveedor ? <span className="text-suave"> · {c.proveedor}</span> : ""}</td>
                         <td className="num font-semibold">{cop(c.valor)}</td>
-                        <td>{motivos.has(c.id) ? <span className="text-sm text-error">{motivos.get(c.id)}</span> : <span className="etiqueta etiqueta-verde">Listo</span>}</td>
+                        <td>{motivos.has(c.id) ? <span className="text-sm text-error">{(m => m.charAt(0).toUpperCase() + m.slice(1))(motivos.get(c.id)!)}</span> : <span className="etiqueta etiqueta-verde">Listo</span>}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -65,7 +65,7 @@ export default function Costos(props: {
             {props.partidas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
           </select>
           <input aria-label="Soporte" name="soporte" type="file" accept="image/*,application/pdf" className="campo" />
-          <button className="btn" disabled={guardando}>{guardando ? "Guardando…" : "Registrar"}</button>
+          <button className="btn" disabled={guardando}>{guardando ? "Registrando…" : "Registrar factura"}</button>
           {error && <p className="text-sm text-error md:col-span-4">{error}</p>}
         </form>
       )}

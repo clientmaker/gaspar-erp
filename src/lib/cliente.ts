@@ -6,6 +6,6 @@ export async function enviar<T = { ok: boolean }>(url: string, metodo: string, c
     body: cuerpo instanceof FormData ? cuerpo : cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((d as { error?: string }).error || "Algo falló. Intenta de nuevo.");
+  if (!r.ok) throw new Error((d as { error?: string }).error || "No pudimos completar la acción. Revisa tu conexión e intenta de nuevo.");
   return d as T;
 }

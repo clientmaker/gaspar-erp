@@ -42,14 +42,14 @@ export function filasSiigo(costos: CostoExportable[], config: ConfigSiigo, conse
   for (const c of costos) {
     const cfg = config[c.origen];
     const motivos: string[] = [];
-    if (!cfg) motivos.push("el origen no tiene configuración en Siigo");
-    if (!c.cuenta_costo) motivos.push("la categoría no tiene cuenta contable");
-    if (!c.centro_costo) motivos.push("el proyecto no tiene centro de costo");
-    if (cfg && !cfg.cuenta_contrapartida) motivos.push("falta la cuenta de contrapartida");
+    if (!cfg) motivos.push("este tipo de gasto no está configurado (Configuración contable)");
+    if (!c.cuenta_costo) motivos.push("falta la cuenta contable de la categoría (Configuración contable)");
+    if (!c.centro_costo) motivos.push("falta el centro de costo del proyecto (Resumen del proyecto)");
+    if (cfg && !cfg.cuenta_contrapartida) motivos.push("falta la cuenta de contrapartida (Configuración contable)");
     const terceroDebito = soloDigitos(c.nit);
     const terceroCredito = c.origen === "factura" ? terceroDebito : soloDigitos(c.documento_empleado);
     if (!terceroDebito) motivos.push("falta el NIT del proveedor");
-    if (!terceroCredito) motivos.push(c.origen === "factura" ? "falta el NIT del proveedor" : "falta la cédula de quien legalizó");
+    if (!terceroCredito) motivos.push(c.origen === "factura" ? "falta el NIT del proveedor" : "falta la cédula de quien legalizó (Usuarios)");
     const consecutivo = cfg ? consecutivos[cfg.tipo_comprobante] : undefined;
     if (cfg && !consecutivo) motivos.push(`falta el consecutivo del comprobante ${cfg.tipo_comprobante}`);
     if (motivos.length) {

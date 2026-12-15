@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   return conPermiso("legalizar", async (u) => {
     const f = await req.formData();
     const origen = String(f.get("origen") ?? "") as (typeof ORIGENES)[number];
-    if (!ORIGENES.includes(origen)) return error("Tipo de gasto no válido.");
+    if (!ORIGENES.includes(origen)) return error("Elige el tipo de gasto: viático, caja menor o tarjeta corporativa.");
     if (origen === "factura" && !puede(u, "registrarFactura")) return error("Las facturas de proveedor las registra el controller o contabilidad.", 403);
     const proyectoId = String(f.get("proyecto_id") ?? "");
     const valor = Number(f.get("valor"));
@@ -20,17 +20,17 @@ export async function POST(req: Request) {
 
     const sb = supabaseAdmin();
     const { data: p } = await sb.from("proyecto").select("estado, nombre").eq("id", proyectoId).maybeSingle();
-    if (!p) return error("Proyecto no encontrado.", 404);
-    if (!["aprobado", "ejecutado"].includes(p.estado)) return error("Solo se registran costos en proyectos en producción o por cerrar.", 409);
+    if (!p) return error("No encontramos el proyecto. Recarga la página y vuelve a elegirlo.", 404);
+    if (!["aprobado", "ejecutado"].includes(p.estado)) return error("Los costos se registran en proyectos en producción o por cerrar, y este está en otra etapa.", 409);
 
     let soporte_path: string | null = null;
     const foto = f.get("soporte");
     if (foto instanceof File && foto.size > 0) {
-      if (foto.size > MAX_MB * 1024 * 1024) return error(`El soporte supera ${MAX_MB} MB.`);
+      if (foto.size > MAX_MB * 1024 * 1024) return error(`El soporte pesa más de ${MAX_MB} MB. Toma la foto de nuevo o comprime el PDF.`);
       soporte_path = `${proyectoId}/${Date.now()}-${foto.name.replace(/[^\w.-]+/g, "_")}`;
       const { error: e } = await sb.storage.from("soportes").upload(soporte_path, Buffer.from(await foto.arrayBuffer()), { contentType: foto.type || "image/jpeg" });
-      if (e) return error("No pudimos guardar el soporte.", 500);
-    } else if (origen !== "factura") return error("Toma la foto del soporte.");
+      if (e) return error("No pudimos guardar el soporte. Intenta de nuevo en un momento.", 500);
+    } else if (origen !== "factura") return error("Adjunta la foto o el PDF del soporte.");
 
     const texto = (k: string) => String(f.get(k) ?? "").trim() || null;
     const lectura = texto("lectura_ia");
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       revisado_por: aprobado ? u.id : null,
       revisado_en: aprobado ? new Date().toISOString() : null,
     });
-    if (e) return error("No pudimos registrar el gasto.", 500);
+    if (e) return error("No pudimos registrar el gasto. Intenta de nuevo en un momento.", 500);
     await bitacora(proyectoId, "costo", `${u.nombre} registró ${concepto} por ${cop(valor)}.`, u.id);
     return json({ ok: true });
   });

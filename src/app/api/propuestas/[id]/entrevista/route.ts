@@ -13,7 +13,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!texto) return error("Escribe tu respuesta.");
     const sb = supabaseAdmin();
     const { data: p } = await sb.from("proyecto").select("ficha, entrevista, estado").eq("id", id).maybeSingle();
-    if (!p || p.estado !== "borrador") return error("La entrevista de este proyecto ya terminó.", 409);
+    if (!p || p.estado !== "borrador") return error("La entrevista de este proyecto ya terminó. Recarga la página para ver el proyecto.", 409);
     const historial = [...(p.entrevista as { rol: "ia" | "comercial"; texto: string }[]), { rol: "comercial" as const, texto }];
     const turno = await turnoEntrevista(p.ficha as Ficha, historial, texto, id);
     const entrevista = [...historial, { rol: "ia" as const, texto: turno.mensaje }];

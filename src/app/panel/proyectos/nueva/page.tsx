@@ -30,7 +30,7 @@ export default function NuevaPropuesta() {
 
   function elegir(f: File | undefined) {
     if (!f) return;
-    if (f.size > 20 * 1024 * 1024) return setError("El archivo pasa de 20 MB. Exporta la propuesta a PDF con menor calidad de imagen.");
+    if (f.size > 20 * 1024 * 1024) return setError("La propuesta pesa más de 20 MB. Expórtala a PDF con menor calidad de imagen.");
     setError(null);
     setArchivo(f);
   }

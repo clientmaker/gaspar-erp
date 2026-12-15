@@ -33,7 +33,7 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
   async function elegir(f: File | undefined) {
     if (!f) return;
     if (!(f.type.startsWith("image/") || f.type === "application/pdf")) return setAviso({ tipo: "error", texto: "El soporte debe ser una foto o un PDF." });
-    if (f.size > MAX_MB * 1024 * 1024) return setAviso({ tipo: "error", texto: `El soporte supera ${MAX_MB} MB.` });
+    if (f.size > MAX_MB * 1024 * 1024) return setAviso({ tipo: "error", texto: `El soporte pesa más de ${MAX_MB} MB. Toma la foto de nuevo o comprime el PDF.` });
     setArchivo(f);
     setVista(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
     setAviso(null);
@@ -50,7 +50,7 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
       });
     } catch {
       setDatos({ ...VACIO, fecha: hoyBogota() });
-      setAviso({ tipo: "error", texto: "No pudimos leer el soporte. Llena los datos a mano." });
+      setAviso({ tipo: "error", texto: "No pudimos leer el soporte. Llena los datos a mano y envíalo igual." });
     } finally {
       setLeyendo(false);
     }
@@ -79,7 +79,7 @@ export default function Legalizar({ proyectos, categorias, sinDocumento, escrito
     try {
       await enviar("/api/costos", "POST", fd);
       limpiar();
-      setAviso({ tipo: "ok", texto: "Tu legalización quedó enviada a revisión." });
+      setAviso({ tipo: "ok", texto: "Legalización enviada. Contabilidad la revisa y aquí abajo verás el resultado." });
       router.refresh();
     } catch (er) {
       setAviso({ tipo: "error", texto: (er as Error).message });

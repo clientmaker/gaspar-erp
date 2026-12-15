@@ -82,7 +82,7 @@ export default function Entrevista({ id, inicial, fichaInicial, propuestaUrl }: 
         </div>
         <form onSubmit={responder} className="flex items-center gap-2 border-t border-borde bg-white p-3">
           <input className="campo border-0 shadow-none focus:outline-none" placeholder="Escribe tu respuesta" value={texto} onChange={(e) => setTexto(e.target.value)} disabled={enviando} autoFocus />
-          <button className="btn size-10 shrink-0 rounded-full p-0" aria-label="Enviar" disabled={enviando || !texto.trim()}><ArrowUp className="size-4" /></button>
+          <button className="btn size-10 shrink-0 rounded-full p-0" aria-label="Enviar respuesta" disabled={enviando || !texto.trim()}><ArrowUp className="size-4" /></button>
         </form>
       </section>
 

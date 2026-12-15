@@ -60,7 +60,7 @@ export default function Formulario(props: { categorias: Cat[]; origenes: Origen[
         </table>
       </section>
       <div className="flex items-center gap-3">
-        <button className="btn" disabled={ocupado} onClick={guardar}>{ocupado ? "Guardando…" : "Guardar"}</button>
+        <button className="btn" disabled={ocupado} onClick={guardar}>{ocupado ? "Guardando…" : "Guardar cuentas"}</button>
         {estado && <span className="text-sm text-suave">{estado}</span>}
       </div>
     </>

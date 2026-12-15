@@ -8,10 +8,10 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     const { id } = await ctx.params;
     const sb = supabaseAdmin();
     const { data: p } = await sb.from("proyecto").select("ficha, estado").eq("id", id).maybeSingle();
-    if (!p || p.estado !== "borrador") return error("Este proyecto ya fue creado.", 409);
+    if (!p || p.estado !== "borrador") return error("Este proyecto ya se creó. Recarga la página para verlo.", 409);
     const f = p.ficha as Ficha;
     const pendientes = faltantes(f);
-    if (pendientes.length) return error(`Falta: ${pendientes.map((c) => c.etiqueta).join(", ")}.`);
+    if (pendientes.length) return error(`Para crear el proyecto falta: ${pendientes.map((c) => c.etiqueta.toLowerCase()).join(", ")}.`);
 
     const { data: cliente } = await sb
       .from("cliente")

@@ -14,7 +14,7 @@ export default function Ingresar() {
   useEffect(() => {
     const e = new URLSearchParams(window.location.search).get("error");
     if (e === "sin-acceso") setError("Tu cuenta de Google no tiene acceso al sistema. Pídele al administrador que te agregue con ese correo.");
-    else if (e) setError("No pudimos completar el ingreso con Google. Intenta de nuevo.");
+    else if (e) setError("No pudimos completar el ingreso con Google. Intenta de nuevo o pide un código por correo.");
   }, []);
 
   // Botón oficial de Google en esta página: Google muestra este dominio y entrega un token que Supabase valida.
@@ -58,7 +58,7 @@ export default function Ingresar() {
     setEnviando(true);
     const { error } = await supabaseNavegador().auth.verifyOtp({ email: correo.trim().toLowerCase(), token: codigo, type: "email" });
     setEnviando(false);
-    if (error) return setError("Código incorrecto o vencido.");
+    if (error) return setError("El código no coincide o ya venció. Revísalo o pide uno nuevo.");
     window.location.href = "/panel";
   }
 
@@ -88,13 +88,13 @@ export default function Ingresar() {
       )}
       {paso === "correo" ? (
         <form onSubmit={pedir} className="flex flex-col gap-3">
-          <input className="campo" type="email" placeholder="tu@gaspar.com.co" value={correo} onChange={(e) => setCorreo(e.target.value)} required autoFocus />
+          <input aria-label="Correo" className="campo" type="email" placeholder="tu@gaspar.com.co" value={correo} onChange={(e) => setCorreo(e.target.value)} required autoFocus />
           <button className="btn" disabled={enviando}>Enviarme un código</button>
         </form>
       ) : (
         <form onSubmit={validar} className="flex flex-col gap-3">
           <p className="text-suave">Te enviamos un código a {correo}.</p>
-          <input className="campo text-center text-2xl tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))} required autoFocus />
+          <input aria-label="Código de ingreso" className="campo text-center text-2xl tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))} required autoFocus />
           <button className="btn" disabled={enviando || codigo.length < 6}>Ingresar</button>
           <button type="button" className="text-sm text-suave underline" onClick={() => setPaso("correo")}>Cambiar correo</button>
         </form>

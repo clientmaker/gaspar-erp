@@ -15,10 +15,10 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   return conPermiso("editarPresupuesto", async (u) => {
     const { id } = await ctx.params;
     const { partidas, gestion_pct } = await leerJson<{ partidas?: PartidaEntrada[]; gestion_pct?: number }>(req);
-    if (!Array.isArray(partidas)) return error("Faltan datos.");
+    if (!Array.isArray(partidas)) return error("No llegaron las partidas del presupuesto. Recarga la página e intenta de nuevo.");
     const sb = supabaseAdmin();
     const { data: p } = await sb.from("proyecto").select("estado").eq("id", id).maybeSingle();
-    if (!p) return error("Proyecto no encontrado.", 404);
+    if (!p) return error("No encontramos el proyecto. Recarga la página.", 404);
     if (p.estado === "cerrado" || p.estado === "perdido") return error("El proyecto está cerrado y su presupuesto quedó fijo.", 409);
 
     const filas = partidas
@@ -46,11 +46,11 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
     const nuevas = filas.filter((f) => !("id" in f));
     if (existentes.length) {
       const { error: e } = await sb.from("partida").upsert(existentes);
-      if (e) return error("No pudimos guardar el presupuesto.", 500);
+      if (e) return error("No pudimos guardar el presupuesto. Tus cambios siguen en pantalla; intenta de nuevo.", 500);
     }
     if (nuevas.length) {
       const { error: e } = await sb.from("partida").insert(nuevas);
-      if (e) return error("No pudimos guardar el presupuesto.", 500);
+      if (e) return error("No pudimos guardar el presupuesto. Tus cambios siguen en pantalla; intenta de nuevo.", 500);
     }
     const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() };
     if (gestion_pct !== undefined && Number.isFinite(Number(gestion_pct))) cambios.gestion_pct = Number(gestion_pct);

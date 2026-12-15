@@ -78,7 +78,7 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
         {c.exportado ? <span className="etiqueta etiqueta-oscuro">En Siigo</span> : editable && c.estado === "pendiente" ? (
           <div className="flex gap-1">
             <button className="btn px-2 py-1 text-xs" disabled={ocupado} onClick={() => cambiar({ estado: "aprobado" })}>Aprobar</button>
-            <button className="btn btn-secundario px-2 py-1 text-xs" disabled={ocupado} onClick={() => { const m = prompt("Motivo del rechazo"); if (m?.trim()) cambiar({ estado: "rechazado", motivo: m }); }}>Rechazar</button>
+            <button className="btn btn-secundario px-2 py-1 text-xs" disabled={ocupado} onClick={() => { const m = prompt("¿Por qué rechazas este gasto? Quien lo legalizó verá este motivo."); if (m?.trim()) cambiar({ estado: "rechazado", motivo: m }); }}>Rechazar</button>
           </div>
         ) : <span className={`etiqueta ${ESTADO_COSTO[c.estado]?.[1] ?? ""}`}>{ESTADO_COSTO[c.estado]?.[0] ?? c.estado}</span>}
       </td>

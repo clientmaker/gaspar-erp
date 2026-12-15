@@ -7,18 +7,18 @@ import { enviar } from "@/lib/cliente";
 type Estado = "borrador" | "propuesta" | "aprobado" | "ejecutado" | "cerrado" | "perdido";
 
 // Botones de cambio de estado según el estado actual y el rol.
-const BOTONES: Record<Estado, { a: Estado; texto: string; controller?: boolean; peligro?: boolean }[]> = {
-  borrador: [{ a: "perdido", texto: "Descartar", peligro: true }],
+const BOTONES: Record<Estado, { a: Estado; texto: string; controller?: boolean; peligro?: boolean; confirmar?: string }[]> = {
+  borrador: [{ a: "perdido", texto: "Descartar propuesta", peligro: true, confirmar: "¿Descartar esta propuesta? Pasa a Perdidos y puedes reactivarla después." }],
   propuesta: [
     { a: "aprobado", texto: "Pasar a producción", controller: true },
-    { a: "perdido", texto: "Marcar como perdida", peligro: true },
+    { a: "perdido", texto: "Marcar como perdida", peligro: true, confirmar: "¿Marcar la propuesta como perdida? Sale de los proyectos activos y puedes reactivarla después." },
   ],
   aprobado: [{ a: "ejecutado", texto: "Marcar evento realizado" }],
   ejecutado: [
-    { a: "cerrado", texto: "Cerrar proyecto", controller: true },
+    { a: "cerrado", texto: "Cerrar proyecto", controller: true, confirmar: "¿Cerrar el proyecto? El presupuesto queda fijo y ya no se registran costos. Puedes reabrirlo si hace falta." },
     { a: "aprobado", texto: "Volver a producción" },
   ],
-  cerrado: [{ a: "ejecutado", texto: "Reabrir", controller: true }],
+  cerrado: [{ a: "ejecutado", texto: "Reabrir proyecto", controller: true }],
   perdido: [{ a: "propuesta", texto: "Reactivar propuesta" }],
 };
 
@@ -57,8 +57,8 @@ export default function Acciones(props: {
             className={b.peligro ? "btn btn-secundario" : "btn"}
             disabled={ocupado}
             onClick={() => {
-              if (b.a === "aprobado" && !(codigo && centro)) return setError("Antes de aprobar, asigna el código del proyecto y el centro de costo en Resumen → Datos para Siigo.");
-              guardar({ estado: b.a, ...(cambioCodigo ? { codigo, centro_costo: centro } : {}) }, b.peligro ? `¿Seguro que quieres ${b.texto.toLowerCase()}?` : undefined);
+              if (b.a === "aprobado" && !(codigo && centro)) return setError("Para pasar a producción, asigna antes el código del proyecto y el centro de costo en Resumen, en Datos para Siigo.");
+              guardar({ estado: b.a, ...(cambioCodigo ? { codigo, centro_costo: centro } : {}) }, b.confirmar);
             }}
           >
             {b.texto}
@@ -72,10 +72,10 @@ export default function Acciones(props: {
             <input aria-label="Código del proyecto" className="campo w-48" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
           </label>
           <label className="flex flex-col">
-            <span className="text-xs text-suave">Centro de costo Siigo</span>
-            <input aria-label="Centro de costo Siigo" className="campo w-32" value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="2026-54" />
+            <span className="text-xs text-suave">Centro de costo en Siigo</span>
+            <input aria-label="Centro de costo en Siigo" className="campo w-32" value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="2026-54" />
           </label>
-          {cambioCodigo && <button className="btn" disabled={ocupado} onClick={() => guardar({ codigo, centro_costo: centro })}>Guardar</button>}
+          {cambioCodigo && <button className="btn" disabled={ocupado} onClick={() => guardar({ codigo, centro_costo: centro })}>Guardar datos</button>}
         </div>
       ) : (
         <p className="text-sm">{props.codigo ?? "Sin código"} · centro de costo {props.centroCosto ?? "sin asignar"}</p>

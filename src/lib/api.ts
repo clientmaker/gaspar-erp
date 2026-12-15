@@ -9,14 +9,14 @@ export const error = (mensaje: string, status = 400) => NextResponse.json({ erro
 // Envuelve una ruta: exige sesión y permiso, y convierte errores en respuestas legibles.
 export async function conPermiso(permiso: Permiso, fn: (u: Usuario) => Promise<Response>): Promise<Response> {
   const u = await usuarioActual();
-  if (!u) return error("Sesión no válida", 401);
-  if (!puede(u, permiso)) return error("No tienes permiso para esta acción.", 403);
+  if (!u) return error("Tu sesión venció. Vuelve a ingresar para continuar.", 401);
+  if (!puede(u, permiso)) return error("Tu rol no tiene permiso para esta acción. Pídeselo al administrador.", 403);
   try {
     return await fn(u);
   } catch (e) {
     if (e instanceof IaNoDisponible) return error(e.message, 503);
     console.error(e instanceof Error ? e.message : e);
-    return error("Error interno", 500);
+    return error("Tuvimos un problema al procesar la solicitud. Intenta de nuevo en un momento.", 500);
   }
 }
 

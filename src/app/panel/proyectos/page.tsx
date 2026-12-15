@@ -49,7 +49,7 @@ export default async function Proyectos({ searchParams }: { searchParams: Promis
               <tr>
                 <th>Proyecto</th><th>Cliente</th><th>Estado</th><th>Fechas</th>
                 {verDinero && <><th className="num">Valor sin IVA</th><th>Ejecución del costo</th><th className="num">Margen</th></>}
-                <th className="num">Revisar</th>
+                <th className="num">Por revisar</th>
               </tr>
             </thead>
             <tbody>

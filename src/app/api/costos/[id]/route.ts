@@ -9,7 +9,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const b = await leerJson<{ estado?: string; motivo?: string; partida_id?: string | null; categoria_id?: number | null; nit?: string; proveedor?: string }>(req);
     const sb = supabaseAdmin();
     const { data: c } = await sb.from("costo").select("proyecto_id, concepto, valor, estado, exportacion_id").eq("id", id).maybeSingle();
-    if (!c) return error("Costo no encontrado.", 404);
+    if (!c) return error("No encontramos ese costo. Recarga la página.", 404);
     if (c.exportacion_id) return error("Este costo ya se exportó a Siigo y quedó fijo.", 409);
     const cambios: Record<string, unknown> = {};
     if ("partida_id" in b) cambios.partida_id = b.partida_id || null;

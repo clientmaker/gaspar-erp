@@ -12,7 +12,7 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
   const completos = tipos.every((t) => Number(consecutivos[t]) > 0);
 
   async function exportar() {
-    if (!confirm(`Se exportarán ${listos} costos y quedarán marcados como enviados a Siigo. ¿Continuar?`)) return;
+    if (!confirm(`¿Exportar ${listos} costos a Siigo? Quedan marcados como exportados y ya no se pueden editar.`)) return;
     setError(null);
     setOcupado(true);
     try {
@@ -21,7 +21,7 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ consecutivos: Object.fromEntries(tipos.map((t) => [t, Number(consecutivos[t])])) }),
       });
-      if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error || "No pudimos exportar.");
+      if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error || "No pudimos generar el archivo para Siigo. Intenta de nuevo en un momento.");
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a");
       a.href = url;
@@ -36,16 +36,16 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
     }
   }
 
-  if (!listos) return <p className="mt-3 text-sm text-suave">Completa los datos que faltan para poder exportar.</p>;
+  if (!listos) return <p className="mt-3 text-sm text-suave">Ningún costo está listo. Completa las cuentas que faltan en Configuración contable para poder exportar.</p>;
   return (
     <div className="mt-4 flex flex-wrap items-end gap-3">
       {tipos.map((t) => (
         <label key={t} className="flex flex-col text-sm">
-          <span className="text-xs text-suave">Siguiente consecutivo, comprobante {t}</span>
+          <span className="text-xs text-suave">Siguiente consecutivo del comprobante {t}</span>
           <input aria-label={`Consecutivo del comprobante ${t}`} type="number" min="1" className="campo w-48" value={consecutivos[t] ?? ""} onChange={(e) => setConsecutivos({ ...consecutivos, [t]: e.target.value })} />
         </label>
       ))}
-      <button className="btn" disabled={!completos || ocupado} onClick={exportar}>{ocupado ? "Generando…" : `Descargar archivo (${listos} costos)`}</button>
+      <button className="btn" disabled={!completos || ocupado} onClick={exportar}>{ocupado ? "Generando archivo…" : `Exportar ${listos} costos a Siigo`}</button>
       {error && <p className="w-full text-sm text-error">{error}</p>}
     </div>
   );

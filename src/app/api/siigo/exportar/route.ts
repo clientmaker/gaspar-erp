@@ -9,9 +9,9 @@ export async function POST(req: Request) {
   return conPermiso("exportarSiigo", async (u) => {
     const { consecutivos = {}, ids } = await leerJson<{ consecutivos?: Record<string, number>; ids?: string[] }>(req);
     const costos = (await costosExportables()).filter((c) => !ids || ids.includes(c.id));
-    if (!costos.length) return error("No hay costos aprobados por exportar.");
+    if (!costos.length) return error("No hay costos aprobados pendientes de exportar.");
     const r = filasSiigo(costos, await configSiigo(), Object.fromEntries(Object.entries(consecutivos).map(([k, v]) => [k, Number(v)])));
-    if (!r.filas.length) return error(`Ningún costo está listo para exportar: ${r.errores[0]?.motivo ?? ""}`);
+    if (!r.filas.length) return error(`Ningún costo está listo para exportar. El primero que falla: ${r.errores[0]?.motivo ?? "faltan datos"}.`);
 
     const sb = supabaseAdmin();
     const { data: lote } = await sb.from("exportacion_siigo").insert({ filas: r.filas.length, creado_por: u.id, consecutivo: Object.values(consecutivos)[0] ?? null }).select("id").single();
