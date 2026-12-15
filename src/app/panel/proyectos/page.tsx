@@ -26,7 +26,7 @@ export default async function Proyectos({ searchParams }: { searchParams: Promis
   const nueva = crea && <a href="/panel/proyectos/nueva" className="btn no-underline"><Plus className="ico" /> Nueva propuesta</a>;
 
   return (
-    <main className="flex flex-col gap-6">
+    <main className="entrada flex flex-col gap-6">
       <Encabezado titulo="Proyectos" detalle={`${en(FILTROS[0]).length} activos`} acciones={nueva} />
       <nav className="segmento max-w-full self-start overflow-x-auto">
         {FILTROS.map((f) => (

@@ -40,7 +40,7 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
   }
 
   return (
-    <tr className={c.estado === "rechazado" ? "opacity-60" : c.estado === "pendiente" && editable ? "bg-azul/[0.04]" : ""}>
+    <tr className={c.estado === "rechazado" ? "bg-fondo/40" : c.estado === "pendiente" && editable ? "bg-azul/[0.04]" : ""}>
       <td className="whitespace-nowrap text-suave">{fecha(c.fecha)}</td>
       <td>
         <p className="font-medium">{c.concepto}</p>
@@ -54,18 +54,18 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
       <td>
         <p>{c.proveedor ?? "—"}</p>
         {editable ? (
-          <input className="celda w-32 text-xs" defaultValue={c.nit ?? ""} placeholder="NIT" onBlur={(e) => e.target.value !== (c.nit ?? "") && cambiar({ nit: e.target.value })} />
+          <input aria-label="NIT" className="celda w-32 text-xs" defaultValue={c.nit ?? ""} placeholder="NIT" onBlur={(e) => e.target.value !== (c.nit ?? "") && cambiar({ nit: e.target.value })} />
         ) : <p className="text-xs text-suave">{c.nit ?? "Sin NIT"}{c.documento ? ` · ${c.documento}` : ""}</p>}
       </td>
       <td>
         {editable ? (
           <div className="flex flex-col gap-1">
-            <select className="celda w-40 text-xs" value={c.categoria_id ?? ""} disabled={ocupado} onChange={(e) => cambiar({ categoria_id: Number(e.target.value) || null })}>
+            <select aria-label="Categoría" className="celda w-40 text-xs" value={c.categoria_id ?? ""} disabled={ocupado} onChange={(e) => cambiar({ categoria_id: Number(e.target.value) || null })}>
               <option value="">Categoría…</option>
               {categorias.map((k) => <option key={k.id} value={k.id}>{k.nombre}</option>)}
             </select>
             {partidas && (
-              <select className="celda w-40 text-xs" value={c.partida_id ?? ""} disabled={ocupado} onChange={(e) => cambiar({ partida_id: e.target.value || null })}>
+              <select aria-label="Partida del presupuesto" className="celda w-40 text-xs" value={c.partida_id ?? ""} disabled={ocupado} onChange={(e) => cambiar({ partida_id: e.target.value || null })}>
                 <option value="">Partida…</option>
                 {partidas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
               </select>

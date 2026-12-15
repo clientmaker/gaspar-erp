@@ -18,8 +18,8 @@ export default function Navegacion({ enlaces, horizontal }: { enlaces: Enlace[];
         key={e.href}
         href={e.href}
         aria-current={on ? "page" : undefined}
-        className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium no-underline transition-colors ${
-          on ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"
+        className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 text-sm font-medium no-underline transition-colors ${
+          on ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgb(255_255_255/.14)]" : "text-white/75 hover:bg-white/[0.07] hover:text-white"
         } ${horizontal ? "shrink-0" : ""}`}
       >
         <Icono className={`size-[18px] ${on ? "text-[#c9a3f2]" : ""}`} />
@@ -36,7 +36,7 @@ export default function Navegacion({ enlaces, horizontal }: { enlaces: Enlace[];
       <div className="flex flex-col gap-1">{operacion.map(item)}</div>
       {admin.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="px-3 pb-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/35">Administración</p>
+          <p className="px-3 pb-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white/55">Administración</p>
           {admin.map(item)}
         </div>
       )}

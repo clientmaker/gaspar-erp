@@ -25,8 +25,8 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   ];
   const iniciales = u.nombre.split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_1fr]">
-      <aside className="sticky top-0 z-20 bg-oscuro text-white lg:h-dvh lg:overflow-y-auto">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+      <aside className="vidrio-oscuro sticky top-0 z-20 rounded-b-[20px] lg:top-3 lg:m-3 lg:h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:rounded-[24px]">
         <div className="flex items-center justify-between px-5 py-4 lg:py-6">
           <a href="/panel" className="no-underline"><Marca alto={26} /></a>
           <div className="lg:hidden"><Salir /></div>
@@ -35,17 +35,17 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
         <div className="hidden px-3 lg:block"><Navegacion enlaces={enlaces} /></div>
         <div className="absolute inset-x-0 bottom-0 hidden border-t border-white/10 p-4 lg:block">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-full bg-primario text-xs font-bold">{iniciales}</span>
+            <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-[#a35ae8] to-primario text-xs font-bold shadow-[inset_0_1px_0_rgb(255_255_255/.35)]">{iniciales}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{u.nombre}</p>
-              <p className="truncate text-xs text-white/50">{ROLES[u.rol]}</p>
+              <p className="truncate text-xs text-white/65">{ROLES[u.rol]}</p>
             </div>
             <Salir soloIcono />
           </div>
         </div>
       </aside>
       <div className="min-w-0">
-        <div className="mx-auto max-w-[88rem] px-4 py-6 md:px-8 md:py-8">{children}</div>
+        <div className="mx-auto max-w-[88rem] px-4 py-6 md:px-8 md:py-8 lg:pl-5">{children}</div>
       </div>
     </div>
   );

@@ -50,21 +50,21 @@ export default function Costos(props: {
       {abierto && (
         <form onSubmit={registrar} className="grid gap-3 border-b border-borde bg-fondo/60 p-5 md:grid-cols-4">
           <p className="text-sm font-semibold md:col-span-4">Factura de proveedor</p>
-          <input name="proveedor" className="campo" placeholder="Proveedor" required />
-          <input name="nit" className="campo" placeholder="NIT" required />
-          <input name="documento" className="campo" placeholder="N.º de factura" required />
-          <input name="fecha" type="date" className="campo" defaultValue={hoyBogota()} required />
-          <input name="concepto" className="campo md:col-span-2" placeholder="Concepto" required />
-          <input name="valor" type="number" min="1" className="campo" placeholder="Valor antes de IVA" required />
-          <select name="categoria_id" className="campo" required defaultValue="">
+          <input aria-label="Proveedor" name="proveedor" className="campo" placeholder="Proveedor" required />
+          <input aria-label="NIT" name="nit" className="campo" placeholder="NIT" required />
+          <input aria-label="Número de factura" name="documento" className="campo" placeholder="N.º de factura" required />
+          <input aria-label="Fecha" name="fecha" type="date" className="campo" defaultValue={hoyBogota()} required />
+          <input aria-label="Concepto" name="concepto" className="campo md:col-span-2" placeholder="Concepto" required />
+          <input aria-label="Valor antes de IVA" name="valor" type="number" min="1" className="campo" placeholder="Valor antes de IVA" required />
+          <select aria-label="Categoría" name="categoria_id" className="campo" required defaultValue="">
             <option value="" disabled>Categoría</option>
             {props.categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </select>
-          <select name="partida_id" className="campo md:col-span-2" defaultValue="">
+          <select aria-label="Partida del presupuesto" name="partida_id" className="campo md:col-span-2" defaultValue="">
             <option value="">Partida del presupuesto (opcional)</option>
             {props.partidas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
           </select>
-          <input name="soporte" type="file" accept="image/*,application/pdf" className="campo" />
+          <input aria-label="Soporte" name="soporte" type="file" accept="image/*,application/pdf" className="campo" />
           <button className="btn" disabled={guardando}>{guardando ? "Guardando…" : "Registrar"}</button>
           {error && <p className="text-sm text-error md:col-span-4">{error}</p>}
         </form>

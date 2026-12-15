@@ -64,15 +64,18 @@ export default function Ingresar() {
 
   return (
     <main className="grid min-h-dvh md:grid-cols-2">
-      <section className="flex flex-col justify-between bg-primario p-8 text-white md:p-12">
-        <Marca alto={36} />
-        <div className="my-10">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#9a4ae6] via-primario to-[#4b1590] p-8 text-white md:m-3 md:rounded-[28px] md:p-12">
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-azul/30 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 size-80 rounded-full bg-verde/25 blur-3xl" />
+        <div className="relative"><Marca alto={36} /></div>
+        <div className="relative my-10">
           <p className="text-4xl font-extralight leading-tight md:text-5xl">arte · magia ·</p>
           <p className="text-4xl font-black leading-tight md:text-5xl">realidad</p>
         </div>
-        <p className="text-xs uppercase tracking-[0.2em] text-white/70">Sistema de gestión de proyectos</p>
+        <p className="relative text-xs uppercase tracking-[0.2em] text-white/80">Sistema de gestión de proyectos</p>
       </section>
-      <div className="mx-auto flex w-full max-w-sm flex-col justify-center gap-6 px-5 py-10">
+      <div className="flex items-center justify-center px-5 py-10">
+      <div className="tarjeta entrada flex w-full max-w-sm flex-col gap-6 p-7">
       <div>
         <p className="sobretitulo">Ingreso</p>
         <h1 className="titulo mt-1 text-2xl">Ingresa al sistema</h1>
@@ -97,6 +100,7 @@ export default function Ingresar() {
         </form>
       )}
       {error && <p className="rounded-ui bg-error/10 p-3 text-sm text-error">{error}</p>}
+      </div>
       </div>
     </main>
   );

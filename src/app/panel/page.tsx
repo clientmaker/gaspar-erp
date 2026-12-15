@@ -11,7 +11,7 @@ import Regenerar from "./regenerar";
 const GRAVEDAD = {
   alta: { texto: "Urgente", punto: "bg-error", etiqueta: "bg-error/10 text-error" },
   media: { texto: "Atención", punto: "bg-alerta", etiqueta: "bg-alerta/10 text-alerta" },
-  baja: { texto: "Seguimiento", punto: "bg-azul", etiqueta: "bg-azul/15 text-[#0f7ea0]" },
+  baja: { texto: "Seguimiento", punto: "bg-azul", etiqueta: "bg-azul/15 text-[#0b6a87]" },
 } as const;
 
 // Etapas del embudo, con los colores de la marca.
@@ -47,7 +47,7 @@ export default async function Tablero() {
   const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
 
   return (
-    <main className="flex flex-col gap-6">
+    <main className="entrada flex flex-col gap-6">
       <Encabezado
         titulo={`${saludo}, ${nombre}`}
         detalle={tablero ? `Revisión del agente: ${fecha(tablero.fecha)}${esDeHoy ? "" : " · la de hoy sale a las 5:00 a. m."}` : "El agente aún no ha hecho su primera revisión."}
@@ -65,8 +65,8 @@ export default async function Tablero() {
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
           {tablero?.resumen && (
-            <section className="relative overflow-hidden rounded-[14px] bg-oscuro p-6 text-white">
-              <div className="absolute -right-10 -top-10 size-40 rounded-full bg-primario/40 blur-3xl" />
+            <section className="vidrio-oscuro relative overflow-hidden rounded-[20px] p-6">
+              <div className="absolute -right-10 -top-10 size-44 rounded-full bg-primario/50 blur-3xl" /><div className="absolute -bottom-16 left-10 size-40 rounded-full bg-azul/25 blur-3xl" />
               <p className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#c9a3f2]"><Sparkles className="size-4" /> Resumen del agente</p>
               <p className="relative mt-3 max-w-3xl text-[1.05rem] leading-relaxed text-white/90">{tablero.resumen}</p>
             </section>

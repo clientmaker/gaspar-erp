@@ -33,7 +33,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
 
   if (p.estado === "borrador") {
     return (
-      <main className="flex flex-col gap-6">
+      <main className="entrada flex flex-col gap-6">
         <Encabezado ruta={ruta} titulo={p.nombre} detalle={<span className="flex items-center gap-2"><Estado estado="borrador" /> La IA está completando la ficha con el comercial</span>} />
         <Entrevista id={id} inicial={p.entrevista} fichaInicial={p.ficha as Ficha} propuestaUrl={propuestaUrl} />
       </main>
@@ -63,7 +63,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const iEtapa = ETAPAS.findIndex((e) => e.estado === p.estado);
 
   return (
-    <main className="flex flex-col gap-6">
+    <main className="entrada flex flex-col gap-6">
       <Encabezado
         ruta={ruta}
         titulo={p.nombre}
@@ -115,8 +115,8 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
                 <Dato t="Fechas" v={rango(p.fecha_inicio, p.fecha_fin)} />
                 <Dato t="Comercial" v={(p.comercial as unknown as { nombre: string } | null)?.nombre ?? "—"} />
                 <Dato t="Productor" v={(p.productor as unknown as { nombre: string } | null)?.nombre ?? "—"} />
-                <div className="md:col-span-2"><Dato t="Condiciones de pago" v={p.condiciones_pago ?? "—"} /></div>
-                {p.notas && <div className="md:col-span-2"><Dato t="Notas" v={p.notas} /></div>}
+                <Dato ancho t="Condiciones de pago" v={p.condiciones_pago ?? "—"} />
+                {p.notas && <Dato ancho t="Notas" v={p.notas} />}
               </dl>
             </Seccion>
             <Seccion titulo="Datos para Siigo" detalle="Los asigna el controller al aprobar el proyecto">
@@ -171,9 +171,9 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   );
 }
 
-function Dato({ t, v }: { t: string; v: string }) {
+function Dato({ t, v, ancho }: { t: string; v: string; ancho?: boolean }) {
   return (
-    <div>
+    <div className={ancho ? "md:col-span-2" : undefined}>
       <dt className="text-xs font-semibold text-suave">{t}</dt>
       <dd className="mt-1 whitespace-pre-wrap leading-relaxed">{v}</dd>
     </div>

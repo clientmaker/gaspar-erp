@@ -23,6 +23,7 @@ function Dinero({ valor, cambiar, editable }: { valor: number; cambiar: (n: numb
   if (!editable) return <span className="tabular-nums">{miles(valor) || "0"}</span>;
   return (
     <input
+      aria-label="Valor"
       inputMode="numeric"
       className="celda num w-24"
       value={miles(valor)}
@@ -126,20 +127,20 @@ export default function Presupuesto(props: {
                       return (
                         <tr key={p.clave} className="group">
                           <td>
-                            {ed ? <input className="celda w-full min-w-44 font-medium" value={p.concepto} onChange={(e) => poner(p.clave, { concepto: e.target.value })} placeholder="Concepto" /> : <span className="font-medium">{p.concepto}</span>}
+                            {ed ? <input aria-label="Concepto" className="celda w-full min-w-44 font-medium" value={p.concepto} onChange={(e) => poner(p.clave, { concepto: e.target.value })} placeholder="Concepto" /> : <span className="font-medium">{p.concepto}</span>}
                             {p.descripcion && <p className="max-w-64 truncate px-1.5 text-xs text-suave" title={p.descripcion}>{p.descripcion}</p>}
                           </td>
-                          <td>{ed ? <input className="celda w-28" value={p.proveedor ?? ""} placeholder="—" onChange={(e) => poner(p.clave, { proveedor: e.target.value })} /> : p.proveedor ?? "—"}</td>
+                          <td>{ed ? <input aria-label="Proveedor" className="celda w-28" value={p.proveedor ?? ""} placeholder="—" onChange={(e) => poner(p.clave, { proveedor: e.target.value })} /> : p.proveedor ?? "—"}</td>
                           <td>
                             {ed ? (
-                              <select className="celda w-32" value={p.categoria_id ?? ""} onChange={(e) => poner(p.clave, { categoria_id: Number(e.target.value) || null })}>
+                              <select aria-label="Categoría" className="celda w-32" value={p.categoria_id ?? ""} onChange={(e) => poner(p.clave, { categoria_id: Number(e.target.value) || null })}>
                                 <option value="">—</option>
                                 {props.categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                               </select>
                             ) : props.categorias.find((c) => c.id === p.categoria_id)?.nombre ?? "—"}
                           </td>
                           {(["cantidad", "dias"] as const).map((c) => (
-                            <td key={c} className="num">{ed ? <input type="number" min="0" className="celda num w-14" value={p[c]} onChange={(e) => poner(p.clave, { [c]: Number(e.target.value) || 0 })} /> : p[c]}</td>
+                            <td key={c} className="num">{ed ? <input aria-label={c === "cantidad" ? "Cantidad" : "Días"} type="number" min="0" className="celda num w-14" value={p[c]} onChange={(e) => poner(p.clave, { [c]: Number(e.target.value) || 0 })} /> : p[c]}</td>
                           ))}
                           <td className="num"><Dinero editable={ed} valor={p.costo_unitario} cambiar={(n) => poner(p.clave, { costo_unitario: n })} /></td>
                           <td className="num"><Dinero editable={ed} valor={p.valor_unitario} cambiar={(n) => poner(p.clave, { valor_unitario: n })} /></td>
@@ -165,7 +166,7 @@ export default function Presupuesto(props: {
         <h2 className="font-bold">Totales</h2>
         <dl className="mt-4 flex flex-col gap-2 text-sm">
           <Linea t="Subtotal" v={cop(r.subtotal)} />
-          <Linea t={<span className="flex items-center gap-1">Gestión {ed ? <input type="number" step="0.5" className="celda num w-14" value={+(gestion * 100).toFixed(2)} onChange={(e) => { setGestion(Number(e.target.value) / 100); setSucio(true); }} /> : pct(gestion)}{ed && "%"}</span>} v={cop(r.comision)} />
+          <Linea t={<span className="flex items-center gap-1">Gestión {ed ? <input aria-label="Porcentaje de gestión" type="number" step="0.5" className="celda num w-14" value={+(gestion * 100).toFixed(2)} onChange={(e) => { setGestion(Number(e.target.value) / 100); setSucio(true); }} /> : pct(gestion)}{ed && "%"}</span>} v={cop(r.comision)} />
           <div className="my-1 border-t border-borde" />
           <Linea t="Valor a facturar sin IVA" v={cop(r.subtotalSinIva)} fuerte />
           <Linea t={`IVA ${pct(props.ivaPct)}`} v={cop(r.iva)} />

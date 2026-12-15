@@ -69,11 +69,11 @@ export default function Acciones(props: {
         <div className="flex flex-wrap items-end gap-3 text-sm">
           <label className="flex flex-col">
             <span className="text-xs text-suave">Código del proyecto</span>
-            <input className="campo w-48" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
+            <input aria-label="Código del proyecto" className="campo w-48" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="105-08-2026" />
           </label>
           <label className="flex flex-col">
             <span className="text-xs text-suave">Centro de costo Siigo</span>
-            <input className="campo w-32" value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="2026-54" />
+            <input aria-label="Centro de costo Siigo" className="campo w-32" value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="2026-54" />
           </label>
           {cambioCodigo && <button className="btn" disabled={ocupado} onClick={() => guardar({ codigo, centro_costo: centro })}>Guardar</button>}
         </div>

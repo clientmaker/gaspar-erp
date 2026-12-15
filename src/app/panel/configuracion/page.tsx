@@ -14,7 +14,7 @@ export default async function Configuracion() {
     supabaseAdmin().from("config_siigo").select("origen, tipo_comprobante, cuenta_contrapartida").order("origen"),
   ]);
   return (
-    <main className="flex flex-col gap-6">
+    <main className="entrada flex flex-col gap-6">
       <Encabezado titulo="Configuración contable" detalle="Cuentas de Siigo que usa la exportación de comprobantes. Las define contabilidad." />
       <Formulario categorias={cats} origenes={(origenes ?? []).map((o) => ({ ...o, nombre: ORIGENES[o.origen] ?? o.origen }))} />
     </main>

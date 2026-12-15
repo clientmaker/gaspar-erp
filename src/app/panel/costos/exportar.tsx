@@ -42,7 +42,7 @@ export default function Exportar({ tipos, listos }: { tipos: string[]; listos: n
       {tipos.map((t) => (
         <label key={t} className="flex flex-col text-sm">
           <span className="text-xs text-suave">Siguiente consecutivo, comprobante {t}</span>
-          <input type="number" min="1" className="campo w-48" value={consecutivos[t] ?? ""} onChange={(e) => setConsecutivos({ ...consecutivos, [t]: e.target.value })} />
+          <input aria-label={`Consecutivo del comprobante ${t}`} type="number" min="1" className="campo w-48" value={consecutivos[t] ?? ""} onChange={(e) => setConsecutivos({ ...consecutivos, [t]: e.target.value })} />
         </label>
       ))}
       <button className="btn" disabled={!completos || ocupado} onClick={exportar}>{ocupado ? "Generando…" : `Descargar archivo (${listos} costos)`}</button>

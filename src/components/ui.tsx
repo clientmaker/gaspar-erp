@@ -28,7 +28,7 @@ export function Encabezado({ ruta, titulo, detalle, acciones }: {
 
 const TONOS = {
   morado: "bg-primario/10 text-primario",
-  azul: "bg-azul/15 text-[#0f7ea0]",
+  azul: "bg-azul/15 text-[#0b6a87]",
   verde: "bg-verde/20 text-acento",
   ambar: "bg-alerta/10 text-alerta",
   oscuro: "bg-oscuro/10 text-oscuro",

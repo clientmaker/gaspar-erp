@@ -10,7 +10,7 @@ export default async function PaginaLegalizar() {
   if (!puede(u, "legalizar")) redirect("/panel");
   const d = await datosLegalizar(u.id);
   return (
-    <main className="flex flex-col gap-6">
+    <main className="entrada flex flex-col gap-6">
       <Encabezado titulo="Legalizar gasto" detalle="Adjunta la factura o el recibo. La IA llena los datos y tú los revisas antes de enviarlos a contabilidad." />
       <Legalizar escritorio proyectos={d.proyectos} categorias={d.categorias} sinDocumento={!u.documento} />
       <MisLegalizaciones costos={d.mias} />

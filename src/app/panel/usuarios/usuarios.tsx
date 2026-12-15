@@ -35,10 +35,10 @@ export default function Usuarios({ usuarios, roles, yo }: { usuarios: U[]; roles
   return (
     <>
       <form onSubmit={crear} className="tarjeta grid gap-2 p-4 md:grid-cols-5">
-        <input name="nombre" className="campo" placeholder="Nombre" required />
-        <input name="correo" type="email" className="campo" placeholder="Correo" required />
-        <input name="documento" className="campo" placeholder="Cédula (para Siigo)" />
-        <select name="rol" className="campo" required defaultValue="">
+        <input aria-label="Nombre" name="nombre" className="campo" placeholder="Nombre" required />
+        <input aria-label="Correo" name="correo" type="email" className="campo" placeholder="Correo" required />
+        <input aria-label="Cédula" name="documento" className="campo" placeholder="Cédula (para Siigo)" />
+        <select aria-label="Rol" name="rol" className="campo" required defaultValue="">
           <option value="" disabled>Rol</option>
           {Object.entries(roles).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -53,9 +53,9 @@ export default function Usuarios({ usuarios, roles, yo }: { usuarios: U[]; roles
               <tr key={x.id} className={x.activo ? "" : "opacity-60"}>
                 <td>{x.nombre}</td>
                 <td>{x.correo}</td>
-                <td><input className="celda w-32" defaultValue={x.documento ?? ""} onBlur={(e) => e.target.value !== (x.documento ?? "") && llamar("PATCH", { id: x.id, documento: e.target.value })} /></td>
+                <td><input aria-label="Cédula" className="celda w-32" defaultValue={x.documento ?? ""} onBlur={(e) => e.target.value !== (x.documento ?? "") && llamar("PATCH", { id: x.id, documento: e.target.value })} /></td>
                 <td>
-                  <select className="celda" value={x.rol} disabled={ocupado || x.id === yo} onChange={(e) => llamar("PATCH", { id: x.id, rol: e.target.value })}>
+                  <select aria-label="Rol" className="celda" value={x.rol} disabled={ocupado || x.id === yo} onChange={(e) => llamar("PATCH", { id: x.id, rol: e.target.value })}>
                     {Object.entries(roles).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </td>
