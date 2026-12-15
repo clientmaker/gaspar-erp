@@ -10,7 +10,7 @@ import { avisosTope } from "@/lib/sobrecosto";
 import Exportar from "./exportar";
 import { Encabezado, Indicador, Seccion, Vacio } from "@/components/ui";
 import { CheckCircle2, ClipboardCheck, FileSpreadsheet, History, ShoppingCart } from "lucide-react";
-import { codigoOrden, ordenes } from "@/lib/ordenes";
+import { codigoOrden, ordenes, provisionVigente } from "@/lib/ordenes";
 
 export default async function Costos() {
   const u = (await usuarioActual())!;
@@ -35,8 +35,8 @@ export default async function Costos() {
     sb.from("proyecto").select("id, codigo, nombre").in("estado", ["aprobado", "ejecutado"]),
   ]);
   const nombreProyecto = new Map((abiertos ?? []).map((p) => [p.id, [p.codigo, p.nombre].filter(Boolean).join(" ")]));
-  const provisiones = emitidas.filter((o) => nombreProyecto.has(o.proyecto_id) && o.cruce.saldo > 0);
-  const totalProvision = provisiones.reduce((s, o) => s + o.cruce.saldo, 0);
+  const provisiones = emitidas.filter((o) => nombreProyecto.has(o.proyecto_id) && provisionVigente(o) > 0);
+  const totalProvision = provisiones.reduce((s, o) => s + provisionVigente(o), 0);
 
   const avisos = revisa ? await avisosTope((pendientes ?? []).map((c) => ({ id: c.id, proyecto_id: c.proyecto_id, partida_id: c.partida_id, valor: +c.valor }))) : new Map();
 

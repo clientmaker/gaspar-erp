@@ -200,3 +200,14 @@ test("ingresos: cartera, edades y P&G", async () => {
   assert.equal(g.utilidadDespuesEquipo, 250);
   assert.equal(pyg({ venta: 1000, facturado: 400, costoReal: 0, provisiones: 0 }).base, "presupuesto");
 });
+
+test("cierre: bloqueos y advertencias", async () => {
+  const { revisarCierre } = await import("../src/lib/cierre.ts");
+  const base = { costosPorRevisar: 0, ordenesConSaldo: [], porFacturar: 0, solicitudesPorEmitir: 0, aprobaciones: [], requeridas: ["comercial", "controller"] as ("comercial" | "controller")[] };
+  const r1 = revisarCierre({ ...base, costosPorRevisar: 2, ordenesConSaldo: [{ codigo: "OC-0005", decision: null }, { codigo: "OC-0001", decision: "liberar" }] });
+  assert.equal(r1.bloqueos.length, 3);
+  assert.match(r1.bloqueos[1], /OC-0005/);
+  const r2 = revisarCierre({ ...base, porFacturar: 500, aprobaciones: [{ rol: "controller", usuario_id: "x", nombre: "C", fecha: "2026-12-15" }] });
+  assert.deepEqual(r2.bloqueos, []);
+  assert.equal(r2.advertencias.length, 2);
+});

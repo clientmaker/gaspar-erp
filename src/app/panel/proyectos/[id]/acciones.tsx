@@ -15,7 +15,7 @@ const BOTONES: Record<Estado, { a: Estado; texto: string; controller?: boolean; 
   ],
   aprobado: [{ a: "ejecutado", texto: "Marcar evento realizado" }],
   ejecutado: [
-    { a: "cerrado", texto: "Cerrar proyecto", controller: true, confirmar: "¿Cerrar el proyecto? El presupuesto queda fijo y ya no se registran costos. Puedes reabrirlo si hace falta." },
+    { a: "cerrado", texto: "Preparar el cierre", controller: true },
     { a: "aprobado", texto: "Volver a producción" },
   ],
   cerrado: [{ a: "ejecutado", texto: "Reabrir proyecto", controller: true }],
@@ -56,6 +56,7 @@ export default function Acciones(props: {
             className={b.peligro ? "btn btn-secundario" : "btn"}
             disabled={ocupado}
             onClick={() => {
+              if (b.a === "cerrado") return router.push("?tab=cierre");
               if (b.a === "aprobado" && !(codigo && centro)) return setError("Para pasar a producción, asigna antes el código del proyecto y el centro de costo en Resumen, en Datos contables.");
               guardar({ estado: b.a, ...(cambioCodigo ? { codigo, centro_costo: centro } : {}) }, b.confirmar);
             }}

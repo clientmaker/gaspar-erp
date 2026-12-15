@@ -1,6 +1,6 @@
 import { nombresProveedores } from "@/lib/terceros";
 import { notFound } from "next/navigation";
-import { Banknote, Calculator, Check, FileText, HandCoins, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
+import { Banknote, Calculator, Check, ClipboardCheck, FileText, HandCoins, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede, usuarioActual } from "@/lib/supabase/server";
 import { resumen, totalCosto } from "@/lib/presupuesto";
@@ -13,11 +13,13 @@ import Entrevista from "./entrevista";
 import Acciones from "./acciones";
 import Presupuesto from "./presupuesto";
 import Ordenes from "./ordenes";
-import { ordenes } from "@/lib/ordenes";
+import { ordenes, provisionVigente } from "@/lib/ordenes";
 import { configSistema, tolerancia } from "@/lib/config";
 import { avisosTope } from "@/lib/sobrecosto";
 import Costos from "./costos";
 import Facturacion from "./facturacion";
+import Cierre from "./cierre";
+import { datosCierre } from "@/lib/cierre-datos";
 import { facturasCliente } from "@/lib/facturas";
 import { ingresos, pyg } from "@/lib/ingresos";
 import { hoyBogota } from "@/lib/formato";
@@ -72,7 +74,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const pendientes = cc.filter((c) => c.estado === "pendiente").length;
   const hoy = hoyBogota();
   const ing = ingresos(r.subtotalSinIva, facturas, hoy);
-  const provisiones = ocs.filter((o) => o.estado === "emitida").reduce((s, o) => s + o.cruce.saldo, 0);
+  const provisiones = ocs.reduce((s, o) => s + provisionVigente(o), 0);
   const g = pyg({ venta: r.subtotalSinIva, facturado: ing.facturado, costoReal: r.costoReal, provisiones });
   const facturable = ["aprobado", "ejecutado", "cerrado"].includes(p.estado);
 
@@ -82,6 +84,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     ...(verDinero && p.estado !== "propuesta" ? [{ clave: "ordenes", texto: "Órdenes de compra", icono: ShoppingCart, contador: ocs.filter((o) => o.estado === "borrador").length || undefined }] : []),
     { clave: "costos", texto: "Costos reales", icono: Receipt, contador: pendientes || undefined },
     ...(verDinero && facturable ? [{ clave: "facturacion", texto: "Facturación", icono: HandCoins, contador: facturas.filter((f) => f.estado === "solicitada").length || undefined }] : []),
+    ...(verDinero && ["ejecutado", "cerrado"].includes(p.estado) ? [{ clave: "cierre", texto: "Cierre", icono: ClipboardCheck }] : []),
     { clave: "bitacora", texto: "Bitácora", icono: Wallet },
   ];
   const activa = pestanas.find((x) => x.clave === tab)?.clave ?? "resumen";
@@ -173,6 +176,32 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
       {activa === "ordenes" && verDinero && (
         <Ordenes proyectoId={id} enProduccion={["aprobado", "ejecutado"].includes(p.estado)} ordenes={ocs} puedeGestionar={puede(u, "aprobarProyecto")} sinOrden={sinOrden} />
       )}
+
+      {activa === "cierre" && verDinero && (await (async () => {
+        const d = await datosCierre(id);
+        if (!d) return null;
+        const foto = d.resultado as null | Record<string, number>;
+        const pg = foto && p.estado === "cerrado"
+          ? { ingresos: foto.ingresos, costoReal: foto.costoReal, provisiones: foto.provisiones, liberado: foto.liberado, utilidad: foto.utilidad, margen: foto.margen, margenAprobado: d.margenAprobado, facturado: foto.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar }
+          : { ingresos: d.g.ingresos, costoReal: d.g.costoReal, provisiones: d.g.provisiones, liberado: d.liberado, utilidad: d.g.utilidad, margen: d.g.margen, margenAprobado: d.margenAprobado, facturado: d.ing.facturado, cartera: d.ing.cartera, porFacturar: d.ing.porFacturar };
+        const control = puede(u, "aprobarProyecto");
+        return (
+          <Cierre
+            id={id}
+            estado={p.estado}
+            notas={d.notas}
+            aprobaciones={d.aprobaciones}
+            requeridas={d.requeridas}
+            puedoAprobar={d.requeridas.filter((r) => control || (r === "comercial" && u.id === d.comercialId) || (r === "productor" && u.id === d.productorId))}
+            esController={control}
+            ordenes={d.ordenesConSaldo.map((o) => ({ id: o.id, codigo: o.codigo, proveedor: o.proveedor, saldo: o.cruce.saldo, valor: o.cruce.valor, facturado: o.cruce.facturado, decision: o.cierre_decision, nota: o.cierre_nota }))}
+            bloqueos={d.revision.bloqueos}
+            advertencias={d.revision.advertencias}
+            pg={pg}
+            cerradoEn={p.estado === "cerrado" ? d.cerradoEn : null}
+          />
+        );
+      })())}
 
       {activa === "facturacion" && verDinero && (
         <Facturacion

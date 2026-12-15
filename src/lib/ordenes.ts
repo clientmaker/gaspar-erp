@@ -8,6 +8,7 @@ export type Orden = {
   id: string; numero: number; proyecto_id: string; proveedor: string; nit: string | null;
   estado: "borrador" | "emitida" | "anulada"; numero_siigo: string | null; notas: string | null;
   creado_en: string; emitida_en: string | null; items: ItemOrden[]; cruce: CruceOrden;
+  proveedor_id: string | null; cierre_decision: "provisionar" | "liberar" | null; cierre_nota: string | null;
 };
 
 export const codigoOrden = (numero: number) => `OC-${String(numero).padStart(4, "0")}`;
@@ -69,3 +70,7 @@ export async function ordenes(filtro: { proyectoId?: string; estado?: Orden["est
     return { ...resto, items, cruce: cruceOrden(items, cc) } as Orden;
   });
 }
+
+// Lo que una orden sigue provisionando: el saldo de una orden emitida, salvo que al cierre se haya liberado.
+export const provisionVigente = (o: Pick<Orden, "estado" | "cierre_decision" | "cruce">) =>
+  o.estado === "emitida" && o.cierre_decision !== "liberar" ? o.cruce.saldo : 0;

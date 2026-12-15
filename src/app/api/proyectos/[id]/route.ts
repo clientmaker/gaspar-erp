@@ -45,10 +45,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       const nuevo = b.estado as Estado;
       if (!TRANSICIONES[p.estado as Estado]?.includes(nuevo)) return error(`El proyecto está en "${ESTADOS[p.estado]}" y desde ahí no pasa a "${ESTADOS[nuevo] ?? nuevo}". Recarga la página para ver su estado actual.`);
       if ((nuevo === "aprobado" || nuevo === "cerrado") && !puede(u, "aprobarProyecto")) return error("Aprobar y cerrar proyectos le corresponde al controller.", 403);
-      if (nuevo === "cerrado") {
-        const { count } = await sb.from("costo").select("id", { count: "exact", head: true }).eq("proyecto_id", id).eq("estado", "pendiente");
-        if (count) return error(`Hay ${count} costos por revisar. Revísalos antes de cerrar el proyecto.`);
-      }
+      if (nuevo === "cerrado") return error("El proyecto se cierra desde la pestaña Cierre, con su acta.", 409);
       // Al pasar de propuesta a producción se fija el tope de costo de cada partida y el margen aprobado.
       if (nuevo === "aprobado" && p.estado === "propuesta") {
         const { data: ps } = await sb.from("partida").select("id, concepto, cantidad, dias, valor_unitario, costo_unitario").eq("proyecto_id", id);
@@ -75,8 +72,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
         ordenesTras = true;
       }
       cambios.estado = nuevo;
+      if (p.estado === "cerrado") await sb.from("cierre_proyecto").update({ cerrado_en: null, cerrado_por: null }).eq("proyecto_id", id);
       if (nuevo === "aprobado") cambios.aprobado_en = new Date().toISOString();
-      if (nuevo === "cerrado") cambios.cerrado_en = new Date().toISOString();
     }
 
     const { error: e } = await sb.from("proyecto").update(cambios).eq("id", id);

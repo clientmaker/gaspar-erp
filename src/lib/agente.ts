@@ -23,7 +23,7 @@ export async function generarTablero(): Promise<{ fecha: string; senales: Senal[
       costoReal: p.resumen.costoReal,
       margenPresupuestado: p.resumen.margenPresupuestado,
       margenReal: p.resumen.margenReal,
-      ordenesPorFacturar: emitidas.filter((o) => o.proyecto_id === p.id).map((o) => ({ codigo: codigoOrden(o.numero), proveedor: o.proveedor, saldo: o.cruce.saldo })),
+      ordenesPorFacturar: emitidas.filter((o) => o.proyecto_id === p.id && o.cierre_decision !== "liberar").map((o) => ({ codigo: codigoOrden(o.numero), proveedor: o.proveedor, saldo: o.cruce.saldo })),
     })),
     fecha,
     {

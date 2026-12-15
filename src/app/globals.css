@@ -113,9 +113,10 @@ a.tarjeta:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255
 .ico { width: 1.05em; height: 1.05em; stroke-width: 2; flex-shrink: 0; }
 }
 .segmento { display: inline-flex; gap: .25rem; padding: .3rem; border-radius: 14px; background: rgb(255 255 255 / .45); border: 1px solid var(--vidrio-borde); -webkit-backdrop-filter: var(--vidrio-filtro); backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 2px rgb(14 14 28 / .05); }
-.segmento a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .85rem; border-radius: 10px; transition: background-color .18s, color .18s, box-shadow .18s; font-size: .85rem; font-weight: 600; color: var(--color-texto-suave); text-decoration: none; white-space: nowrap; }
-.segmento a:hover { color: var(--color-texto); }
-.segmento a[aria-current="page"] { background: #fff; color: var(--color-primario); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(14 14 28 / .08), 0 4px 12px -6px rgb(76 29 149 / .3); }
+.segmento a, .segmento button { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .85rem; border-radius: 10px; transition: background-color .18s, color .18s, box-shadow .18s; font-size: .85rem; font-weight: 600; color: var(--color-texto-suave); text-decoration: none; white-space: nowrap; }
+.segmento a:hover, .segmento button:not(:disabled):hover { color: var(--color-texto); }
+.segmento button:disabled { cursor: default; }
+.segmento a[aria-current="page"], .segmento button[aria-pressed="true"] { background: #fff; color: var(--color-primario); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(14 14 28 / .08), 0 4px 12px -6px rgb(76 29 149 / .3); }
 .contador { display: inline-flex; min-width: 1.35rem; justify-content: center; border-radius: 999px; padding: 0 .35rem; font-size: .7rem; font-weight: 700; background: rgb(130 41 210 / .1); color: var(--color-primario); }
 .pestanas { display: flex; gap: .25rem; width: fit-content; max-width: 100%; padding: .3rem; border-radius: 14px; background: rgb(255 255 255 / .45); border: 1px solid var(--vidrio-borde); -webkit-backdrop-filter: var(--vidrio-filtro); backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 2px rgb(14 14 28 / .05); overflow-x: auto; }
 .pestanas a { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 10px; transition: background-color .18s, color .18s, box-shadow .18s; font-weight: 600; font-size: .92rem; color: var(--color-texto-suave); text-decoration: none; white-space: nowrap; }
