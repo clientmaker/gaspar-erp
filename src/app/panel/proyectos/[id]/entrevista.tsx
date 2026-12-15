@@ -92,7 +92,7 @@ export default function Entrevista({ id, inicial, fichaInicial, propuestaUrl }: 
           {propuestaUrl && <a href={propuestaUrl} target="_blank" className="inline-flex items-center gap-1 text-sm"><FileText className="size-3.5" /> Propuesta</a>}
         </div>
         <div>
-          <div className="flex justify-between text-xs text-suave"><span>{completos} de {CAMPOS.length} datos</span><span>{ficha.partidas.length} partidas leídas</span></div>
+          <div className="flex justify-between text-xs text-suave"><span>{completos} de {CAMPOS.length} datos</span><span>{ficha.partidas.length} partidas · {ficha.partidas.filter((x) => (x.costo_unitario ?? 0) > 0).length} con costo</span></div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-fondo"><div className="h-full rounded-full bg-primario transition-all" style={{ width: `${(completos / CAMPOS.length) * 100}%` }} /></div>
         </div>
         <dl className="divide-y divide-borde text-sm">

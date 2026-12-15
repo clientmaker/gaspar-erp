@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { puede, ROLES, usuarioActual } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import Salir from "@/components/salir";
+import { Settings2 } from "lucide-react";
 import Marca from "@/components/marca";
 import Navegacion, { type Enlace } from "@/components/navegacion";
 
@@ -40,6 +41,9 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
               <p className="truncate text-sm font-semibold">{u.nombre}</p>
               <p className="truncate text-xs text-white/65">{ROLES[u.rol]}</p>
             </div>
+            {puede(u, "configurarSistema") && (
+              <a href="/panel/sistema" title="Configuración del sistema" aria-label="Configuración del sistema" className="rounded-lg p-1.5 text-white/60 no-underline transition-colors hover:bg-white/10 hover:text-white"><Settings2 className="size-4" /></a>
+            )}
             <Salir soloIcono />
           </div>
         </div>

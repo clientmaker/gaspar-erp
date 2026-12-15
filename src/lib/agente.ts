@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { proyectosConResumen } from "@/lib/datos";
 import { revisar, type Senal } from "@/lib/senales";
+import { configSistema, tolerancia } from "@/lib/config";
 import { pedirTexto } from "@/lib/ia/llamar";
 import { enviarCorreo } from "@/lib/correo";
 import { hoyBogota } from "@/lib/formato";
@@ -11,6 +12,7 @@ import { hoyBogota } from "@/lib/formato";
 export async function generarTablero(): Promise<{ fecha: string; senales: Senal[]; resumen: string | null }> {
   const fecha = hoyBogota();
   const proyectos = await proyectosConResumen(["borrador", "propuesta", "aprobado", "ejecutado"]);
+  const cfg = await configSistema();
   const senales = revisar(
     proyectos.map((p) => ({
       ...p,
@@ -21,6 +23,15 @@ export async function generarTablero(): Promise<{ fecha: string; senales: Senal[
       margenReal: p.resumen.margenReal,
     })),
     fecha,
+    {
+      tolerancia: tolerancia(cfg),
+      margenMinimo: cfg.margen_minimo,
+      diasEntrevista: cfg.dias_entrevista,
+      diasPropuesta: cfg.dias_propuesta,
+      diasEventoProximo: cfg.dias_evento_proximo,
+      diasCierre: cfg.dias_cierre,
+      diasLegalizacion: cfg.dias_legalizacion,
+    },
   );
 
   let resumen: string | null = null;

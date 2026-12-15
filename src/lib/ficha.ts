@@ -9,7 +9,13 @@ export type PartidaFicha = {
   cantidad: number;
   dias: number;
   valor_unitario: number;
+  costo_unitario: number | null;   // lo que cobra el proveedor, aunque sea aproximado
+  proveedor: string | null;
 };
+
+// Partidas que se venden y aún no tienen costo: la entrevista las pregunta, sin volverlas indispensables.
+export const partidasSinCostoFicha = (f: Ficha) =>
+  (f.partidas ?? []).filter((p) => (p.valor_unitario ?? 0) > 0 && !((p.costo_unitario ?? 0) > 0));
 
 export type Ficha = {
   cliente: string | null;

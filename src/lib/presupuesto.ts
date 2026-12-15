@@ -73,3 +73,27 @@ export function realPorPartida(costos: CostoCalculo[]): Map<string, number> {
   }
   return m;
 }
+
+// Tolerancia de sobrecosto: un exceso se tolera si cabe en el porcentaje o en el valor configurado (lo que sea más amplio).
+export type Tolerancia = { pct: number; valor: number };
+
+export type Sobrecosto = {
+  tope: number;
+  total: number;      // costo con el nuevo gasto
+  exceso: number;     // total − tope (0 si no pasa)
+  pct: number;        // exceso / tope
+  tolerado: boolean;  // pasa el tope pero dentro de la tolerancia
+  requiereAprobacion: boolean;
+};
+
+export function evaluarSobrecosto(tope: number, total: number, t: Tolerancia): Sobrecosto {
+  const exceso = redondear(Math.max(0, n(total) - n(tope)));
+  const permitido = Math.max(n(tope) * n(t.pct), n(t.valor));
+  const pct = n(tope) > 0 ? exceso / n(tope) : exceso > 0 ? 1 : 0;
+  const requiereAprobacion = exceso > 0 && exceso > permitido;
+  return { tope: n(tope), total: redondear(n(total)), exceso, pct, tolerado: exceso > 0 && !requiereAprobacion, requiereAprobacion };
+}
+
+// Partidas que se venden al cliente y todavía no tienen costo: bloquean el paso a producción.
+export const partidasSinCosto = <T extends PartidaCalculo>(partidas: T[]) =>
+  partidas.filter((p) => totalCliente(p) > 0 && totalCosto(p) <= 0);

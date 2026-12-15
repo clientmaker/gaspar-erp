@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { enviar } from "@/lib/cliente";
+import { enviarConfirmando } from "@/lib/cliente";
 import { cop, hoyBogota } from "@/lib/formato";
 import RevisionCosto, { type CostoVista } from "@/components/revision-costo";
 import { Seccion, Vacio } from "@/components/ui";
@@ -27,7 +27,9 @@ export default function Costos(props: {
     f.set("origen", "factura");
     f.set("proyecto_id", props.proyectoId);
     try {
-      await enviar("/api/costos", "POST", f);
+      const r = await enviarConfirmando<{ ok: boolean; pendiente?: boolean }>("/api/costos", "POST", f);
+      if (!r) return;
+      if (r.pendiente) alert("La factura pasa el tope de su partida más allá de la tolerancia. Quedó por revisar para que el controller apruebe el sobrecosto.");
       setAbierto(false);
       router.refresh();
     } catch (er) {

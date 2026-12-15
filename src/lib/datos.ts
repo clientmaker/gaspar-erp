@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { resumen, type Resumen } from "@/lib/presupuesto";
+import { realPorPartida, resumen, totalCosto, type Resumen } from "@/lib/presupuesto";
 
 export type ProyectoFila = {
   id: string;
@@ -20,6 +20,8 @@ export type ProyectoFila = {
   partidas: number;
   pendientes: { valor: number; creado_en: string }[];
   resumen: Resumen;
+  costoAprobado: number | null;
+  detallePartidas: { concepto: string; tope: number | null; costo: number; real: number; cotizado: boolean }[];
 };
 
 // Todos los proyectos con su resumen financiero. El volumen de Gaspar (unos 220 al año) cabe en una consulta.
@@ -27,7 +29,7 @@ export async function proyectosConResumen(estados?: ProyectoFila["estado"][]): P
   const sb = supabaseAdmin();
   let q = sb
     .from("proyecto")
-    .select("id, codigo, centro_costo, nombre, estado, fecha_inicio, fecha_fin, gestion_pct, iva_pct, presentado_en, creado_en, actualizado_en, cliente(nombre), comercial:usuario!proyecto_comercial_id_fkey(nombre)")
+    .select("id, codigo, centro_costo, nombre, estado, fecha_inicio, fecha_fin, gestion_pct, iva_pct, costo_aprobado, presentado_en, creado_en, actualizado_en, cliente(nombre), comercial:usuario!proyecto_comercial_id_fkey(nombre)")
     .order("creado_en", { ascending: false });
   if (estados?.length) q = q.in("estado", estados);
   const { data: proyectos, error } = await q;
@@ -35,8 +37,8 @@ export async function proyectosConResumen(estados?: ProyectoFila["estado"][]): P
   const ids = (proyectos ?? []).map((p) => p.id);
   if (ids.length === 0) return [];
   const [{ data: partidas }, { data: costos }] = await Promise.all([
-    sb.from("partida").select("proyecto_id, cantidad, dias, valor_unitario, costo_unitario").in("proyecto_id", ids),
-    sb.from("costo").select("proyecto_id, valor, estado, creado_en").in("proyecto_id", ids),
+    sb.from("partida").select("id, proyecto_id, concepto, cantidad, dias, valor_unitario, costo_unitario, tope_costo, fuente_costo").in("proyecto_id", ids),
+    sb.from("costo").select("proyecto_id, partida_id, valor, estado, creado_en").in("proyecto_id", ids),
   ]);
   return (proyectos ?? []).map((p) => {
     const pp = (partidas ?? []).filter((x) => x.proyecto_id === p.id).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario }));
@@ -51,6 +53,11 @@ export async function proyectosConResumen(estados?: ProyectoFila["estado"][]): P
       partidas: pp.length,
       pendientes: cc.filter((c) => c.estado === "pendiente").map((c) => ({ valor: c.valor, creado_en: c.creado_en })),
       resumen: resumen(pp, cc, +p.gestion_pct, +p.iva_pct),
+      costoAprobado: p.costo_aprobado === null ? null : +p.costo_aprobado,
+      detallePartidas: (() => {
+        const real = realPorPartida(cc);
+        return pp.map((x) => ({ concepto: x.concepto, tope: x.tope_costo === null ? null : +x.tope_costo, costo: totalCosto(x), real: real.get(x.id) ?? 0, cotizado: x.fuente_costo === "cotizado" }));
+      })(),
     };
   });
 }

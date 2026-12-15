@@ -32,3 +32,7 @@ export async function bitacora(proyectoId: string, tipo: string, texto: string, 
   const { supabaseAdmin } = await import("@/lib/supabase/admin");
   await supabaseAdmin().from("evento_proyecto").insert({ proyecto_id: proyectoId, tipo, texto, usuario_id: usuarioId });
 }
+
+// Respuesta que pide al usuario confirmar algo (sobrecosto, margen bajo) y reenviar con `campo` en verdadero.
+export const confirmar = (mensaje: string, campo: string, pregunta: string) =>
+  NextResponse.json({ error: mensaje, confirmar: campo, pregunta }, { status: 409 });

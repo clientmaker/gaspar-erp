@@ -1,4 +1,7 @@
-import { conPermiso, error, json, leerJson, bitacora } from "@/lib/api";
+import { conPermiso, error, json, leerJson, bitacora, confirmar } from "@/lib/api";
+import { configSistema } from "@/lib/config";
+import { partidasSinCosto, resumen, totalCosto } from "@/lib/presupuesto";
+import { cop, pct } from "@/lib/formato";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede } from "@/lib/supabase/server";
 import { ESTADOS } from "@/lib/formato";
@@ -22,9 +25,11 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const { id } = await ctx.params;
     const b = await leerJson<Record<string, unknown>>(req);
     const sb = supabaseAdmin();
-    const { data: p } = await sb.from("proyecto").select("estado, codigo, centro_costo").eq("id", id).maybeSingle();
+    const { data: p } = await sb.from("proyecto").select("estado, codigo, centro_costo, gestion_pct, iva_pct").eq("id", id).maybeSingle();
     if (!p) return error("No encontramos el proyecto. Recarga la página.", 404);
     const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() };
+    let topes: string | null = null;
+    let bajoMargen: string | null = null;
 
     for (const c of CAMPOS_EDITABLES) if (c in b) cambios[c] = b[c] === "" ? null : b[c];
 
@@ -42,6 +47,30 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
         const { count } = await sb.from("costo").select("id", { count: "exact", head: true }).eq("proyecto_id", id).eq("estado", "pendiente");
         if (count) return error(`Hay ${count} costos por revisar. Revísalos antes de cerrar el proyecto.`);
       }
+      // Al pasar de propuesta a producción se fija el tope de costo de cada partida y el margen aprobado.
+      if (nuevo === "aprobado" && p.estado === "propuesta") {
+        const { data: ps } = await sb.from("partida").select("id, concepto, cantidad, dias, valor_unitario, costo_unitario").eq("proyecto_id", id);
+        const partidas = (ps ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario }));
+        if (!partidas.length) return error("El proyecto no tiene presupuesto. Agrega las partidas en Presupuesto antes de pasarlo a producción.");
+        const sinCosto = partidasSinCosto(partidas);
+        if (sinCosto.length) {
+          const nombres = sinCosto.slice(0, 3).map((x) => `«${x.concepto}»`).join(", ");
+          return error(`Falta el costo de ${sinCosto.length === 1 ? "una partida" : `${sinCosto.length} partidas`}: ${nombres}${sinCosto.length > 3 ? " y otras" : ""}. Pon al menos un costo estimado en Presupuesto; ese valor será el tope de gasto.`);
+        }
+        const gestion = "gestion_pct" in b ? Number(b.gestion_pct) : +p.gestion_pct;
+        const r = resumen(partidas, [], gestion, +p.iva_pct);
+        const cfg = await configSistema();
+        if (cfg.margen_minimo !== null && r.margenPresupuestado < cfg.margen_minimo) {
+          const msg = `El margen de este proyecto es ${pct(r.margenPresupuestado)} y el mínimo de Gaspar es ${pct(cfg.margen_minimo)}.`;
+          if (cfg.bloquear_bajo_margen) return error(`${msg} Ajusta precios o costos en Presupuesto, o pide al gerente general que revise el mínimo.`);
+          if (!b.aceptar_margen) return confirmar(msg, "aceptar_margen", "¿Pasarlo a producción de todos modos? Quedará en la bitácora con tu nombre.");
+          bajoMargen = msg;
+        }
+        for (const x of partidas) await sb.from("partida").update({ tope_costo: totalCosto(x) }).eq("id", x.id);
+        cambios.costo_aprobado = r.costoPresupuestado;
+        cambios.margen_aprobado = Math.round(r.margenPresupuestado * 10000) / 10000;
+        topes = `Topes fijados: costo aprobado ${cop(r.costoPresupuestado)}, margen ${pct(r.margenPresupuestado)}.`;
+      }
       cambios.estado = nuevo;
       if (nuevo === "aprobado") cambios.aprobado_en = new Date().toISOString();
       if (nuevo === "cerrado") cambios.cerrado_en = new Date().toISOString();
@@ -49,7 +78,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
     const { error: e } = await sb.from("proyecto").update(cambios).eq("id", id);
     if (e) return error(e.code === "23505" ? "Ya existe otro proyecto con ese código." : "No pudimos guardar.", e.code === "23505" ? 409 : 500);
-    if (cambios.estado) await bitacora(id, "estado", `Pasó a "${ESTADOS[cambios.estado as string]}".`, u.id);
+    if (cambios.estado) await bitacora(id, "estado", `Pasó a "${ESTADOS[cambios.estado as string]}".${topes ? ` ${topes}` : ""}`, u.id);
+    if (bajoMargen) await bitacora(id, "margen", `${u.nombre} aprobó el proyecto bajo el margen mínimo. ${bajoMargen}`, u.id);
     if (cambios.codigo !== undefined || cambios.centro_costo !== undefined) await bitacora(id, "nota", `Código ${cambios.codigo ?? p.codigo ?? "—"} · centro de costo ${cambios.centro_costo ?? p.centro_costo ?? "—"}.`, u.id);
     return json({ ok: true });
   });

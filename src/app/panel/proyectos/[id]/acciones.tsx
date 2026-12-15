@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { enviar } from "@/lib/cliente";
+import { enviarConfirmando } from "@/lib/cliente";
 
 type Estado = "borrador" | "propuesta" | "aprobado" | "ejecutado" | "cerrado" | "perdido";
 
@@ -10,7 +10,7 @@ type Estado = "borrador" | "propuesta" | "aprobado" | "ejecutado" | "cerrado" | 
 const BOTONES: Record<Estado, { a: Estado; texto: string; controller?: boolean; peligro?: boolean; confirmar?: string }[]> = {
   borrador: [{ a: "perdido", texto: "Descartar propuesta", peligro: true, confirmar: "¿Descartar esta propuesta? Pasa a Perdidos y puedes reactivarla después." }],
   propuesta: [
-    { a: "aprobado", texto: "Pasar a producción", controller: true },
+    { a: "aprobado", texto: "Pasar a producción", controller: true, confirmar: "¿Pasar a producción? El costo de cada partida queda como su tope. Los gastos que lo pasen más allá de la tolerancia necesitarán tu aprobación." },
     { a: "perdido", texto: "Marcar como perdida", peligro: true, confirmar: "¿Marcar la propuesta como perdida? Sale de los proyectos activos y puedes reactivarla después." },
   ],
   aprobado: [{ a: "ejecutado", texto: "Marcar evento realizado" }],
@@ -36,8 +36,7 @@ export default function Acciones(props: {
     setError(null);
     setOcupado(true);
     try {
-      await enviar(`/api/proyectos/${props.id}`, "PATCH", cuerpo);
-      router.refresh();
+      if (await enviarConfirmando(`/api/proyectos/${props.id}`, "PATCH", cuerpo)) router.refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {

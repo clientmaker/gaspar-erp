@@ -20,7 +20,7 @@ export async function supabaseSesion() {
   });
 }
 
-export type Rol = "admin" | "controller" | "comercial" | "produccion" | "contabilidad";
+export type Rol = "admin" | "gerente" | "controller" | "comercial" | "produccion" | "contabilidad";
 export type Usuario = { id: string; correo: string; nombre: string; rol: Rol; documento: string | null };
 
 export async function usuarioActual(): Promise<Usuario | null> {
@@ -34,6 +34,7 @@ export async function usuarioActual(): Promise<Usuario | null> {
 
 export const ROLES: Record<Rol, string> = {
   admin: "Administrador",
+  gerente: "Gerente general",
   controller: "Controller",
   comercial: "Comercial",
   produccion: "Producción en campo",
@@ -42,18 +43,19 @@ export const ROLES: Record<Rol, string> = {
 
 // Qué puede hacer cada rol.
 const PERMISOS = {
-  crearPropuesta: ["admin", "controller", "comercial"],
-  editarPresupuesto: ["admin", "controller", "comercial"],
-  aprobarProyecto: ["admin", "controller"],
-  cambiarEstado: ["admin", "controller", "comercial"],
-  registrarFactura: ["admin", "controller", "contabilidad"],
-  revisarCostos: ["admin", "controller"],
-  legalizar: ["admin", "controller", "comercial", "produccion"],
-  exportarSiigo: ["admin", "controller", "contabilidad"],
-  configurarSiigo: ["admin", "contabilidad"],
-  verTablero: ["admin", "controller"],
-  gestionarUsuarios: ["admin"],
-  verPresupuesto: ["admin", "controller", "comercial", "contabilidad"],
+  crearPropuesta: ["admin", "gerente", "controller", "comercial"],
+  editarPresupuesto: ["admin", "gerente", "controller", "comercial"],
+  aprobarProyecto: ["admin", "gerente", "controller"],
+  cambiarEstado: ["admin", "gerente", "controller", "comercial"],
+  registrarFactura: ["admin", "gerente", "controller", "contabilidad"],
+  revisarCostos: ["admin", "gerente", "controller"],
+  legalizar: ["admin", "gerente", "controller", "comercial", "produccion"],
+  exportarSiigo: ["admin", "gerente", "controller", "contabilidad"],
+  configurarSiigo: ["admin", "gerente", "contabilidad"],
+  verTablero: ["admin", "gerente", "controller"],
+  gestionarUsuarios: ["admin", "gerente"],
+  configurarSistema: ["admin", "gerente"],
+  verPresupuesto: ["admin", "gerente", "controller", "comercial", "contabilidad"],
 } satisfies Record<string, Rol[]>;
 
 export type Permiso = keyof typeof PERMISOS;

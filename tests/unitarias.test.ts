@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resumen, totalCliente, totalCosto, realPorPartida } from "../src/lib/presupuesto.ts";
+import { resumen, totalCliente, totalCosto, realPorPartida, evaluarSobrecosto, partidasSinCosto } from "../src/lib/presupuesto.ts";
 import { FICHA_VACIA, asegurarFaltantes, faltantes, fichaCompleta, unirFicha } from "../src/lib/ficha.ts";
 import { filasSiigo, COLUMNAS_SIIGO, type CostoExportable } from "../src/lib/siigo.ts";
 import { revisar, type ProyectoRevision } from "../src/lib/senales.ts";
@@ -91,7 +91,9 @@ const base: ProyectoRevision = {
 test("el agente avisa eventos próximos, sobrecostos y cierres atrasados", () => {
   const s = revisar([
     base,
-    { ...base, id: "p2", costoReal: 31_000_000 },
+    { ...base, id: "p2", costoReal: 33_000_000 },
+    { ...base, id: "p5", costoReal: 31_000_000 },
+    { ...base, id: "p6", detallePartidas: [{ concepto: "Hotel", tope: 1_000_000, costo: 1_000_000, real: 1_200_000, cotizado: false }] },
     { ...base, id: "p3", estado: "ejecutado", fecha_fin: "2026-10-01" },
     { ...base, id: "p4", centro_costo: null, pendientes: [{ valor: 100_000, creado_en: "2026-12-01T10:00:00Z" }] },
   ], "2026-12-15");
@@ -100,6 +102,8 @@ test("el agente avisa eventos próximos, sobrecostos y cierres atrasados", () =>
   assert.ok(tipos.includes("p2:sobrecosto"));
   assert.ok(tipos.includes("p3:cierre_atrasado"));
   assert.ok(tipos.includes("p4:sin_centro_costo"));
+  assert.ok(!tipos.includes("p5:sobrecosto"), "3 % sobre el presupuesto cabe en la tolerancia de 5 %");
+  assert.ok(tipos.includes("p6:sobrecosto_partida"));
   assert.ok(tipos.includes("p4:legalizaciones_pendientes"));
   assert.equal(s[0].gravedad, "alta");
 });
@@ -110,4 +114,27 @@ test("la entrevista no da la ficha por completa si falta algo indispensable", ()
   assert.match(m, /\?/);
   assert.equal(asegurarFaltantes("¿Cuál es el contacto?", ["Contacto del cliente"]), "¿Cuál es el contacto?");
   assert.equal(asegurarFaltantes("Listo, puedes crear el proyecto.", []), "Listo, puedes crear el proyecto.");
+});
+
+test("sobrecosto: 1.000.000 presupuestado y factura de 1.200.000", () => {
+  const t5 = evaluarSobrecosto(1_000_000, 1_200_000, { pct: 0.05, valor: 0 });
+  assert.equal(t5.exceso, 200_000);
+  assert.equal(t5.pct, 0.2);
+  assert.equal(t5.requiereAprobacion, true);
+  // Con 20 % de tolerancia pasa sin aprobación, pero queda marcado.
+  const t20 = evaluarSobrecosto(1_000_000, 1_200_000, { pct: 0.2, valor: 0 });
+  assert.equal(t20.requiereAprobacion, false);
+  assert.equal(t20.tolerado, true);
+  // La tolerancia en pesos cubre las partidas pequeñas.
+  assert.equal(evaluarSobrecosto(100_000, 180_000, { pct: 0.05, valor: 100_000 }).requiereAprobacion, false);
+  assert.equal(evaluarSobrecosto(1_000_000, 900_000, { pct: 0.05, valor: 0 }).exceso, 0);
+});
+
+test("partidas vendidas sin costo bloquean el paso a producción", () => {
+  const ps = [
+    { cantidad: 1, dias: 1, valor_unitario: 50_000_000, costo_unitario: 10_000_000 },
+    { cantidad: 1, dias: 1, valor_unitario: 8_000_000, costo_unitario: 0 },
+    { cantidad: 1, dias: 1, valor_unitario: 0, costo_unitario: 0 },
+  ];
+  assert.equal(partidasSinCosto(ps).length, 1);
 });

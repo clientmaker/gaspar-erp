@@ -1,11 +1,13 @@
 import { conPermiso, error, json, leerJson, bitacora } from "@/lib/api";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { totalCosto } from "@/lib/presupuesto";
 
 type PartidaEntrada = {
   id?: string;
   seccion?: string; concepto?: string; descripcion?: string | null;
   cantidad?: number; dias?: number; valor_unitario?: number; costo_unitario?: number;
   proveedor?: string | null; categoria_id?: number | null;
+  fuente_costo?: "estimado" | "cotizado" | null; cotizacion_id?: string | null;
 };
 
 const num = (v: unknown, def = 0) => (Number.isFinite(Number(v)) ? Number(v) : def);
@@ -35,6 +37,9 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
         costo_unitario: num(x.costo_unitario),
         proveedor: x.proveedor?.trim() || null,
         categoria_id: x.categoria_id || null,
+        // Un costo puesto a mano sin fuente cuenta como estimado; el tope fijado al aprobar no se toca aquí.
+        fuente_costo: num(x.costo_unitario) > 0 ? (x.fuente_costo === "cotizado" ? "cotizado" : "estimado") : null,
+        cotizacion_id: x.fuente_costo === "cotizado" ? x.cotizacion_id || null : null,
         orden: i,
       }));
 
@@ -48,14 +53,16 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
       const { error: e } = await sb.from("partida").upsert(existentes);
       if (e) return error("No pudimos guardar el presupuesto. Tus cambios siguen en pantalla; intenta de nuevo.", 500);
     }
+    // Una partida nueva en un proyecto ya en producción entra con su costo como tope.
+    const enProduccion = p.estado === "aprobado" || p.estado === "ejecutado";
     if (nuevas.length) {
-      const { error: e } = await sb.from("partida").insert(nuevas);
+      const { error: e } = await sb.from("partida").insert(nuevas.map((f) => (enProduccion ? { ...f, tope_costo: totalCosto(f) } : f)));
       if (e) return error("No pudimos guardar el presupuesto. Tus cambios siguen en pantalla; intenta de nuevo.", 500);
     }
     const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() };
     if (gestion_pct !== undefined && Number.isFinite(Number(gestion_pct))) cambios.gestion_pct = Number(gestion_pct);
     await sb.from("proyecto").update(cambios).eq("id", id);
-    await bitacora(id, "nota", `Presupuesto actualizado (${filas.length} partidas).`, u.id);
+    await bitacora(id, "nota", `Presupuesto actualizado (${filas.length} partidas).${enProduccion && nuevas.length ? ` ${nuevas.length === 1 ? "Entró una partida nueva" : `Entraron ${nuevas.length} partidas nuevas`} con su costo como tope.` : ""}`, u.id);
     return json({ ok: true });
   });
 }

@@ -6,6 +6,7 @@ import { configSiigo, costosExportables } from "@/lib/datos-siigo";
 import { filasSiigo } from "@/lib/siigo";
 import { cop } from "@/lib/formato";
 import RevisionCosto from "@/components/revision-costo";
+import { avisosTope } from "@/lib/sobrecosto";
 import Exportar from "./exportar";
 import { Encabezado, Indicador, Seccion, Vacio } from "@/components/ui";
 import { CheckCircle2, ClipboardCheck, FileSpreadsheet, History } from "lucide-react";
@@ -26,6 +27,8 @@ export default async function Costos() {
     configSiigo(),
     sb.from("exportacion_siigo").select("id, filas, creado_en, usuario(nombre)").order("creado_en", { ascending: false }).limit(10),
   ]);
+
+  const avisos = revisa ? await avisosTope((pendientes ?? []).map((c) => ({ id: c.id, proyecto_id: c.proyecto_id, partida_id: c.partida_id, valor: +c.valor }))) : new Map();
 
   // Vista previa: qué costos quedarían por fuera y por qué. El consecutivo se pide al exportar.
   const tipos = [...new Set(exportables.map((c) => config[c.origen]?.tipo_comprobante).filter(Boolean))] as string[];
@@ -63,6 +66,7 @@ export default async function Costos() {
                           motivo_rechazo: c.motivo_rechazo, exportado: false,
                           registrador: (c.registrador as unknown as { nombre: string } | null)?.nombre ?? null,
                           proyecto: p ? [p.codigo, p.nombre].filter(Boolean).join(" ") : undefined,
+                          aviso: avisos.get(c.id) ?? null,
                         }}
                       />
                     );

@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { enviar } from "@/lib/cliente";
+import { enviarConfirmando } from "@/lib/cliente";
 import { cop, fecha, ORIGENES } from "@/lib/formato";
 
 export type CostoVista = {
   id: string; origen: string; estado: string; fecha: string; proveedor: string | null; nit: string | null; documento: string | null;
   concepto: string; valor: number; partida_id: string | null; categoria_id: number | null; soporte_path: string | null;
   motivo_rechazo: string | null; exportado: boolean; registrador: string | null; proyecto?: string;
+  aviso?: { texto: string; grave: boolean } | null;
 };
 
 const ESTADO_COSTO: Record<string, [string, string]> = {
@@ -30,8 +31,7 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
     setError(null);
     setOcupado(true);
     try {
-      await enviar(`/api/costos/${c.id}`, "PATCH", cuerpo);
-      router.refresh();
+      if (await enviarConfirmando(`/api/costos/${c.id}`, "PATCH", cuerpo)) router.refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -48,6 +48,7 @@ export default function RevisionCosto({ c, partidas, categorias, puedeRevisar }:
           {[ORIGENES[c.origen] ?? c.origen, c.proyecto, c.registrador].filter(Boolean).join(" · ")}
           {c.soporte_path && <> · <a href={`/api/archivo?bucket=soportes&ruta=${encodeURIComponent(c.soporte_path)}`} target="_blank">ver soporte</a></>}
         </p>
+        {c.aviso && c.estado === "pendiente" && <p className={`text-xs font-semibold ${c.aviso.grave ? "text-error" : "text-alerta"}`}>{c.aviso.texto}{c.aviso.grave ? "; necesitará tu aprobación del sobrecosto." : ", dentro de la tolerancia."}</p>}
         {c.motivo_rechazo && <p className="text-xs text-error">Rechazo: {c.motivo_rechazo}</p>}
         {error && <p className="text-xs text-error">{error}</p>}
       </td>

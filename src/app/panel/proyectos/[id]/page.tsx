@@ -11,6 +11,8 @@ import { Encabezado, Indicador, Seccion } from "@/components/ui";
 import Entrevista from "./entrevista";
 import Acciones from "./acciones";
 import Presupuesto from "./presupuesto";
+import { configSistema, tolerancia } from "@/lib/config";
+import { avisosTope } from "@/lib/sobrecosto";
 import Costos from "./costos";
 
 const ETAPAS = [
@@ -46,7 +48,12 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(50),
     categorias(),
   ]);
-  const pp = (partidas ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario }));
+  const [{ data: cotizaciones }, cfg, avisos] = await Promise.all([
+    sb.from("cotizacion").select("id, proveedor, archivo_path").eq("proyecto_id", id),
+    configSistema(),
+    avisosTope((costos ?? []).filter((c) => c.estado === "pendiente").map((c) => ({ id: c.id, proyecto_id: id, partida_id: c.partida_id, valor: +c.valor }))),
+  ]);
+  const pp = (partidas ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario, tope_costo: x.tope_costo === null ? null : +x.tope_costo }));
   const cc = (costos ?? []).map((x) => ({ ...x, valor: +x.valor }));
   const r = resumen(pp, cc, +p.gestion_pct, +p.iva_pct);
   const verDinero = puede(u, "verPresupuesto");
@@ -128,6 +135,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
 
       {activa === "presupuesto" && verDinero && (
         <Presupuesto
+          key={pp.map((x) => `${x.id}${x.costo_unitario}${x.fuente_costo}${x.proveedor}`).join("|")}
           id={id}
           editable={editable}
           gestionPct={+p.gestion_pct}
@@ -135,6 +143,11 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
           partidasIniciales={pp}
           costos={cc.map((c) => ({ partida_id: c.partida_id, valor: c.valor, estado: c.estado }))}
           categorias={cats}
+          cotizaciones={Object.fromEntries((cotizaciones ?? []).map((c) => [c.id, { proveedor: c.proveedor, url: `/api/archivo?bucket=propuestas&ruta=${encodeURIComponent(c.archivo_path)}` }]))}
+          tolerancia={tolerancia(cfg)}
+          margenMinimo={cfg.margen_minimo}
+          puedeCotizar={editable}
+          fijado={p.costo_aprobado !== null}
         />
       )}
 
@@ -146,6 +159,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
             id: c.id, origen: c.origen, estado: c.estado, fecha: c.fecha, proveedor: c.proveedor, nit: c.nit, documento: c.documento,
             concepto: c.concepto, valor: c.valor, partida_id: c.partida_id, categoria_id: c.categoria_id, soporte_path: c.soporte_path,
             motivo_rechazo: c.motivo_rechazo, exportado: !!c.exportacion_id, registrador: (c.registrador as unknown as { nombre: string } | null)?.nombre ?? null,
+            aviso: avisos.get(c.id) ?? null,
           }))}
           partidas={pp.map((x) => ({ id: x.id, nombre: `${x.seccion} · ${x.concepto}` }))}
           categorias={cats}

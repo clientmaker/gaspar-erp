@@ -1,4 +1,5 @@
-import { conPermiso, error, json, bitacora } from "@/lib/api";
+import { conPermiso, error, json, bitacora, confirmar } from "@/lib/api";
+import { revisarTope } from "@/lib/sobrecosto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede } from "@/lib/supabase/server";
 import { cop } from "@/lib/formato";
@@ -23,6 +24,17 @@ export async function POST(req: Request) {
     if (!p) return error("No encontramos el proyecto. Recarga la página y vuelve a elegirlo.", 404);
     if (!["aprobado", "ejecutado"].includes(p.estado)) return error("Los costos se registran en proyectos en producción o por cerrar, y este está en otra etapa.", 409);
 
+    // Una factura que pasa el tope más allá de la tolerancia la aprueba explícitamente el controller.
+    let sobre: Awaited<ReturnType<typeof revisarTope>> = null;
+    let aprobado = origen === "factura";
+    if (aprobado) {
+      sobre = await revisarTope(proyectoId, String(f.get("partida_id") ?? "").trim() || null, valor);
+      if (sobre?.requiereAprobacion) {
+        if (!puede(u, "revisarCostos")) aprobado = false;
+        else if (!f.get("aceptar_sobrecosto")) return confirmar(sobre.mensaje, "aceptar_sobrecosto", "¿Apruebas el sobrecosto? Quedará en la bitácora con tu nombre.");
+      }
+    }
+
     let soporte_path: string | null = null;
     const foto = f.get("soporte");
     if (foto instanceof File && foto.size > 0) {
@@ -34,7 +46,6 @@ export async function POST(req: Request) {
 
     const texto = (k: string) => String(f.get(k) ?? "").trim() || null;
     const lectura = texto("lectura_ia");
-    const aprobado = origen === "factura";
     const { error: e } = await sb.from("costo").insert({
       proyecto_id: proyectoId,
       partida_id: texto("partida_id"),
@@ -56,6 +67,10 @@ export async function POST(req: Request) {
     });
     if (e) return error("No pudimos registrar el gasto. Intenta de nuevo en un momento.", 500);
     await bitacora(proyectoId, "costo", `${u.nombre} registró ${concepto} por ${cop(valor)}.`, u.id);
-    return json({ ok: true });
+    if (sobre) {
+      const quien = !sobre.requiereAprobacion ? "Sobrecosto dentro de la tolerancia" : aprobado ? `${u.nombre} aprobó un sobrecosto` : "Factura por revisar: pasa el tope";
+      await bitacora(proyectoId, "sobrecosto", `${quien} en ${sobre.sobre}: ${sobre.mensaje.replace(/^Con este gasto, /, "")}`, u.id);
+    }
+    return json({ ok: true, pendiente: origen === "factura" && !aprobado });
   });
 }
