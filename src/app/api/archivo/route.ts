@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const bucket = url.searchParams.get("bucket");
   const ruta = url.searchParams.get("ruta") ?? "";
   if (!["propuestas", "soportes", "terceros", "documentos"].includes(bucket ?? "")) return error("No encontramos ese archivo.");
-  if (bucket === "terceros" && !puede(u, "verDocumentosTerceros")) return error("Los documentos de proveedores y clientes los ven el controller y contabilidad.", 403);
+  if (bucket === "terceros" && !puede(u, "verDocumentosTerceros")) return error("Los documentos de proveedores y clientes los ven Controlling y contabilidad.", 403);
   if (bucket === "documentos" && !puede(u, "verPresupuesto")) return error("Tu rol no tiene acceso a este archivo.", 403);
   const sb = supabaseAdmin();
   if (bucket === "soportes" && !puede(u, "revisarCostos") && !puede(u, "exportarSiigo")) {

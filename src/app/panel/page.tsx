@@ -99,7 +99,7 @@ export default async function Tablero() {
 
         <Seccion titulo="Proyectos activos" detalle={`${totalEmbudo} proyectos · ${cop(embudo.reduce((s, e) => s + e.valor, 0))}`}>
           {totalEmbudo === 0 ? (
-            <Vacio icono={AlertTriangle} titulo="Sin proyectos activos" texto="Cuando el equipo comercial suba propuestas, aquí verás en qué etapa va cada una." />
+            <Vacio icono={AlertTriangle} titulo="Sin proyectos activos" texto="Cuando los ejecutivos de cuenta suban propuestas, aquí verás en qué etapa va cada una." />
           ) : (
             <div className="flex flex-col gap-5">
               <div className="flex h-3 overflow-hidden rounded-full bg-superficie-2">

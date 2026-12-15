@@ -37,7 +37,7 @@ export function porComercial(ps: ProyectoEmbudo[]): FilaComercial[] {
   const m = new Map<string, FilaComercial & { _dias: number[] }>();
   for (const p of ps) {
     if (p.estado === "borrador") continue;
-    const k = p.comercial ?? "Sin comercial";
+    const k = p.comercial ?? "Sin ejecutivo de cuenta";
     const f = m.get(k) ?? { comercial: k, presentadas: 0, abiertas: 0, ganadas: 0, perdidas: 0, tasa: null, valorGanado: 0, valorAbierto: 0, diasDecision: null, _dias: [] };
     f.presentadas++;
     if (GANADO.has(p.estado)) {

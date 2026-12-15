@@ -250,7 +250,7 @@ test("embudo: tasa por comercial, días de decisión, motivos y flujo de caja", 
   assert.equal(ana.tasa, 0.5);
   assert.equal(ana.diasDecision, 10);
   assert.equal(ana.valorAbierto, 70);
-  assert.equal(sin.comercial, "Sin comercial");
+  assert.equal(sin.comercial, "Sin ejecutivo de cuenta");
   assert.deepEqual(ultimosMeses("2026-12-15", 3), ["2026-10", "2026-11", "2026-12"]);
   const meses = porMes(ps, ultimosMeses("2026-12-15", 3));
   assert.equal(meses[1].ganado, 100);

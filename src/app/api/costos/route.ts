@@ -1,3 +1,4 @@
+import { decideComoSocio, socioDeProyecto } from "@/lib/socio";
 import { resolverProveedor } from "@/lib/terceros";
 import { conPermiso, error, json, bitacora, confirmar } from "@/lib/api";
 import { revisarTope } from "@/lib/sobrecosto";
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
     const f = await req.formData();
     const origen = String(f.get("origen") ?? "") as (typeof ORIGENES)[number];
     if (!ORIGENES.includes(origen)) return error("Elige el tipo de gasto: viático, caja menor o tarjeta corporativa.");
-    if (origen === "factura" && !puede(u, "registrarFactura")) return error("Las facturas de proveedor las registra el controller o contabilidad.", 403);
+    if (origen === "factura" && !puede(u, "registrarFactura")) return error("Las facturas de proveedor las registra Controlling o contabilidad.", 403);
     const proyectoId = String(f.get("proyecto_id") ?? "");
     const valor = Number(f.get("valor"));
     const concepto = String(f.get("concepto") ?? "").trim().slice(0, 200);
@@ -25,13 +26,13 @@ export async function POST(req: Request) {
     if (!p) return error("No encontramos el proyecto. Recarga la página y vuelve a elegirlo.", 404);
     if (!["aprobado", "ejecutado"].includes(p.estado)) return error("Los costos se registran en proyectos en producción o por cerrar, y este está en otra etapa.", 409);
 
-    // Una factura que pasa el tope más allá de la tolerancia la aprueba explícitamente el controller.
+    // Una factura que pasa el tope más allá de la tolerancia la aprueba el socio líder del cliente; si no, queda por revisar.
     let sobre: Awaited<ReturnType<typeof revisarTope>> = null;
     let aprobado = origen === "factura";
     if (aprobado) {
       sobre = await revisarTope(proyectoId, String(f.get("partida_id") ?? "").trim() || null, valor);
       if (sobre?.requiereAprobacion) {
-        if (!puede(u, "revisarCostos")) aprobado = false;
+        if (!puede(u, "revisarCostos") || !decideComoSocio(u, await socioDeProyecto(proyectoId))) aprobado = false;
         else if (!f.get("aceptar_sobrecosto")) return confirmar(sobre.mensaje, "aceptar_sobrecosto", "¿Apruebas el sobrecosto? Quedará en la bitácora con tu nombre.");
       }
     }

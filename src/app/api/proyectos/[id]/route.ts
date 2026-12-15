@@ -6,6 +6,7 @@ import { cop, pct } from "@/lib/formato";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede } from "@/lib/supabase/server";
 import { ESTADOS } from "@/lib/formato";
+import { decideComoSocio, quienDecide, socioDeProyecto } from "@/lib/socio";
 
 type Estado = "borrador" | "propuesta" | "aprobado" | "ejecutado" | "cerrado" | "perdido";
 
@@ -26,7 +27,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const { id } = await ctx.params;
     const b = await leerJson<Record<string, unknown>>(req);
     const sb = supabaseAdmin();
-    const { data: p } = await sb.from("proyecto").select("estado, codigo, centro_costo, gestion_pct, iva_pct").eq("id", id).maybeSingle();
+    const { data: p } = await sb.from("proyecto").select("estado, codigo, centro_costo, gestion_pct, iva_pct, socio_aprobo_en").eq("id", id).maybeSingle();
     if (!p) return error("No encontramos el proyecto. Recarga la página.", 404);
     const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() };
     let topes: string | null = null;
@@ -36,18 +37,48 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     for (const c of CAMPOS_EDITABLES) if (c in b) cambios[c] = b[c] === "" ? null : b[c];
 
     if ("codigo" in b || "centro_costo" in b) {
-      if (!puede(u, "aprobarProyecto")) return error("El código y el centro de costo los asigna el controller.", 403);
+      if (!puede(u, "aprobarProyecto")) return error("El código y el centro de costo los asigna Controlling.", 403);
       if ("codigo" in b) cambios.codigo = String(b.codigo ?? "").trim() || null;
       if ("centro_costo" in b) cambios.centro_costo = String(b.centro_costo ?? "").trim() || null;
+    }
+
+    // Aprobación del socio líder antes de enviar la propuesta al cliente. Valida el margen contra el mínimo y el tope.
+    if (b.aprobar_socio === true) {
+      if (p.estado !== "propuesta") return error("Solo se aprueban propuestas que aún no salen al cliente.", 409);
+      if (p.socio_aprobo_en) return error("Esta propuesta ya está aprobada. Recarga la página.", 409);
+      const socio = await socioDeProyecto(id);
+      if (!decideComoSocio(u, socio)) return error(`Esta propuesta la aprueba ${quienDecide(socio)}.`, 403);
+      const { data: ps } = await sb.from("partida").select("cantidad, dias, valor_unitario, costo_unitario").eq("proyecto_id", id);
+      const partidas = (ps ?? []).map((x) => ({ cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario }));
+      if (!partidas.length) return error("La propuesta no tiene presupuesto. Agrega las partidas en Presupuesto antes de aprobarla.");
+      const r = resumen(partidas, [], +p.gestion_pct, +p.iva_pct);
+      const cfg = await configSistema();
+      const m = r.margenPresupuestado;
+      let nota = "";
+      if (cfg.margen_minimo !== null && m < cfg.margen_minimo) {
+        const msg = `El margen de esta propuesta es ${pct(m)} y el mínimo de Gaspar es ${pct(cfg.margen_minimo)}.`;
+        if (cfg.bloquear_bajo_margen) return error(`${msg} Ajusta precios o costos en Presupuesto.`);
+        if (!b.aceptar_margen) return confirmar(msg, "aceptar_margen", "¿Aprobarla de todos modos? Quedará en la bitácora con tu nombre.");
+        nota = ` Margen ${pct(m)}, por debajo del mínimo de ${pct(cfg.margen_minimo)}.`;
+      } else if (cfg.margen_validar !== null && m > cfg.margen_validar) {
+        const msg = `El margen de esta propuesta es ${pct(m)}, por encima del ${pct(cfg.margen_validar)} que pide validación.`;
+        if (!b.aceptar_margen) return confirmar(msg, "aceptar_margen", "¿Validas el margen y apruebas la propuesta? Quedará en la bitácora con tu nombre.");
+        nota = ` Margen validado: ${pct(m)}, por encima del ${pct(cfg.margen_validar)}.`;
+      } else nota = ` Margen ${pct(m)}.`;
+      const ahora = new Date().toISOString();
+      await sb.from("proyecto").update({ socio_aprobo_por: u.id, socio_aprobo_en: ahora, presentado_en: ahora, actualizado_en: ahora }).eq("id", id);
+      await bitacora(id, "estado", `${u.nombre} aprobó la propuesta para enviarla al cliente.${nota}`, u.id);
+      return json({ ok: true });
     }
 
     if (typeof b.estado === "string" && b.estado !== p.estado) {
       const nuevo = b.estado as Estado;
       if (!TRANSICIONES[p.estado as Estado]?.includes(nuevo)) return error(`El proyecto está en "${ESTADOS[p.estado]}" y desde ahí no pasa a "${ESTADOS[nuevo] ?? nuevo}". Recarga la página para ver su estado actual.`);
-      if ((nuevo === "aprobado" || nuevo === "cerrado") && !puede(u, "aprobarProyecto")) return error("Aprobar y cerrar proyectos le corresponde al controller.", 403);
+      if ((nuevo === "aprobado" || nuevo === "cerrado") && !puede(u, "aprobarProyecto")) return error("Pasar a producción y cerrar proyectos le corresponde a Controlling.", 403);
       if (nuevo === "cerrado") return error("El proyecto se cierra desde la pestaña Cierre, con su acta.", 409);
       // Al pasar de propuesta a producción se fija el tope de costo de cada partida y el margen aprobado.
       if (nuevo === "aprobado" && p.estado === "propuesta") {
+        if (!p.socio_aprobo_en) return error("La propuesta aún no tiene la aprobación del socio líder. Primero debe aprobarla y enviarse al cliente.", 409);
         const { data: ps } = await sb.from("partida").select("id, concepto, cantidad, dias, valor_unitario, costo_unitario").eq("proyecto_id", id);
         const partidas = (ps ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario }));
         if (!partidas.length) return error("El proyecto no tiene presupuesto. Agrega las partidas en Presupuesto antes de pasarlo a producción.");

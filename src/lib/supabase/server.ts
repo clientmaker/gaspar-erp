@@ -35,9 +35,9 @@ export async function usuarioActual(): Promise<Usuario | null> {
 export const ROLES: Record<Rol, string> = {
   admin: "Administrador",
   gerente: "Gerente general",
-  controller: "Controller",
-  comercial: "Comercial",
-  produccion: "Producción en campo",
+  controller: "Controlling",
+  comercial: "Ejecutivo de cuenta",
+  produccion: "Productor",
   contabilidad: "Contabilidad",
 };
 

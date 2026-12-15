@@ -26,6 +26,7 @@ const BOTONES: Record<Estado, { a: Estado; texto: string; controller?: boolean; 
 
 export default function Acciones(props: {
   id: string; estado: Estado; codigo: string | null; centroCosto: string | null; puedeAprobar: boolean; puedeCambiar: boolean; modo: "botones" | "codigo";
+  socio?: { aprobada: boolean; quien: string; puedo: boolean };
 }) {
   const router = useRouter();
   const [codigo, setCodigo] = useState(props.codigo ?? "");
@@ -48,12 +49,16 @@ export default function Acciones(props: {
     }
   }
 
-  const botones = BOTONES[props.estado].filter((b) => props.puedeCambiar && (!b.controller || props.puedeAprobar));
+  const porAprobarSocio = props.estado === "propuesta" && props.socio && !props.socio.aprobada;
+  const botones = BOTONES[props.estado].filter((b) => props.puedeCambiar && (!b.controller || props.puedeAprobar) && !(porAprobarSocio && b.a === "aprobado"));
   const cambioCodigo = codigo !== (props.codigo ?? "") || centro !== (props.centroCosto ?? "");
 
   return (
     <div className={`flex flex-col gap-2 ${props.modo === "botones" ? "items-end" : ""}`}>
       {props.modo === "botones" && <div className="flex flex-wrap justify-end gap-2">
+        {porAprobarSocio && props.socio!.puedo && (
+          <button className="btn" disabled={ocupado} onClick={() => guardar({ aprobar_socio: true }, "¿Apruebas la propuesta para enviarla al cliente?")}>Aprobar para enviar</button>
+        )}
         {botones.map((b) => (
           <button
             key={b.a}

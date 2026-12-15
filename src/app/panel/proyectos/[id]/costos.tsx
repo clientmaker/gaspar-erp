@@ -29,7 +29,7 @@ export default function Costos(props: {
     try {
       const r = await enviarConfirmando<{ ok: boolean; pendiente?: boolean }>("/api/costos", "POST", f);
       if (!r) return;
-      if (r.pendiente) alert("La factura pasa el tope de su partida más allá de la tolerancia. Quedó por revisar para que el controller apruebe el sobrecosto.");
+      if (r.pendiente) alert("La factura pasa el tope de su partida más allá de la tolerancia. Quedó por revisar para que el socio líder del cliente apruebe el sobrecosto.");
       setAbierto(false);
       router.refresh();
     } catch (er) {

@@ -32,7 +32,6 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       valor_propuesta: f.valor_sin_iva,
       notas: [f.entregables && `Entregables: ${f.entregables}`, f.observaciones].filter(Boolean).join("\n") || null,
       estado: "propuesta",
-      presentado_en: new Date().toISOString(),
       actualizado_en: new Date().toISOString(),
     }).eq("id", id);
 
@@ -45,7 +44,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
         fuente_costo: (x.costo_unitario ?? 0) > 0 ? "estimado" : null, orden: i,
       })));
     }
-    await bitacora(id, "estado", "Ficha completa; la propuesta queda presentada.", u.id);
+    await bitacora(id, "estado", "Ficha completa. La propuesta queda lista para que el socio líder la apruebe antes de enviarla al cliente.", u.id);
     return json({ ok: true });
   });
 }

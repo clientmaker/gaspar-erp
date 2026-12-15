@@ -43,8 +43,8 @@ const BANCARIOS: Campo[] = [
 ];
 
 // Crear o editar un proveedor o un cliente. Al crear, el RUT llena los datos.
-export default function TerceroForm({ tipo, id, inicial, categorias }: {
-  tipo: Tipo; id?: string; inicial?: Valores; categorias?: { id: number; nombre: string }[];
+export default function TerceroForm({ tipo, id, inicial, categorias, socios }: {
+  tipo: Tipo; id?: string; inicial?: Valores; categorias?: { id: number; nombre: string }[]; socios?: { id: string; nombre: string }[];
 }) {
   const router = useRouter();
   const [v, setV] = useState<Valores>(inicial ?? {});
@@ -145,6 +145,16 @@ export default function TerceroForm({ tipo, id, inicial, categorias }: {
 
       <div className="tarjeta grid gap-4 p-5 sm:grid-cols-2">
         {CAMPOS[tipo].map(control)}
+        {tipo === "cliente" && socios && (
+          <label className="etiqueta-campo">
+            Socio líder
+            <select className="campo" value={String(v.socio_id ?? "")} onChange={(e) => poner("socio_id", e.target.value)}>
+              <option value="">Sin asignar (decide el gerente general)</option>
+              {socios.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+            </select>
+            <span className="text-xs font-normal text-suave">Aprueba las propuestas antes de enviarlas, valida márgenes altos y aprueba sobrecostos.</span>
+          </label>
+        )}
         {tipo === "proveedor" && categorias && (
           <label className="etiqueta-campo">
             Categoría

@@ -3,6 +3,7 @@ import { Clock, Percent, Smile, TrendingUp } from "lucide-react";
 import { Encabezado, Indicador, Seccion } from "@/components/ui";
 import Estado from "@/components/estado";
 import TerceroForm from "@/components/tercero-form";
+import { sociosPosibles } from "@/lib/socio";
 import DocumentosTercero, { type Documento } from "@/components/documentos-tercero";
 import ContactosCliente, { type Contacto } from "@/components/contactos-cliente";
 import { puede, usuarioActual } from "@/lib/supabase/server";
@@ -73,7 +74,7 @@ export default async function Cliente({ params }: { params: Promise<{ id: string
               </div>
             )}
           </Seccion>
-          {edita && <TerceroForm tipo="cliente" id={id} inicial={inicial} />}
+          {edita && <TerceroForm tipo="cliente" id={id} inicial={inicial} socios={await sociosPosibles()} />}
         </div>
         <div className="flex flex-col gap-6">
           <Seccion titulo="Contactos" sinRelleno>

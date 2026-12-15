@@ -5,6 +5,7 @@ import type { Tolerancia } from "@/lib/presupuesto";
 export type ConfigSistema = {
   margen_minimo: number | null;   // 0..1; null mientras Gaspar no lo defina
   bloquear_bajo_margen: boolean;
+  margen_validar: number | null;  // 0..1; por encima, el socio líder valida el margen
   tolerancia_pct: number;
   tolerancia_valor: number;
   dias_entrevista: number;
@@ -24,6 +25,7 @@ export type ConfigSistema = {
 export const CONFIG_BASE: ConfigSistema = {
   margen_minimo: null,
   bloquear_bajo_margen: false,
+  margen_validar: null,
   tolerancia_pct: 0.05,
   tolerancia_valor: 0,
   dias_entrevista: 3,
@@ -48,6 +50,7 @@ export async function configSistema(): Promise<ConfigSistema> {
     ...CONFIG_BASE,
     ...data,
     margen_minimo: num(data.margen_minimo),
+    margen_validar: num(data.margen_validar),
     tolerancia_pct: Number(data.tolerancia_pct),
     tolerancia_valor: Number(data.tolerancia_valor),
   };

@@ -19,7 +19,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ aid: string }
     switch (b.accion) {
       case "aprobar":
       case "rechazar": {
-        if (!puede(u, "revisarCostos")) return error("Los anticipos los aprueba el controller.", 403);
+        if (!puede(u, "revisarCostos")) return error("Los anticipos los aprueba Controlling.", 403);
         if (a.estado !== "solicitado") return error("Este anticipo ya no está por aprobar.", 409);
         if (a.usuario_id === u.id) return error("No puedes aprobar tu propio anticipo.", 403);
         if (b.accion === "rechazar" && !b.motivo?.trim()) return error("Escribe el motivo del rechazo para que la persona sepa qué ajustar.");

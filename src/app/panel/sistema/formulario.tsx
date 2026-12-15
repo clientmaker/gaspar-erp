@@ -26,6 +26,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
   const router = useRouter();
   const [margen, setMargen] = useState(aPct(inicial.margen_minimo));
   const [bloquear, setBloquear] = useState(inicial.bloquear_bajo_margen);
+  const [validar, setValidar] = useState(aPct(inicial.margen_validar));
   const [npsAuto, setNpsAuto] = useState(inicial.nps_automatico);
   const [tolPct, setTolPct] = useState(aPct(inicial.tolerancia_pct));
   const [tolValor, setTolValor] = useState(inicial.tolerancia_valor);
@@ -50,6 +51,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
     try {
       await enviar("/api/config/sistema", "PATCH", {
         margen_minimo: dePct(margen),
+        margen_validar: dePct(validar),
         bloquear_bajo_margen: bloquear,
         nps_automatico: npsAuto,
         tolerancia_pct: dePct(tolPct) ?? 0,
@@ -69,7 +71,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
       <div className="flex flex-col gap-6">
-        <Seccion titulo="Margen mínimo" detalle="Se revisa cuando el controller pasa una propuesta a producción.">
+        <Seccion titulo="Márgenes" detalle="Se revisa cuando el socio líder aprueba la propuesta y cuando Controlling la pasa a producción.">
           <div className="grid gap-5 md:grid-cols-[12rem_1fr]">
             <label className="etiqueta-campo">
               Margen mínimo de Gaspar
@@ -77,23 +79,31 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
                 <input className="campo num" inputMode="decimal" value={margen} placeholder="Sin definir" onChange={(e) => setMargen(e.target.value)} />
                 <span className="text-sm text-suave">%</span>
               </span>
-              <span className="text-xs font-normal">{margen.trim() === "" ? "Pendiente de definir con Gaspar. Mientras esté vacío no se revisa." : "Sobre el valor a facturar sin IVA."}</span>
+              <span className="text-xs font-normal">{margen.trim() === "" ? "Mientras esté vacío no se revisa." : "Sobre el valor a facturar sin IVA."}</span>
+            </label>
+            <label className="etiqueta-campo md:col-start-1">
+              Validar desde
+              <span className="flex items-center gap-2">
+                <input className="campo num" inputMode="decimal" value={validar} placeholder="Sin definir" onChange={(e) => setValidar(e.target.value)} />
+                <span className="text-sm text-suave">%</span>
+              </span>
+              <span className="text-xs font-normal">Por encima de este margen, el socio líder lo valida al aprobar la propuesta.</span>
             </label>
             <fieldset className="flex flex-col gap-2">
               <legend className="text-[0.8rem] font-semibold text-suave">Si una propuesta queda por debajo</legend>
               <label className="mt-1 flex items-start gap-2 text-sm">
                 <input type="radio" name="bloquear" className="mt-1 accent-[var(--color-primario)]" checked={!bloquear} onChange={() => setBloquear(false)} />
-                <span><b>Pedir confirmación.</b> El controller puede aprobarla igual y queda en la bitácora con su nombre.</span>
+                <span><b>Pedir confirmación.</b> Quien aprueba puede seguir de todos modos y queda en la bitácora con su nombre.</span>
               </label>
               <label className="flex items-start gap-2 text-sm">
                 <input type="radio" name="bloquear" className="mt-1 accent-[var(--color-primario)]" checked={bloquear} onChange={() => setBloquear(true)} />
-                <span><b>Bloquear.</b> No pasa a producción hasta ajustar precios o costos.</span>
+                <span><b>Bloquear.</b> No se aprueba ni pasa a producción hasta ajustar precios o costos.</span>
               </label>
             </fieldset>
           </div>
         </Seccion>
 
-        <Seccion titulo="Tolerancia de sobrecosto" detalle="Al pasar a producción, el costo de cada partida queda como su tope. Un gasto que lo pase dentro de la tolerancia se registra con una nota; más allá, el controller debe aprobar el sobrecosto.">
+        <Seccion titulo="Tolerancia de sobrecosto" detalle="Al pasar a producción, el costo de cada partida queda como su tope. Un gasto que lo pase dentro de la tolerancia se registra con una nota; más allá, lo aprueba el socio líder del cliente.">
           <div className="grid gap-5 md:grid-cols-2">
             <label className="etiqueta-campo">
               Porcentaje sobre el tope
@@ -152,7 +162,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
         <Seccion titulo="Encuesta de satisfacción" detalle="Al cerrar un proyecto se prepara una encuesta corta para el contacto principal del cliente.">
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 accent-[var(--color-primario)]" checked={npsAuto} onChange={(e) => setNpsAuto(e.target.checked)} />
-            <span><b>Enviarla sola al cerrar el proyecto.</b><span className="block text-suave">Si está apagado, la encuesta queda lista en la pestaña Cierre y el controller decide cuándo enviarla.</span></span>
+            <span><b>Enviarla sola al cerrar el proyecto.</b><span className="block text-suave">Si está apagado, la encuesta queda lista en la pestaña Cierre y Controlling decide cuándo enviarla.</span></span>
           </label>
         </Seccion>
 
@@ -179,7 +189,7 @@ export default function Formulario({ inicial }: { inicial: ConfigSistema }) {
           {ejemplo.exceso <= 0 ? (
             <p><b className="text-acento">Pasa sin aviso.</b> La factura no supera el tope.</p>
           ) : ejemplo.requiereAprobacion ? (
-            <p><b className="text-error">Necesita aprobación.</b> Supera el tope en {cop(ejemplo.exceso)} ({pct(ejemplo.pct)}) y la tolerancia permite {cop(permitido)}. Al aprobar el costo, el sistema le pide al controller confirmar el sobrecosto y lo deja en la bitácora. Si la registra contabilidad, queda por revisar.</p>
+            <p><b className="text-error">Necesita aprobación.</b> Supera el tope en {cop(ejemplo.exceso)} ({pct(ejemplo.pct)}) y la tolerancia permite {cop(permitido)}. Al aprobar el costo, el sistema le pide al socio líder del cliente confirmar el sobrecosto y lo deja en la bitácora. Si la registra contabilidad, queda por revisar.</p>
           ) : (
             <p><b className="text-alerta">Pasa con una nota.</b> Supera el tope en {cop(ejemplo.exceso)} ({pct(ejemplo.pct)}), dentro de la tolerancia de {cop(permitido)}. Queda anotado en la bitácora.</p>
           )}

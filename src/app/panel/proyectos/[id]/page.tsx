@@ -11,6 +11,7 @@ import Estado from "@/components/estado";
 import { Encabezado, Indicador, Seccion } from "@/components/ui";
 import Entrevista from "./entrevista";
 import Acciones from "./acciones";
+import { decideComoSocio, quienDecide } from "@/lib/socio";
 import Presupuesto from "./presupuesto";
 import Ordenes from "./ordenes";
 import { ordenes, provisionVigente } from "@/lib/ordenes";
@@ -41,7 +42,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const { tab } = await searchParams;
   const u = (await usuarioActual())!;
   const sb = supabaseAdmin();
-  const { data: p } = await sb.from("proyecto").select("*, cliente(nombre, nit, tipo), comercial:usuario!proyecto_comercial_id_fkey(nombre), productor:usuario!proyecto_productor_id_fkey(nombre)").eq("id", id).maybeSingle();
+  const { data: p } = await sb.from("proyecto").select("*, cliente(nombre, nit, tipo, socio:socio_id(id, nombre)), comercial:usuario!proyecto_comercial_id_fkey(nombre), productor:usuario!proyecto_productor_id_fkey(nombre)").eq("id", id).maybeSingle();
   if (!p) notFound();
   const propuestaUrl = p.propuesta_path ? `/api/archivo?bucket=propuestas&ruta=${encodeURIComponent(p.propuesta_path)}` : null;
   const cliente = p.cliente as unknown as { nombre: string; nit: string | null; tipo: string | null } | null;
@@ -50,7 +51,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   if (p.estado === "borrador") {
     return (
       <main className="entrada flex flex-col gap-6">
-        <Encabezado ruta={ruta} titulo={p.nombre} detalle={<span className="flex items-center gap-2"><Estado estado="borrador" /> La IA está completando la ficha con el comercial</span>} />
+        <Encabezado ruta={ruta} titulo={p.nombre} detalle={<span className="flex items-center gap-2"><Estado estado="borrador" /> La IA está completando la ficha con el ejecutivo de cuenta</span>} />
         <Entrevista id={id} inicial={p.entrevista} fichaInicial={p.ficha as Ficha} propuestaUrl={propuestaUrl} />
       </main>
     );
@@ -95,6 +96,8 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     { clave: "bitacora", texto: "Bitácora", icono: Wallet },
   ];
   const activa = pestanas.find((x) => x.clave === tab)?.clave ?? "resumen";
+  const socioCliente = ((p.cliente as unknown as { socio: { id: string; nombre: string } | null } | null)?.socio) ?? null;
+  const socio = { aprobada: !!p.socio_aprobo_en, quien: quienDecide(socioCliente), puedo: decideComoSocio(u!, socioCliente) };
   const iEtapa = ETAPAS.findIndex((e) => e.estado === p.estado);
 
   return (
@@ -103,8 +106,14 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
         ruta={ruta}
         titulo={p.nombre}
         detalle={<span className="flex flex-wrap items-center gap-2"><Estado estado={p.estado} /> {cliente?.nombre ?? "Sin cliente"} · {rango(p.fecha_inicio, p.fecha_fin)}</span>}
-        acciones={<Acciones modo="botones" id={id} estado={p.estado} codigo={p.codigo} centroCosto={p.centro_costo} puedeAprobar={puede(u, "aprobarProyecto")} puedeCambiar={puede(u, "cambiarEstado")} />}
+        acciones={<Acciones modo="botones" id={id} estado={p.estado} codigo={p.codigo} centroCosto={p.centro_costo} puedeAprobar={puede(u, "aprobarProyecto")} puedeCambiar={puede(u, "cambiarEstado")} socio={socio} />}
       />
+
+      {p.estado === "propuesta" && !socio.aprobada && (
+        <p role="status" className="rounded-xl bg-alerta/10 px-4 py-3 text-sm text-alerta">
+          <b>Pendiente de aprobación.</b> Antes de enviarla al cliente, la aprueba {socio.quien}. Al aprobar, el sistema revisa el margen contra el mínimo y el tope que pide validación.
+        </p>
+      )}
 
       {p.estado !== "perdido" && (
         <ol className="tarjeta flex items-center gap-2 overflow-x-auto px-5 py-4">
@@ -148,13 +157,13 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
                 <Dato t="Contacto del cliente" v={p.contacto_cliente ?? "—"} />
                 <Dato t="Ciudad y lugar" v={[p.ciudad, p.lugar].filter(Boolean).join(" · ") || "—"} />
                 <Dato t="Fechas" v={rango(p.fecha_inicio, p.fecha_fin)} />
-                <Dato t="Comercial" v={(p.comercial as unknown as { nombre: string } | null)?.nombre ?? "—"} />
+                <Dato t="Ejecutivo de cuenta" v={(p.comercial as unknown as { nombre: string } | null)?.nombre ?? "—"} />
                 <Dato t="Productor" v={(p.productor as unknown as { nombre: string } | null)?.nombre ?? "—"} />
                 <Dato ancho t="Condiciones de pago" v={p.condiciones_pago ?? "—"} />
                 {p.notas && <Dato ancho t="Notas" v={p.notas} />}
               </dl>
             </Seccion>
-            <Seccion titulo="Datos contables" detalle="Los asigna el controller al aprobar el proyecto">
+            <Seccion titulo="Datos contables" detalle="Los asigna Controlling al aprobar el proyecto">
               <Acciones modo="codigo" id={id} estado={p.estado} codigo={p.codigo} centroCosto={p.centro_costo} puedeAprobar={puede(u, "aprobarProyecto")} puedeCambiar={puede(u, "cambiarEstado")} />
             </Seccion>
           </div>

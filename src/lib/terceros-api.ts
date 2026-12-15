@@ -24,6 +24,7 @@ export function camposCliente(b: Entrada): Record<string, unknown> {
   for (const k of TEXTO_CLIENTE) if (k in b) c[k] = texto(b[k]);
   if ("nit" in b) c.nit = soloNit(b.nit);
   if ("tipo_persona" in b) c.tipo_persona = b.tipo_persona === "natural" || b.tipo_persona === "juridica" ? b.tipo_persona : null;
+  if ("socio_id" in b) c.socio_id = typeof b.socio_id === "string" && /^[0-9a-f-]{36}$/.test(b.socio_id) ? b.socio_id : null;
   if ("creado_en_siigo" in b) c.creado_en_siigo = b.creado_en_siigo === true || b.creado_en_siigo === "true" || b.creado_en_siigo === "1";
   return c;
 }

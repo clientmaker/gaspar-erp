@@ -114,13 +114,13 @@ export default async function Indicadores() {
         </Seccion>
       </div>
 
-      <Seccion titulo="Embudo por comercial" detalle="Tasa de cierre sobre propuestas decididas. Días de decisión: de presentada a aprobada." sinRelleno>
+      <Seccion titulo="Embudo por ejecutivo de cuenta" detalle="Tasa de cierre sobre propuestas decididas. Días de decisión: de presentada a aprobada." sinRelleno>
         {comerciales.length === 0 ? (
-          <Vacio icono={Target} titulo="Sin propuestas presentadas" texto="Cuando el equipo presente propuestas, aquí verás cómo cierra cada comercial." />
+          <Vacio icono={Target} titulo="Sin propuestas presentadas" texto="Cuando el equipo presente propuestas, aquí verás cómo cierra cada ejecutivo de cuenta." />
         ) : (
           <div className="overflow-x-auto">
             <table className="tabla">
-              <thead><tr><th>Comercial</th><th className="num">Presentadas</th><th className="num">Abiertas</th><th className="num">Ganadas</th><th className="num">Perdidas</th><th className="num">Tasa de cierre</th><th className="num">Días de decisión</th><th className="num">Ganado</th><th className="num">En juego</th></tr></thead>
+              <thead><tr><th>Ejecutivo de cuenta</th><th className="num">Presentadas</th><th className="num">Abiertas</th><th className="num">Ganadas</th><th className="num">Perdidas</th><th className="num">Tasa de cierre</th><th className="num">Días de decisión</th><th className="num">Ganado</th><th className="num">En juego</th></tr></thead>
               <tbody>
                 {comerciales.map((c) => (
                   <tr key={c.comercial}>

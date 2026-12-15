@@ -25,7 +25,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     if (typeof b.notas === "string") await guardarActa(id, { notas: b.notas.trim() || null, aprobaciones: d.aprobaciones });
 
     if (b.orden_id) {
-      if (!puede(u, "aprobarProyecto")) return error("El saldo de las órdenes lo decide el controller.", 403);
+      if (!puede(u, "aprobarProyecto")) return error("El saldo de las órdenes lo decide Controlling.", 403);
       const o = d.ordenesConSaldo.find((x) => x.id === b.orden_id);
       if (!o) return error("Esa orden ya no tiene saldo. Recarga la página.", 409);
       const decision = b.decision === "provisionar" || b.decision === "liberar" ? b.decision : null;

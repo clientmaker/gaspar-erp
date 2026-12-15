@@ -63,7 +63,7 @@ export default function EncuestaProyecto({ id, encuesta, puede }: { id: string; 
             <button type="button" className="btn" disabled={ocupado || !correo} onClick={() => mandar(true)}>{ocupado ? <Loader2 className="ico animate-spin" /> : <Send className="ico" />} {encuesta?.enviada_en ? "Reenviar" : "Enviar encuesta"}</button>
           </div>
         </div>
-      ) : <p className="text-sm text-suave">{encuesta?.enviada_en ? "Esperando la respuesta del cliente." : "El controller la envía al cerrar el proyecto."}</p>}
+      ) : <p className="text-sm text-suave">{encuesta?.enviada_en ? "Esperando la respuesta del cliente." : "Controlling la envía al cerrar el proyecto."}</p>}
       {aviso && <p role="status" className={`mt-3 text-sm ${aviso.ok ? "text-acento" : "text-error"}`}>{aviso.texto}</p>}
     </Seccion>
   );

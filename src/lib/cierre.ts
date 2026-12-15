@@ -1,7 +1,7 @@
 // Reglas del cierre del proyecto. Funciones puras.
 
 export type RolCierre = "comercial" | "productor" | "controller";
-export const ROLES_CIERRE: Record<RolCierre, string> = { comercial: "Ejecutivo comercial", productor: "Productor", controller: "Controller" };
+export const ROLES_CIERRE: Record<RolCierre, string> = { comercial: "Ejecutivo de cuenta", productor: "Productor", controller: "Controlling" };
 export type Aprobacion = { rol: RolCierre; usuario_id: string; nombre: string; fecha: string };
 
 export type EntradaCierre = {

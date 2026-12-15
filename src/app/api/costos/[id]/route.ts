@@ -2,6 +2,7 @@ import { conPermiso, error, json, leerJson, bitacora, confirmar } from "@/lib/ap
 import { revisarTope } from "@/lib/sobrecosto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { cop } from "@/lib/formato";
+import { decideComoSocio, quienDecide, socioDeProyecto } from "@/lib/socio";
 
 // Revisión del controller: aprobar o rechazar, y completar partida, categoría o NIT.
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -23,6 +24,10 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       if (b.estado === "aprobado") {
         const partida = "partida_id" in b ? (b.partida_id || null) : c.partida_id;
         sobre = await revisarTope(c.proyecto_id, partida, +c.valor, id);
+        if (sobre?.requiereAprobacion) {
+          const socio = await socioDeProyecto(c.proyecto_id);
+          if (!decideComoSocio(u, socio)) return error(`${sobre.mensaje} Este sobrecosto lo aprueba ${quienDecide(socio)}. El costo sigue por revisar.`, 403);
+        }
         if (sobre?.requiereAprobacion && !b.aceptar_sobrecosto) return confirmar(sobre.mensaje, "aceptar_sobrecosto", "¿Apruebas el sobrecosto? Quedará en la bitácora con tu nombre.");
       }
       Object.assign(cambios, { estado: b.estado, motivo_rechazo: b.estado === "rechazado" ? b.motivo!.trim() : null, revisado_por: u.id, revisado_en: new Date().toISOString() });

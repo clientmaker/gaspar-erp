@@ -81,7 +81,7 @@ export default function Cierre(props: {
           )}
         </Seccion>
 
-        <Seccion titulo="Aprobaciones" detalle="El comercial y el productor confirman que el proyecto quedó completo; el controller aprueba el cierre.">
+        <Seccion titulo="Aprobaciones" detalle="El ejecutivo de cuenta y el productor confirman que el proyecto quedó completo; Controlling aprueba el cierre.">
           <ul className="flex flex-col gap-3">
             {props.requeridas.map((r) => {
               const a = props.aprobaciones.find((x) => x.rol === r);

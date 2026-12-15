@@ -27,7 +27,7 @@ export function SolicitarAnticipo({ proyectos }: { proyectos: { id: string; nomb
     try {
       const r = await enviar<{ ok: boolean; aviso: string | null }>("/api/anticipos", "POST", v);
       setV({ concepto: "", valor: 0, proyecto_id: "", necesita_para: "" });
-      setAviso({ ok: !r.aviso, texto: r.aviso ?? "Solicitud enviada. Te avisamos cuando el controller la apruebe." });
+      setAviso({ ok: !r.aviso, texto: r.aviso ?? "Solicitud enviada. Te avisamos cuando Controlling la apruebe." });
       router.refresh();
     } catch (err) {
       setAviso({ ok: false, texto: (err as Error).message });

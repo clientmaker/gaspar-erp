@@ -18,6 +18,14 @@ export async function PATCH(req: Request) {
       }
     }
     if ("nps_automatico" in b) cambios.nps_automatico = !!b.nps_automatico;
+    if ("margen_validar" in b) {
+      if (b.margen_validar === null || b.margen_validar === "") cambios.margen_validar = null;
+      else {
+        const m = Number(b.margen_validar);
+        if (!(m > 0 && m < 1)) return error("El margen que pide validación debe estar entre 1 % y 99 %.");
+        cambios.margen_validar = m;
+      }
+    }
     if ("bloquear_bajo_margen" in b) cambios.bloquear_bajo_margen = !!b.bloquear_bajo_margen;
     if ("tolerancia_pct" in b) {
       const t = Number(b.tolerancia_pct);
