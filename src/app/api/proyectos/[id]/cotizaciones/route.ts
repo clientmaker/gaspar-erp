@@ -1,3 +1,4 @@
+import { resolverProveedor } from "@/lib/terceros";
 import { conPermiso, error, json } from "@/lib/api";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { leerCotizacion } from "@/lib/ia/cotizacion";
@@ -27,8 +28,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (e) return error("No pudimos guardar la cotización. Intenta de nuevo en un momento.", 500);
 
     const lectura = await leerCotizacion({ nombre: archivo.name, tipo: archivo.type, datos }, partidas ?? [], id);
+    const prov = await resolverProveedor({ nit: lectura.nit, nombre: lectura.proveedor });
     const { data: c, error: e2 } = await sb.from("cotizacion").insert({
-      proyecto_id: id, proveedor: lectura.proveedor, nit: lectura.nit, documento: lectura.documento,
+      proyecto_id: id, proveedor_id: prov?.id ?? null, proveedor: prov?.razon_social ?? lectura.proveedor, nit: lectura.nit ?? prov?.nit ?? null, documento: lectura.documento,
       fecha: /^\d{4}-\d{2}-\d{2}$/.test(lectura.fecha ?? "") ? lectura.fecha : null,
       total: lectura.total, archivo_path: ruta, lectura_ia: lectura, creado_por: u.id,
     }).select("id").single();

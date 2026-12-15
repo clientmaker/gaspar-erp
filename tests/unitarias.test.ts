@@ -158,3 +158,19 @@ test("órdenes de compra: una por proveedor y su saldo por facturar", () => {
   assert.equal(c.porRevisar, 1_500_000);
   assert.equal(c.saldo, 5_500_000);
 });
+
+test("análisis de clientes: pareto, margen y tasa de cierre", async () => {
+  const { analisisClientes, nps } = await import("../src/lib/analisis.ts");
+  const P = (cliente_id: string, estado: string, ventas: number, costo: number) => ({ cliente_id, cliente: cliente_id, estado, ventas, costoReal: estado === "cerrado" ? costo : 0, costoPresupuestado: costo });
+  const filas = analisisClientes([
+    P("a", "cerrado", 800, 600), P("a", "perdido", 0, 0),
+    P("b", "aprobado", 150, 100), P("c", "ejecutado", 50, 40), P("c", "propuesta", 70, 50),
+  ], new Map([["a", { horas: 10, costo: 50 }]]), new Map([["a", [10, 9, 6, 8]]]));
+  assert.deepEqual(filas.map((f) => [f.cliente_id, f.clase]), [["a", "A"], ["b", "B"], ["c", "C"]]);
+  assert.equal(filas[0].tasaCierre, 0.5);
+  assert.equal(filas[0].utilidad, 200);
+  assert.equal(filas[0].utilidadNeta, 150);
+  assert.equal(filas[0].nps, 25);
+  assert.equal(filas[2].propuestas, 1);
+  assert.equal(nps([]), null);
+});

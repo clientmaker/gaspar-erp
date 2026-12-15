@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Camera, FolderKanban, LayoutDashboard, Receipt, Settings, Users } from "lucide-react";
+import { Building2, Camera, FolderKanban, LayoutDashboard, Receipt, Settings, Truck, Users } from "lucide-react";
 
-const ICONOS = { tablero: LayoutDashboard, proyectos: FolderKanban, costos: Receipt, campo: Camera, configuracion: Settings, usuarios: Users };
+const ICONOS = { tablero: LayoutDashboard, proyectos: FolderKanban, costos: Receipt, campo: Camera, configuracion: Settings, usuarios: Users, clientes: Building2, proveedores: Truck };
 export type Enlace = { href: string; texto: string; icono: keyof typeof ICONOS; grupo?: "operacion" | "admin"; contador?: number };
 
 // Menú lateral (en pantallas grandes) y barra desplazable (en el celular).

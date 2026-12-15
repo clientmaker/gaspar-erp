@@ -1,3 +1,4 @@
+import { resolverProveedor } from "@/lib/terceros";
 import { conPermiso, error, json, bitacora, confirmar } from "@/lib/api";
 import { revisarTope } from "@/lib/sobrecosto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
 
     const texto = (k: string) => String(f.get(k) ?? "").trim() || null;
     const lectura = texto("lectura_ia");
+    const prov = await resolverProveedor({ nit: texto("nit"), nombre: texto("proveedor") });
     const { error: e } = await sb.from("costo").insert({
       proyecto_id: proyectoId,
       partida_id: texto("partida_id"),
@@ -53,7 +55,8 @@ export async function POST(req: Request) {
       estado: aprobado ? "aprobado" : "pendiente",
       fecha: texto("fecha") ?? undefined,
       proveedor: texto("proveedor"),
-      nit: texto("nit"),
+      nit: texto("nit") ?? prov?.nit ?? null,
+      proveedor_id: prov?.id ?? null,
       documento: texto("documento"),
       concepto,
       valor,

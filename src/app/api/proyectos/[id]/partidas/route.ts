@@ -1,3 +1,4 @@
+import { buscadorProveedores } from "@/lib/terceros";
 import { conPermiso, error, json, leerJson, bitacora } from "@/lib/api";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { totalCosto } from "@/lib/presupuesto";
@@ -23,6 +24,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
     if (!p) return error("No encontramos el proyecto. Recarga la página.", 404);
     if (p.estado === "cerrado" || p.estado === "perdido") return error("El proyecto está cerrado y su presupuesto quedó fijo.", 409);
 
+    const proveedorDe = await buscadorProveedores();
     const filas = partidas
       .filter((x) => (x.concepto ?? "").trim())
       .map((x, i) => ({
@@ -36,6 +38,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
         valor_unitario: num(x.valor_unitario),
         costo_unitario: num(x.costo_unitario),
         proveedor: x.proveedor?.trim() || null,
+        proveedor_id: proveedorDe(x.proveedor),
         categoria_id: x.categoria_id || null,
         // Un costo puesto a mano sin fuente cuenta como estimado; el tope fijado al aprobar no se toca aquí.
         fuente_costo: num(x.costo_unitario) > 0 ? (x.fuente_costo === "cotizado" ? "cotizado" : "estimado") : null,

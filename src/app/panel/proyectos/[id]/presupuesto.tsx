@@ -39,7 +39,7 @@ export default function Presupuesto(props: {
   id: string; editable: boolean; gestionPct: number; ivaPct: number;
   partidasIniciales: Omit<Partida, "clave">[]; costos: Costo[]; categorias: { id: number; nombre: string }[];
   cotizaciones: Record<string, { proveedor: string | null; url: string }>; tolerancia: Tolerancia;
-  margenMinimo: number | null; puedeCotizar: boolean; fijado: boolean;
+  margenMinimo: number | null; puedeCotizar: boolean; fijado: boolean; proveedores?: string[];
 }) {
   const router = useRouter();
   const [partidas, setPartidas] = useState<Partida[]>(props.partidasIniciales.map((p) => ({ ...p, clave: p.id ?? clave() })));
@@ -88,6 +88,7 @@ export default function Presupuesto(props: {
 
   return (
     <div className="grid items-start gap-6 2xl:grid-cols-[1fr_20rem]">
+      <datalist id="lista-proveedores">{(props.proveedores ?? []).map((n) => <option key={n} value={n} />)}</datalist>
       <section className="tarjeta overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borde px-5 py-4">
           <div>
@@ -154,7 +155,7 @@ export default function Presupuesto(props: {
                             {ed ? <input aria-label="Concepto" className="celda w-full min-w-44 font-medium" value={p.concepto} onChange={(e) => poner(p.clave, { concepto: e.target.value })} placeholder="Concepto" /> : <span className="font-medium">{p.concepto}</span>}
                             {p.descripcion && <p className="max-w-64 truncate px-1.5 text-xs text-suave" title={p.descripcion}>{p.descripcion}</p>}
                           </td>
-                          <td>{ed ? <input aria-label="Proveedor" className="celda w-28" value={p.proveedor ?? ""} placeholder="—" onChange={(e) => poner(p.clave, { proveedor: e.target.value })} /> : p.proveedor ?? "—"}</td>
+                          <td>{ed ? <input aria-label="Proveedor" list="lista-proveedores" className="celda w-28" value={p.proveedor ?? ""} placeholder="—" onChange={(e) => poner(p.clave, { proveedor: e.target.value })} /> : p.proveedor ?? "—"}</td>
                           <td>
                             {ed ? (
                               <select aria-label="Categoría" className="celda w-32" value={p.categoria_id ?? ""} onChange={(e) => poner(p.clave, { categoria_id: Number(e.target.value) || null })}>

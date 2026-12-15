@@ -1,3 +1,4 @@
+import { nombresProveedores } from "@/lib/terceros";
 import { notFound } from "next/navigation";
 import { Banknote, Calculator, Check, FileText, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -154,6 +155,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
           margenMinimo={cfg.margen_minimo}
           puedeCotizar={editable}
           fijado={p.costo_aprobado !== null}
+          proveedores={(await nombresProveedores()).flatMap((x) => [x.nombre_comercial, x.razon_social]).filter((x): x is string => !!x)}
         />
       )}
 

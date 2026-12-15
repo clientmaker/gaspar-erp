@@ -55,6 +55,10 @@ const PERMISOS = {
   verTablero: ["admin", "gerente", "controller"],
   gestionarUsuarios: ["admin", "gerente"],
   configurarSistema: ["admin", "gerente"],
+  gestionarProveedores: ["admin", "gerente", "controller", "contabilidad"],
+  gestionarClientes: ["admin", "gerente", "controller", "contabilidad", "comercial"],
+  verTerceros: ["admin", "gerente", "controller", "contabilidad", "comercial"],
+  verDocumentosTerceros: ["admin", "gerente", "controller", "contabilidad"],
   verPresupuesto: ["admin", "gerente", "controller", "comercial", "contabilidad"],
 } satisfies Record<string, Rol[]>;
 

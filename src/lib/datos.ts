@@ -9,6 +9,7 @@ export type ProyectoFila = {
   nombre: string;
   estado: "borrador" | "propuesta" | "aprobado" | "ejecutado" | "cerrado" | "perdido";
   cliente: string | null;
+  cliente_id: string | null;
   comercial: string | null;
   fecha_inicio: string | null;
   fecha_fin: string | null;
@@ -29,7 +30,7 @@ export async function proyectosConResumen(estados?: ProyectoFila["estado"][]): P
   const sb = supabaseAdmin();
   let q = sb
     .from("proyecto")
-    .select("id, codigo, centro_costo, nombre, estado, fecha_inicio, fecha_fin, gestion_pct, iva_pct, costo_aprobado, presentado_en, creado_en, actualizado_en, cliente(nombre), comercial:usuario!proyecto_comercial_id_fkey(nombre)")
+    .select("id, codigo, centro_costo, nombre, estado, fecha_inicio, fecha_fin, gestion_pct, iva_pct, cliente_id, costo_aprobado, presentado_en, creado_en, actualizado_en, cliente(nombre), comercial:usuario!proyecto_comercial_id_fkey(nombre)")
     .order("creado_en", { ascending: false });
   if (estados?.length) q = q.in("estado", estados);
   const { data: proyectos, error } = await q;
@@ -47,7 +48,7 @@ export async function proyectosConResumen(estados?: ProyectoFila["estado"][]): P
     const comercial = p.comercial as unknown as { nombre: string } | null;
     return {
       id: p.id, codigo: p.codigo, centro_costo: p.centro_costo, nombre: p.nombre, estado: p.estado,
-      cliente: cliente?.nombre ?? null, comercial: comercial?.nombre ?? null,
+      cliente: cliente?.nombre ?? null, cliente_id: (p.cliente_id as string | null) ?? null, comercial: comercial?.nombre ?? null,
       fecha_inicio: p.fecha_inicio, fecha_fin: p.fecha_fin, gestion_pct: +p.gestion_pct, iva_pct: +p.iva_pct,
       presentado_en: p.presentado_en, creado_en: p.creado_en, actualizado_en: p.actualizado_en,
       partidas: pp.length,

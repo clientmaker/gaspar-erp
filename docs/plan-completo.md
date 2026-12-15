@@ -1,0 +1,19 @@
+# Plan del sistema completo (noche del 15 de diciembre de 2026)
+
+Orden de construcción; cada módulo se publica por separado (migración en local y en producción, pruebas, build, axe, deploy).
+
+| # | Módulo | Estado |
+|---|---|---|
+| 1 | Proveedores con lectura del RUT, documentos y categorías; OC, cotizaciones y costos amarrados al proveedor | publicado |
+| 2 | Clientes con RUT, contactos, documentos con renovación; análisis por cliente (pareto, utilidad, NPS, horas) | publicado (horas y NPS se llenan con los módulos 5 y 7) |
+| 3 | Ingresos del proyecto: facturas al cliente, anticipos, cartera; P&G del proyecto | pendiente |
+| 4 | Cierre del proyecto: acta, provisionar o liberar saldos de OC, utilidad final, aprobaciones | pendiente |
+| 5 | Horas del equipo con costo por hora (costo de equipo aparte del margen) | pendiente |
+| 6 | Anticipos y reembolsos a empleados con aprobación y legalización contra el anticipo | pendiente |
+| 7 | NPS al cierre con enlace público para el contacto del cliente | pendiente |
+| 8 | Resultados del evento (manual, CSV, API) e informe del proyecto en PDF | pendiente |
+| 9 | Embudo comercial | pendiente |
+| 10 | Tablero de socios | pendiente |
+| 11 | Conciliación con Siigo por centro de costo | pendiente |
+
+Pendientes con Gaspar (no inventar): margen mínimo, si los salarios entran al costeo, formato del reporte de Siigo, si Siigo importa órdenes de compra, NIT y dirección de Gaspar, condiciones de la OC.

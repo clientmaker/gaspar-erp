@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { resolverProveedor } from "@/lib/terceros";
 import { agruparPorProveedor, cruceOrden, totalCosto, type CruceOrden } from "@/lib/presupuesto";
 
 export type ItemOrden = { id: string; partida_id: string | null; descripcion: string; cantidad: number; dias: number; valor_unitario: number; valor_total: number };
@@ -32,12 +33,14 @@ export async function generarBorradores(proyectoId: string, usuarioId: string | 
 
   let creadas = 0;
   for (const g of agruparPorProveedor(libres)) {
-    let nit = g.partidas.map((p) => (p.cotizacion_id ? nitCot.get(p.cotizacion_id) : null)).find(Boolean) ?? null;
+    // Primero el proveedor creado en el sistema; si no existe, la cotización o una orden anterior.
+    const prov = await resolverProveedor({ nombre: g.proveedor });
+    let nit = prov?.nit ?? g.partidas.map((p) => (p.cotizacion_id ? nitCot.get(p.cotizacion_id) : null)).find(Boolean) ?? null;
     if (!nit) {
       const { data: previa } = await sb.from("orden_compra").select("nit").ilike("proveedor", g.proveedor).not("nit", "is", null).limit(1).maybeSingle();
       nit = previa?.nit ?? null;
     }
-    const { data: oc } = await sb.from("orden_compra").insert({ proyecto_id: proyectoId, proveedor: g.proveedor, nit, creado_por: usuarioId }).select("id").single();
+    const { data: oc } = await sb.from("orden_compra").insert({ proyecto_id: proyectoId, proveedor: prov?.razon_social ?? g.proveedor, proveedor_id: prov?.id ?? null, nit, creado_por: usuarioId }).select("id").single();
     if (!oc) continue;
     await sb.from("orden_compra_item").insert(g.partidas.map((p) => ({
       orden_id: oc.id, partida_id: p.id, descripcion: p.descripcion ? `${p.concepto}: ${p.descripcion}` : p.concepto,
