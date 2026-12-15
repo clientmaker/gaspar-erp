@@ -74,11 +74,16 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       cambios.estado = nuevo;
       if (p.estado === "cerrado") await sb.from("cierre_proyecto").update({ cerrado_en: null, cerrado_por: null }).eq("proyecto_id", id);
       if (nuevo === "aprobado") cambios.aprobado_en = new Date().toISOString();
+      if (nuevo === "perdido") {
+        cambios.perdido_en = new Date().toISOString();
+        cambios.motivo_perdida = typeof b.motivo_perdida === "string" && b.motivo_perdida.trim() ? b.motivo_perdida.trim().slice(0, 200) : null;
+      }
+      if (p.estado === "perdido") { cambios.perdido_en = null; cambios.motivo_perdida = null; }
     }
 
     const { error: e } = await sb.from("proyecto").update(cambios).eq("id", id);
     if (e) return error(e.code === "23505" ? "Ya existe otro proyecto con ese código." : "No pudimos guardar.", e.code === "23505" ? 409 : 500);
-    if (cambios.estado) await bitacora(id, "estado", `Pasó a "${ESTADOS[cambios.estado as string]}".${topes ? ` ${topes}` : ""}`, u.id);
+    if (cambios.estado) await bitacora(id, "estado", `Pasó a "${ESTADOS[cambios.estado as string]}".${cambios.motivo_perdida ? ` Motivo: ${cambios.motivo_perdida}.` : ""}${topes ? ` ${topes}` : ""}`, u.id);
     if (ordenesTras) {
       const oc = await generarBorradores(id, u.id);
       if (oc.creadas) await bitacora(id, "orden", `Quedaron ${oc.creadas === 1 ? "una orden de compra" : `${oc.creadas} órdenes de compra`} en borrador, una por proveedor.`, u.id);

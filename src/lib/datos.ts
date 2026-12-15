@@ -16,6 +16,9 @@ export type ProyectoFila = {
   gestion_pct: number;
   iva_pct: number;
   presentado_en: string | null;
+  aprobado_en: string | null;
+  perdido_en: string | null;
+  motivo_perdida: string | null;
   creado_en: string;
   actualizado_en: string;
   partidas: number;
@@ -30,7 +33,7 @@ export async function proyectosConResumen(estados?: ProyectoFila["estado"][]): P
   const sb = supabaseAdmin();
   let q = sb
     .from("proyecto")
-    .select("id, codigo, centro_costo, nombre, estado, fecha_inicio, fecha_fin, gestion_pct, iva_pct, cliente_id, costo_aprobado, presentado_en, creado_en, actualizado_en, cliente(nombre), comercial:usuario!proyecto_comercial_id_fkey(nombre)")
+    .select("id, codigo, centro_costo, nombre, estado, fecha_inicio, fecha_fin, gestion_pct, iva_pct, cliente_id, costo_aprobado, presentado_en, aprobado_en, perdido_en, motivo_perdida, creado_en, actualizado_en, cliente(nombre), comercial:usuario!proyecto_comercial_id_fkey(nombre)")
     .order("creado_en", { ascending: false });
   if (estados?.length) q = q.in("estado", estados);
   const { data: proyectos, error } = await q;
@@ -50,7 +53,7 @@ export async function proyectosConResumen(estados?: ProyectoFila["estado"][]): P
       id: p.id, codigo: p.codigo, centro_costo: p.centro_costo, nombre: p.nombre, estado: p.estado,
       cliente: cliente?.nombre ?? null, cliente_id: (p.cliente_id as string | null) ?? null, comercial: comercial?.nombre ?? null,
       fecha_inicio: p.fecha_inicio, fecha_fin: p.fecha_fin, gestion_pct: +p.gestion_pct, iva_pct: +p.iva_pct,
-      presentado_en: p.presentado_en, creado_en: p.creado_en, actualizado_en: p.actualizado_en,
+      presentado_en: p.presentado_en, aprobado_en: p.aprobado_en, perdido_en: p.perdido_en, motivo_perdida: p.motivo_perdida, creado_en: p.creado_en, actualizado_en: p.actualizado_en,
       partidas: pp.length,
       pendientes: cc.filter((c) => c.estado === "pendiente").map((c) => ({ valor: c.valor, creado_en: c.creado_en })),
       resumen: resumen(pp, cc, +p.gestion_pct, +p.iva_pct),

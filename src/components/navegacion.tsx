@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Building2, Camera, Clock, HandCoins, PiggyBank, FolderKanban, LayoutDashboard, Receipt, Settings, Truck, Users } from "lucide-react";
+import { Building2, Camera, Clock, HandCoins, PiggyBank, FolderKanban, LayoutDashboard, Receipt, Settings, Truck, Users, ChartColumn } from "lucide-react";
 
-const ICONOS = { tablero: LayoutDashboard, proyectos: FolderKanban, costos: Receipt, campo: Camera, configuracion: Settings, usuarios: Users, clientes: Building2, proveedores: Truck, cartera: HandCoins, horas: Clock, anticipos: PiggyBank };
+const ICONOS = { tablero: LayoutDashboard, proyectos: FolderKanban, costos: Receipt, campo: Camera, configuracion: Settings, usuarios: Users, clientes: Building2, proveedores: Truck, cartera: HandCoins, horas: Clock, anticipos: PiggyBank, indicadores: ChartColumn };
 export type Enlace = { href: string; texto: string; icono: keyof typeof ICONOS; grupo?: "operacion" | "admin"; contador?: number };
 
 // Menú lateral (en pantallas grandes) y barra desplazable (en el celular).

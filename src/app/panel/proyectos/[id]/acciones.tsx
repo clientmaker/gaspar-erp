@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enviarConfirmando } from "@/lib/cliente";
 
+const MOTIVOS_PERDIDA = ["Precio", "Eligieron a otra agencia", "El cliente no tuvo presupuesto", "El cliente canceló el evento", "No respondió", "Otro"];
+
 type Estado = "borrador" | "propuesta" | "aprobado" | "ejecutado" | "cerrado" | "perdido";
 
 // Botones de cambio de estado según el estado actual y el rol.
@@ -30,6 +32,8 @@ export default function Acciones(props: {
   const [centro, setCentro] = useState(props.centroCosto ?? "");
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [perdiendo, setPerdiendo] = useState(false);
+  const [motivo, setMotivo] = useState("");
 
   async function guardar(cuerpo: Record<string, unknown>, confirmar?: string) {
     if (confirmar && !confirm(confirmar)) return;
@@ -57,6 +61,7 @@ export default function Acciones(props: {
             disabled={ocupado}
             onClick={() => {
               if (b.a === "cerrado") return router.push("?tab=cierre");
+              if (b.a === "perdido") return setPerdiendo(true);
               if (b.a === "aprobado" && !(codigo && centro)) return setError("Para pasar a producción, asigna antes el código del proyecto y el centro de costo en Resumen, en Datos contables.");
               guardar({ estado: b.a, ...(cambioCodigo ? { codigo, centro_costo: centro } : {}) }, b.confirmar);
             }}
@@ -64,6 +69,17 @@ export default function Acciones(props: {
             {b.texto}
           </button>
         ))}
+      </div>}
+      {props.modo === "botones" && perdiendo && <div className="flex flex-wrap items-end justify-end gap-2">
+        <label className="flex flex-col text-sm">
+          <span className="text-xs text-suave">¿Por qué se perdió?</span>
+          <select className="campo" value={motivo} onChange={(e) => setMotivo(e.target.value)}>
+            <option value="">Elige un motivo</option>
+            {MOTIVOS_PERDIDA.map((m) => <option key={m}>{m}</option>)}
+          </select>
+        </label>
+        <button className="btn" disabled={ocupado || !motivo} onClick={() => guardar({ estado: "perdido", motivo_perdida: motivo })}>Marcar como perdida</button>
+        <button className="btn btn-secundario" onClick={() => setPerdiendo(false)}>Cancelar</button>
       </div>}
       {props.modo === "codigo" && (props.puedeAprobar && !["cerrado", "perdido"].includes(props.estado) ? (
         <div className="flex flex-wrap items-end gap-3 text-sm">

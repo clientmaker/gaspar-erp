@@ -55,6 +55,7 @@ const PERMISOS = {
   exportarSiigo: ["admin", "gerente", "controller", "contabilidad"],
   configurarSiigo: ["admin", "gerente", "contabilidad"],
   verTablero: ["admin", "gerente", "controller"],
+  verIndicadores: ["admin", "gerente"],
   gestionarUsuarios: ["admin", "gerente"],
   registrarHoras: ["admin", "gerente", "controller", "comercial", "contabilidad", "produccion"],
   verHorasEquipo: ["admin", "gerente", "controller"],

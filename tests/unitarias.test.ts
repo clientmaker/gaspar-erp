@@ -233,3 +233,34 @@ test("resultados: CSV de indicadores y de registros", async () => {
   assert.deepEqual(b, { tipo: "registros", total: 2, columnas: ["nombre_completo", "correo", "telefono"] });
   assert.equal(cumplimiento(1250, 1000), 1.25);
 });
+
+test("embudo: tasa por comercial, días de decisión, motivos y flujo de caja", async () => {
+  const { porComercial, porMes, motivosPerdida, flujoEsperado, ultimosMeses } = await import("../src/lib/embudo.ts");
+  const base = { utilidad: 0, creado_en: "2026-01-01T15:00:00Z", presentado_en: null, aprobado_en: null, perdido_en: null, motivo_perdida: null };
+  const ps = [
+    { ...base, estado: "aprobado", comercial: "Ana", valor: 100, utilidad: 30, presentado_en: "2026-11-01T15:00:00Z", aprobado_en: "2026-11-11T15:00:00Z" },
+    { ...base, estado: "perdido", comercial: "Ana", valor: 50, motivo_perdida: "Precio", presentado_en: "2026-11-02T15:00:00Z" },
+    { ...base, estado: "propuesta", comercial: "Ana", valor: 70, presentado_en: "2026-12-01T15:00:00Z" },
+    { ...base, estado: "perdido", comercial: null, valor: 20 },
+    { ...base, estado: "borrador", comercial: "Ana", valor: 999 },
+  ];
+  const [ana, sin] = porComercial(ps);
+  assert.equal(ana.comercial, "Ana");
+  assert.equal(ana.presentadas, 3);
+  assert.equal(ana.tasa, 0.5);
+  assert.equal(ana.diasDecision, 10);
+  assert.equal(ana.valorAbierto, 70);
+  assert.equal(sin.comercial, "Sin comercial");
+  assert.deepEqual(ultimosMeses("2026-12-15", 3), ["2026-10", "2026-11", "2026-12"]);
+  const meses = porMes(ps, ultimosMeses("2026-12-15", 3));
+  assert.equal(meses[1].ganado, 100);
+  assert.equal(meses[1].presentado, 150);
+  assert.equal(meses[2].presentado, 70);
+  assert.deepEqual(motivosPerdida(ps).map((m) => m.motivo), ["Precio", "Sin motivo registrado"]);
+  const f = { tipo: "factura" as const, estado: "emitida" as const, iva_pct: 0, pagos: [] };
+  const flujo = flujoEsperado([{ ...f, valor: 10, vence: "2026-12-01" }, { ...f, valor: 20, vence: "2027-01-20" }, { ...f, valor: 5, vence: "2027-09-01" }, { ...f, valor: 1, vence: null }], "2026-12-15");
+  assert.deepEqual(flujo, [
+    { clave: "vencido", valor: 10 }, { clave: "2026-12", valor: 0 }, { clave: "2027-01", valor: 20 }, { clave: "2027-02", valor: 0 },
+    { clave: "despues", valor: 5 }, { clave: "sin_fecha", valor: 1 },
+  ]);
+});
