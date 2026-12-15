@@ -72,3 +72,10 @@ export function unirFicha(base: Ficha, nueva: Partial<Ficha>): Ficha {
   if (nueva.partidas && nueva.partidas.length > 0) r.partidas = nueva.partidas;
   return r;
 }
+
+// La IA no decide si la ficha está completa: si falta algo indispensable y el mensaje no lo pide, se agrega.
+export function asegurarFaltantes(mensaje: string, pendientes: string[]): string {
+  if (!pendientes.length || mensaje.includes("?")) return mensaje;
+  const lista = pendientes.length === 1 ? pendientes[0] : `${pendientes.slice(0, -1).join(", ")} y ${pendientes.at(-1)}`;
+  return `Aún falta ${lista.toLowerCase()}; sin ese dato no se puede crear el proyecto. ¿Lo tienes?`;
+}

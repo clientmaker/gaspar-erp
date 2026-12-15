@@ -40,7 +40,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     if (!count && f.partidas.length) {
       await sb.from("partida").insert(f.partidas.map((x, i) => ({
         proyecto_id: id, seccion: x.seccion || "GENERAL", concepto: x.concepto, descripcion: x.descripcion,
-        cantidad: x.cantidad || 1, dias: x.dias || 1, valor_unitario: x.valor_unitario || 0, costo_unitario: 0, orden: i,
+        cantidad: x.cantidad ?? 1, dias: x.dias ?? 1, valor_unitario: x.valor_unitario || 0, costo_unitario: 0, orden: i,
       })));
     }
     await bitacora(id, "estado", "Propuesta presentada: ficha completa.", u.id);

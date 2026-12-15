@@ -1,6 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
-import { CAMPOS, faltantes, unirFicha, type Ficha } from "@/lib/ficha";
+import { asegurarFaltantes, CAMPOS, faltantes, unirFicha, type Ficha } from "@/lib/ficha";
 import { contenidoArchivo, pedirJson } from "@/lib/ia/llamar";
 
 const txt = { type: ["string", "null"] };
@@ -81,5 +81,6 @@ Entrevistas al comercial que presentó la propuesta para completar la ficha. Reg
     esquema: ESQUEMA_TURNO,
     proyectoId,
   });
-  return { ficha: unirFicha(ficha, r.ficha), mensaje: r.mensaje };
+  const nueva = unirFicha(ficha, r.ficha);
+  return { ficha: nueva, mensaje: asegurarFaltantes(r.mensaje, faltantes(nueva).map((c) => c.etiqueta)) };
 }

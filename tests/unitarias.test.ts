@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resumen, totalCliente, totalCosto, realPorPartida } from "../src/lib/presupuesto.ts";
-import { FICHA_VACIA, faltantes, fichaCompleta, unirFicha } from "../src/lib/ficha.ts";
+import { FICHA_VACIA, asegurarFaltantes, faltantes, fichaCompleta, unirFicha } from "../src/lib/ficha.ts";
 import { filasSiigo, COLUMNAS_SIIGO, type CostoExportable } from "../src/lib/siigo.ts";
 import { revisar, type ProyectoRevision } from "../src/lib/senales.ts";
 
@@ -102,4 +102,12 @@ test("el agente avisa eventos próximos, sobrecostos y cierres atrasados", () =>
   assert.ok(tipos.includes("p4:sin_centro_costo"));
   assert.ok(tipos.includes("p4:legalizaciones_pendientes"));
   assert.equal(s[0].gravedad, "alta");
+});
+
+test("la entrevista no da la ficha por completa si falta algo indispensable", () => {
+  const m = asegurarFaltantes("La ficha ya quedó completa.", ["Contacto del cliente"]);
+  assert.match(m, /contacto del cliente/);
+  assert.match(m, /\?/);
+  assert.equal(asegurarFaltantes("¿Cuál es el contacto?", ["Contacto del cliente"]), "¿Cuál es el contacto?");
+  assert.equal(asegurarFaltantes("Listo, puedes crear el proyecto.", []), "Listo, puedes crear el proyecto.");
 });
