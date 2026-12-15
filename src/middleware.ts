@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-// Refresca la sesión de Supabase Auth del panel en cada solicitud.
+// Refresca la sesión de Supabase Auth en cada solicitud.
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -21,4 +21,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/panel/:path*", "/api/panel/:path*"] };
+export const config = { matcher: ["/panel/:path*", "/campo/:path*", "/api/:path*"] };

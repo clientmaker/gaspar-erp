@@ -1,0 +1,9 @@
+{
+  "name": "Gaspar",
+  "short_name": "Gaspar",
+  "start_url": "/campo",
+  "display": "standalone",
+  "background_color": "#f6f5f8",
+  "theme_color": "#763e9b",
+  "lang": "es"
+}

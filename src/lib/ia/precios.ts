@@ -47,24 +47,3 @@ export function usoDeResponses(usage: { input_tokens?: number; output_tokens?: n
     salidaAudio: 0,
   };
 }
-
-// Uso del evento response.done de Realtime.
-export type UsoRealtime = {
-  input_token_details?: { text_tokens?: number; audio_tokens?: number; cached_tokens?: number };
-  output_token_details?: { text_tokens?: number; audio_tokens?: number };
-};
-
-export function usoDeRealtime(u: UsoRealtime | null | undefined): Uso {
-  const cache = u?.input_token_details?.cached_tokens ?? 0;
-  const texto = u?.input_token_details?.text_tokens ?? 0;
-  const audio = u?.input_token_details?.audio_tokens ?? 0;
-  // El caché se descuenta proporcionalmente de texto y audio.
-  const total = texto + audio || 1;
-  return {
-    entrada: Math.max(0, Math.round(texto - (cache * texto) / total)),
-    entradaAudio: Math.max(0, Math.round(audio - (cache * audio) / total)),
-    cache,
-    salida: u?.output_token_details?.text_tokens ?? 0,
-    salidaAudio: u?.output_token_details?.audio_tokens ?? 0,
-  };
-}

@@ -1,0 +1,61 @@
+import { conPermiso, error, json, bitacora } from "@/lib/api";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { puede } from "@/lib/supabase/server";
+import { cop } from "@/lib/formato";
+
+const ORIGENES = ["factura", "tarjeta", "viatico", "caja_menor"] as const;
+const MAX_MB = 15;
+
+// Registra un costo real: una legalización desde campo (queda pendiente) o una factura de proveedor (queda aprobada).
+export async function POST(req: Request) {
+  return conPermiso("legalizar", async (u) => {
+    const f = await req.formData();
+    const origen = String(f.get("origen") ?? "") as (typeof ORIGENES)[number];
+    if (!ORIGENES.includes(origen)) return error("Tipo de gasto no válido.");
+    if (origen === "factura" && !puede(u, "registrarFactura")) return error("Las facturas de proveedor las registra el controller o contabilidad.", 403);
+    const proyectoId = String(f.get("proyecto_id") ?? "");
+    const valor = Number(f.get("valor"));
+    const concepto = String(f.get("concepto") ?? "").trim().slice(0, 200);
+    if (!proyectoId || !concepto || !(valor > 0)) return error("Proyecto, concepto y valor son obligatorios.");
+
+    const sb = supabaseAdmin();
+    const { data: p } = await sb.from("proyecto").select("estado, nombre").eq("id", proyectoId).maybeSingle();
+    if (!p) return error("Proyecto no encontrado.", 404);
+    if (!["aprobado", "ejecutado"].includes(p.estado)) return error("Solo se registran costos en proyectos en producción o por cerrar.", 409);
+
+    let soporte_path: string | null = null;
+    const foto = f.get("soporte");
+    if (foto instanceof File && foto.size > 0) {
+      if (foto.size > MAX_MB * 1024 * 1024) return error(`El soporte supera ${MAX_MB} MB.`);
+      soporte_path = `${proyectoId}/${Date.now()}-${foto.name.replace(/[^\w.-]+/g, "_")}`;
+      const { error: e } = await sb.storage.from("soportes").upload(soporte_path, Buffer.from(await foto.arrayBuffer()), { contentType: foto.type || "image/jpeg" });
+      if (e) return error("No pudimos guardar el soporte.", 500);
+    } else if (origen !== "factura") return error("Toma la foto del soporte.");
+
+    const texto = (k: string) => String(f.get(k) ?? "").trim() || null;
+    const lectura = texto("lectura_ia");
+    const aprobado = origen === "factura";
+    const { error: e } = await sb.from("costo").insert({
+      proyecto_id: proyectoId,
+      partida_id: texto("partida_id"),
+      origen,
+      estado: aprobado ? "aprobado" : "pendiente",
+      fecha: texto("fecha") ?? undefined,
+      proveedor: texto("proveedor"),
+      nit: texto("nit"),
+      documento: texto("documento"),
+      concepto,
+      valor,
+      cargo: texto("cargo") === "agencia" ? "agencia" : "cliente",
+      categoria_id: Number(f.get("categoria_id")) || null,
+      soporte_path,
+      lectura_ia: lectura ? JSON.parse(lectura) : null,
+      registrado_por: u.id,
+      revisado_por: aprobado ? u.id : null,
+      revisado_en: aprobado ? new Date().toISOString() : null,
+    });
+    if (e) return error("No pudimos registrar el gasto.", 500);
+    await bitacora(proyectoId, "costo", `${u.nombre} registró ${concepto} por ${cop(valor)}.`, u.id);
+    return json({ ok: true });
+  });
+}
