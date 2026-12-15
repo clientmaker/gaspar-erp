@@ -35,7 +35,7 @@ export default async function Costos() {
   const totalExportable = exportables.reduce((s, c) => s + c.valor, 0);
   return (
     <main className="entrada flex flex-col gap-6">
-      <Encabezado titulo="Costos y Siigo" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a Siigo." />
+      <Encabezado titulo="Costos" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a contabilidad." />
 
       <div className="grid gap-4 sm:grid-cols-3">
         {revisa && <Indicador icono={ClipboardCheck} tono="azul" titulo="Por revisar" valor={String(pendientes?.length ?? 0)} detalle={cop((pendientes ?? []).reduce((s, c) => s + +c.valor, 0))} />}

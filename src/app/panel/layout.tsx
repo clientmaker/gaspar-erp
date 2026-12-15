@@ -18,7 +18,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const enlaces: Enlace[] = [
     ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
     { href: "/panel/proyectos", texto: "Proyectos", icono: "proyectos" },
-    ...(revisa || puede(u, "exportarSiigo") ? [{ href: "/panel/costos", texto: "Costos y Siigo", icono: "costos" as const, contador: pendientes ?? 0 }] : []),
+    ...(revisa || puede(u, "exportarSiigo") ? [{ href: "/panel/costos", texto: "Costos", icono: "costos" as const, contador: pendientes ?? 0 }] : []),
     ...(puede(u, "legalizar") ? [{ href: "/panel/legalizar", texto: "Legalizar gasto", icono: "campo" as const }] : []),
     ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración contable", icono: "configuracion" as const, grupo: "admin" as const }] : []),
     ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const, grupo: "admin" as const }] : []),
