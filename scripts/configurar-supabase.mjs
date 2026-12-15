@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Crea y configura el proyecto de Supabase de Gaspar en la cuenta de ClientMaker con la Management API.
 // Requiere: SUPABASE_ACCESS_TOKEN, RESEND_API_KEY. Opcional: SUPABASE_ORG_ID, SUPABASE_PROJECT_REF (si ya existe),
-// CORREO_REMITENTE_DIRECCION (ej. no-responder@clientmaker.co), APP_URL.
+// CORREO_REMITENTE_DIRECCION (ej. no-responder@notificaciones.clientmaker.co), APP_URL.
 // Uso: node scripts/configurar-supabase.mjs
 // Al final guarda las llaves en .env.local (fuera del repo); no las imprime.
 
@@ -20,7 +20,7 @@ const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 if (!TOKEN) throw new Error("Falta SUPABASE_ACCESS_TOKEN");
 const NOMBRE = "gaspar-erp";
 const APP_URL = process.env.APP_URL || "https://gaspar.clientmaker.co";
-const REMITENTE = process.env.CORREO_REMITENTE_DIRECCION || "no-responder@clientmaker.co";
+const REMITENTE = process.env.CORREO_REMITENTE_DIRECCION || "no-responder@notificaciones.clientmaker.co";
 
 async function api(ruta, opciones = {}) {
   const r = await fetch(`${API}${ruta}`, {
