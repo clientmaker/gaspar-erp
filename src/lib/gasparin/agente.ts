@@ -8,6 +8,13 @@ import { pasosPara, proyectoEjemplo, type Mensaje, type TipoFeedback } from "./s
 export type Accion = { tipo: "navegar" | "ofrecer" | "resaltar" | "recorrido"; valor: string; etiqueta: string };
 export type Respuesta = { respuesta: string; acciones: Accion[]; feedback: { tipo: TipoFeedback; texto: string } | null };
 
+const PANTALLAS: [string, string][] = [
+  ["nueva propuesta", "/panel/proyectos/nueva"], ["cierre del mes", "/panel/costos/cierre-mensual"], ["conciliación", "/panel/costos/conciliacion"],
+  ["configuración del sistema", "/panel/sistema"], ["tablero", "/panel"], ["indicadores", "/panel/indicadores"], ["proyectos", "/panel/proyectos"],
+  ["costos", "/panel/costos"], ["cartera", "/panel/cartera"], ["clientes", "/panel/clientes"], ["proveedores", "/panel/proveedores"],
+  ["horas", "/panel/horas"], ["anticipos", "/panel/anticipos"], ["legalizar", "/panel/legalizar"], ["usuarios", "/panel/usuarios"],
+];
+
 const ESQUEMA = {
   type: "object",
   additionalProperties: false,
@@ -82,6 +89,8 @@ Acciones que puedes pedir:
 - "resaltar": iluminas un elemento de la pantalla actual (o de la pantalla a la que navegas en la misma respuesta). El valor es "texto:" seguido del texto exacto de un título, botón o enlace (de la lista de la pantalla actual, o de la guía si vas a otra pantalla). Para enseñar un paso, ilumina el botón o la sección donde empieza.
 - "recorrido": arrancas un recorrido guiado. El único disponible es "presentacion" (la presentación completa del sistema).
 
+Si en tu respuesta dices que llevas a la persona a alguna parte ("te llevo a..."), siempre incluye la acción "navegar" con esa ruta.
+
 Feedback: si la persona opina, propone algo, reporta un error o algo le parece confuso, llena "feedback" con su comentario completo y en tu respuesta agradécele en una frase y dile que le llega al equipo. Si solo pregunta cómo hacer algo, feedback es null. Si una pregunta muestra que algo es confuso o falta, además de responder regístralo como "duda".
 
 Reglas:
@@ -108,6 +117,12 @@ Persona: ${p.texto}`;
     nombreEsquema: "respuesta_gasparin",
     esquema: ESQUEMA as unknown as Record<string, unknown>,
   });
+  // Respaldo: si dijo "te llevo a X" y no mandó la acción, la deduce del nombre de la pantalla.
+  if (!r.acciones.some((a) => a.tipo === "navegar")) {
+    const m = /te llevo a(?:l| la)? ([^.,;:]+)/i.exec(r.respuesta);
+    const destino = m && PANTALLAS.find(([nombre]) => m[1].toLowerCase().startsWith(nombre))?.[1];
+    if (destino) r.acciones.unshift({ tipo: "navegar", valor: destino, etiqueta: "" });
+  }
   r.acciones = r.acciones.filter((a) =>
     a.tipo === "resaltar" ? a.valor.startsWith("texto:") :
     a.tipo === "recorrido" ? a.valor === PRESENTACION.id :
