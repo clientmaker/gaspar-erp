@@ -70,7 +70,12 @@ export async function guardarFeedback(u: Usuario, f: { tipo: TipoFeedback; texto
   await supabaseAdmin().from("feedback").insert({
     usuario_id: u.id, tipo: f.tipo, texto: f.texto, ruta: f.ruta ?? null, recorrido: f.recorrido ?? null, paso: f.paso ?? null,
   });
-  const para = env.correoAlertas;
+  // Le llega a quien recibe las alertas o, si no está configurado, a los administradores.
+  let para = env.correoAlertas;
+  if (!para) {
+    const { data } = await supabaseAdmin().from("usuario").select("correo").eq("rol", "admin").eq("activo", true).limit(1);
+    para = (data?.[0]?.correo as string | undefined) ?? "";
+  }
   if (!para) return;
   const donde = f.ruta ? `${env.appUrl}${f.ruta}` : "";
   const asunto = `${TIPOS_FEEDBACK[f.tipo]} de ${u.nombre} en el sistema`;
