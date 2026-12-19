@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Las pantallas visitadas o precargadas desde el menú se reutilizan 30 s al volver a ellas; guardar algo (router.refresh) las invalida.
-  experimental: { serverActions: { bodySizeLimit: "20mb" }, staleTimes: { dynamic: 30, static: 30 } },
+  // Las pantallas visitadas o precargadas (menú, o al pasar el mouse por un enlace) se reutilizan 30 s al volver a ellas; guardar algo (router.refresh) las invalida.
+  experimental: { serverActions: { bodySizeLimit: "20mb" }, staleTimes: { dynamic: 30, static: 30 }, dynamicOnHover: true },
   async headers() {
     return [
       {
