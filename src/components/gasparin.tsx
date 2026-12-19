@@ -227,7 +227,7 @@ export default function Gasparin() {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error ?? "No pude responder.");
       const acciones: Accion[] = d.acciones ?? [];
-      setMensajes((m) => [...m, { rol: "gasparin", texto: d.respuesta, en: new Date().toISOString(), acciones: acciones.filter((a) => a.tipo === "ofrecer") }]);
+      setMensajes((m) => [...m, { rol: "gasparin", texto: d.respuesta, en: new Date().toISOString(), acciones: acciones.filter((a) => a.tipo === "ofrecer" && !acciones.some((n) => n.tipo === "navegar" && n.valor === a.valor)) }]);
       setComentario(null);
       ejecutar(acciones);
     } catch (err) {
@@ -284,7 +284,7 @@ export default function Gasparin() {
       <aside
         id="gasparin"
         aria-label="Gasparín, tu asistente"
-        className="tarjeta fixed inset-x-2 bottom-2 z-[70] flex h-[78dvh] flex-col overflow-hidden lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-3 lg:h-auto lg:w-[21rem]"
+        className="tarjeta fixed inset-x-2 bottom-2 z-[70] flex !bg-[rgb(251_249_254/.97)] h-[78dvh] flex-col overflow-hidden lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-3 lg:h-auto lg:w-[21rem]"
       >
         <header className="flex items-center gap-3 border-b border-borde/70 px-4 py-3">
           <Avatar grande />
