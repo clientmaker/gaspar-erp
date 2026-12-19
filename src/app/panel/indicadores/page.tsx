@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Banknote, CalendarClock, FileText, HandCoins, Smile, Target, TrendingUp, Wallet } from "lucide-react";
 import { puede, usuarioActual } from "@/lib/supabase/server";
@@ -138,7 +139,7 @@ export default async function Indicadores() {
       </Seccion>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Seccion titulo="Clientes que más venden" detalle={top.length ? `Los clientes clase A suman el 80 % de las ventas` : undefined} acciones={<a href="/panel/clientes" className="text-sm">Ver todos</a>}>
+        <Seccion titulo="Clientes que más venden" detalle={top.length ? `Los clientes clase A suman el 80 % de las ventas` : undefined} acciones={<Link href="/panel/clientes" className="text-sm">Ver todos</Link>}>
           {top.length === 0 ? (
             <Vacio icono={TrendingUp} titulo="Sin ventas aún" texto="Cuando haya proyectos ganados, aquí verás qué clientes pesan más." />
           ) : (
@@ -147,7 +148,7 @@ export default async function Indicadores() {
                 <li key={c.cliente_id} className="flex flex-col gap-1 text-sm">
                   <div className="flex items-center gap-2">
                     <span className={`etiqueta ${c.clase === "A" ? "" : "etiqueta-gris"}`}>{c.clase}</span>
-                    <a href={`/panel/clientes/${c.cliente_id}`} className="flex-1 truncate font-semibold text-texto">{c.cliente}</a>
+                    <Link href={`/panel/clientes/${c.cliente_id}`} className="flex-1 truncate font-semibold text-texto">{c.cliente}</Link>
                     <span className="text-xs text-suave">{c.margen === null ? "" : `margen ${pct(c.margen)}`}</span>
                     <span className="cifra w-28 text-right">{cop(c.ventas)}</span>
                   </div>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlarmClock, FileClock, HandCoins, Wallet } from "lucide-react";
 import { Encabezado, Indicador, Seccion, Vacio } from "@/components/ui";
@@ -53,7 +54,7 @@ export default async function Cartera() {
               <tbody>
                 {porEmitir.map((f) => (
                   <tr key={f.id} className="fila-enlace">
-                    <td><a href={`/panel/proyectos/${f.proyecto_id}?tab=facturacion`} className="font-semibold">{f.p?.nombre}</a><div className="text-xs text-suave">{f.p?.cliente}</div></td>
+                    <td><Link href={`/panel/proyectos/${f.proyecto_id}?tab=facturacion`} className="font-semibold">{f.p?.nombre}</Link><div className="text-xs text-suave">{f.p?.cliente}</div></td>
                     <td className="text-sm">{TIPOS_FACTURA[f.tipo]}: {f.concepto}</td>
                     <td className="whitespace-nowrap text-sm text-suave">{fecha(f.solicitada_en)}{f.solicitante ? ` · ${f.solicitante}` : ""}</td>
                     <td className="num">{cop(f.valor)}</td>
@@ -73,7 +74,7 @@ export default async function Cartera() {
               <tbody>
                 {filas.map((c) => (
                   <tr key={c.nombre}>
-                    <td className="font-semibold">{c.id ? <a href={`/panel/clientes/${c.id}`}>{c.nombre}</a> : c.nombre}</td>
+                    <td className="font-semibold">{c.id ? <Link href={`/panel/clientes/${c.id}`}>{c.nombre}</Link> : c.nombre}</td>
                     {edades.map((e) => <td key={e} className={`num ${c.edades[e] && e !== "al_dia" ? "text-error" : ""}`}>{c.edades[e] ? cop(c.edades[e]) : "—"}</td>)}
                     <td className="num font-bold">{cop(c.total)}</td>
                   </tr>
@@ -93,7 +94,7 @@ export default async function Cartera() {
                 {abiertas.sort((a, b) => b.dias - a.dias).map((f) => (
                   <tr key={f.id}>
                     <td className="font-semibold">{TIPOS_FACTURA[f.tipo]} {f.numero}<div className="text-xs font-normal text-suave">{fecha(f.fecha)}</div></td>
-                    <td><a href={`/panel/proyectos/${f.proyecto_id}?tab=facturacion`}>{f.p?.nombre}</a><div className="text-xs text-suave">{f.p?.cliente}</div></td>
+                    <td><Link href={`/panel/proyectos/${f.proyecto_id}?tab=facturacion`}>{f.p?.nombre}</Link><div className="text-xs text-suave">{f.p?.cliente}</div></td>
                     <td className={`whitespace-nowrap text-sm ${f.dias ? "font-semibold text-error" : "text-suave"}`}>{f.vence ? (f.dias ? `Hace ${f.dias} días` : fecha(f.vence)) : "Sin fecha"}</td>
                     <td className="num">{cop(totalFactura(f))}</td>
                     <td className="num font-semibold">{cop(f.saldo)}</td>

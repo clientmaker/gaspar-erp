@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FileUp, Loader2, Save, Sparkles } from "lucide-react";
@@ -139,7 +140,7 @@ export default function TerceroForm({ tipo, id, inicial, categorias, socios }: {
 
       {aviso && (
         <p role="status" className={`rounded-xl px-4 py-3 text-sm ${aviso.ok ? "bg-verde/15 text-acento" : "bg-alerta/10 text-alerta"}`}>
-          {aviso.texto} {aviso.enlace && <a href={aviso.enlace} className="font-semibold">Abrir ficha</a>}
+          {aviso.texto} {aviso.enlace && <Link href={aviso.enlace} className="font-semibold">Abrir ficha</Link>}
         </p>
       )}
 

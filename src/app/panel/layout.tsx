@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { puede, ROLES, usuarioActual } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -44,7 +45,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       <aside id="menu-principal" className="vidrio-oscuro sticky top-0 z-20 rounded-b-[20px] lg:top-3 lg:m-3 lg:h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:rounded-[24px]">
         <div className="flex items-center justify-between px-5 py-4 lg:py-6">
-          <a href="/panel" className="no-underline"><Marca alto={26} /></a>
+          <Link href="/panel" className="no-underline"><Marca alto={26} /></Link>
           <div className="lg:hidden"><Salir /></div>
         </div>
         <div className="lg:hidden"><Navegacion enlaces={enlaces} horizontal /></div>
@@ -57,7 +58,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
               <p className="truncate text-xs text-white/65">{ROLES[u.rol]}</p>
             </div>
             {puede(u, "configurarSistema") && (
-              <a href="/panel/sistema" title="Configuración del sistema" aria-label="Configuración del sistema" className="rounded-lg p-1.5 text-white/60 no-underline transition-colors hover:bg-white/10 hover:text-white"><Settings2 className="size-4" /></a>
+              <Link href="/panel/sistema" title="Configuración del sistema" aria-label="Configuración del sistema" className="rounded-lg p-1.5 text-white/60 no-underline transition-colors hover:bg-white/10 hover:text-white"><Settings2 className="size-4" /></Link>
             )}
             <Salir soloIcono />
           </div>

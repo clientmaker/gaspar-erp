@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, CheckCircle2, FileText, Hammer, Flag, Receipt, Sparkles, TrendingUp } from "lucide-react";
 import { puede, usuarioActual } from "@/lib/supabase/server";
@@ -81,14 +82,14 @@ export default async function Tablero() {
                   const g = GRAVEDAD[s.gravedad as keyof typeof GRAVEDAD] ?? GRAVEDAD.baja;
                   return (
                     <li key={i}>
-                      <a href={`/panel/proyectos/${s.proyecto_id}`} className="flex items-start gap-4 px-5 py-4 text-texto no-underline transition-colors hover:bg-[#faf7fe]">
+                      <Link href={`/panel/proyectos/${s.proyecto_id}`} className="flex items-start gap-4 px-5 py-4 text-texto no-underline transition-colors hover:bg-[#faf7fe]">
                         <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${g.punto}`} />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold">{s.proyecto}</p>
                           <p className="text-sm text-suave">{s.texto}</p>
                         </div>
                         <span className={`etiqueta shrink-0 ${g.etiqueta}`}>{g.texto}</span>
-                      </a>
+                      </Link>
                     </li>
                   );
                 })}

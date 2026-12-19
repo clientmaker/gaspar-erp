@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MessageSquareText } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -41,8 +42,8 @@ export default async function Comentarios({ searchParams }: { searchParams: Prom
     <main className="entrada flex flex-col gap-6">
       <Encabezado titulo="Comentarios" detalle="Lo que los usuarios le dicen a Gasparín o dejan con el botón de comentario. Cada uno también te llega por correo." />
       <nav className="segmento self-start" aria-label="Filtro">
-        <a href="?" aria-current={!todos ? "page" : undefined}>Sin revisar</a>
-        <a href="?ver=todos" aria-current={todos ? "page" : undefined}>Todos</a>
+        <Link href="?" aria-current={!todos ? "page" : undefined}>Sin revisar</Link>
+        <Link href="?ver=todos" aria-current={todos ? "page" : undefined}>Todos</Link>
       </nav>
       <Seccion titulo={todos ? "Todos los comentarios" : "Por revisar"} sinRelleno>
         {!filas.length ? (
@@ -56,7 +57,7 @@ export default async function Comentarios({ searchParams }: { searchParams: Prom
                     <span className={`etiqueta ${f.tipo === "error" ? "etiqueta-morado" : f.tipo === "idea" ? "etiqueta-verde" : f.tipo === "duda" ? "etiqueta-azul" : "etiqueta-gris"}`}>{TIPOS_FEEDBACK[f.tipo]}</span>
                     <span>{f.usuario?.nombre ?? "Usuario eliminado"}{f.usuario ? ` · ${ROLES[f.usuario.rol]}` : ""}</span>
                     <span>· {fecha(f.creado_en)}</span>
-                    {f.ruta && <span>· <a href={f.ruta}>{pantalla(f.ruta)}</a></span>}
+                    {f.ruta && <span>· <Link href={f.ruta}>{pantalla(f.ruta)}</Link></span>}
                   </p>
                   <p className="whitespace-pre-line">{f.texto}</p>
                 </div>

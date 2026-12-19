@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FolderOpen, Plus } from "lucide-react";
 import Estado from "@/components/estado";
 import { Encabezado, Vacio } from "@/components/ui";
@@ -23,16 +24,16 @@ export default async function Proyectos({ searchParams }: { searchParams: Promis
   const proyectos = en(filtro);
   const verDinero = puede(u, "verPresupuesto");
   const crea = puede(u, "crearPropuesta");
-  const nueva = crea && <a href="/panel/proyectos/nueva" className="btn no-underline"><Plus className="ico" /> Nueva propuesta</a>;
+  const nueva = crea && <Link href="/panel/proyectos/nueva" className="btn no-underline"><Plus className="ico" /> Nueva propuesta</Link>;
 
   return (
     <main className="entrada flex flex-col gap-6">
       <Encabezado titulo="Proyectos" detalle={`${en(FILTROS[0]).length} activos`} acciones={nueva} />
       <nav className="segmento max-w-full self-start overflow-x-auto">
         {FILTROS.map((f) => (
-          <a key={f.clave} href={`?ver=${f.clave}`} aria-current={f.clave === filtro.clave ? "page" : undefined}>
+          <Link key={f.clave} href={`?ver=${f.clave}`} aria-current={f.clave === filtro.clave ? "page" : undefined}>
             {f.etiqueta} <span className="contador">{en(f).length}</span>
-          </a>
+          </Link>
         ))}
       </nav>
       <div className="tarjeta overflow-x-auto">
@@ -60,7 +61,7 @@ export default async function Proyectos({ searchParams }: { searchParams: Promis
                 return (
                   <tr key={p.id} className="fila-enlace">
                     <td className="min-w-48">
-                      <a href={`/panel/proyectos/${p.id}`} className="font-semibold text-texto no-underline hover:text-primario">{p.nombre}</a>
+                      <Link href={`/panel/proyectos/${p.id}`} className="font-semibold text-texto no-underline hover:text-primario">{p.nombre}</Link>
                       <div className="text-xs text-suave">{p.codigo ?? "Sin código"}{p.comercial ? ` · ${p.comercial}` : ""}</div>
                     </td>
                     <td className="text-sm">{p.cliente ?? "—"}</td>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { Encabezado, Seccion, Vacio } from "@/components/ui";
@@ -26,8 +27,8 @@ export default async function Horas({ searchParams }: { searchParams: Promise<{ 
 
   const tabs = puede(u, "verHorasEquipo") && (
     <nav className="segmento self-start">
-      <a href="/panel/horas" aria-current={!equipo ? "page" : undefined}>Mis horas</a>
-      <a href="/panel/horas?ver=equipo" aria-current={equipo ? "page" : undefined}>Equipo</a>
+      <Link href="/panel/horas" aria-current={!equipo ? "page" : undefined}>Mis horas</Link>
+      <Link href="/panel/horas?ver=equipo" aria-current={equipo ? "page" : undefined}>Equipo</Link>
     </nav>
   );
 
@@ -73,7 +74,7 @@ export default async function Horas({ searchParams }: { searchParams: Promise<{ 
     return (
       <main className="entrada flex flex-col gap-6">
         <Encabezado titulo="Horas del equipo" detalle={`${h(total)} horas registradas en ${titulo}. El costo usa el valor por hora de cada persona en Usuarios.`}
-          acciones={<div className="flex items-center gap-1"><a className="btn btn-secundario no-underline" aria-label="Mes anterior" href={`?ver=equipo&mes=${mesAnt}`}><ChevronLeft className="ico" /></a><a className="btn btn-secundario no-underline" aria-label="Mes siguiente" href={`?ver=equipo&mes=${mesSig}`}><ChevronRight className="ico" /></a></div>} />
+          acciones={<div className="flex items-center gap-1"><Link className="btn btn-secundario no-underline" aria-label="Mes anterior" href={`?ver=equipo&mes=${mesAnt}`}><ChevronLeft className="ico" /></Link><Link className="btn btn-secundario no-underline" aria-label="Mes siguiente" href={`?ver=equipo&mes=${mesSig}`}><ChevronRight className="ico" /></Link></div>} />
         {tabs}
         <div className="grid items-start gap-6 xl:grid-cols-2">
           {tabla("Por persona", personas)}
@@ -104,7 +105,7 @@ export default async function Horas({ searchParams }: { searchParams: Promise<{ 
       <Seccion
         titulo={`Semana del ${fecha(semana)}`}
         detalle={`${h(totalSemana)} horas`}
-        acciones={<div className="flex items-center gap-1"><a className="btn btn-secundario no-underline" aria-label="Semana anterior" href={`?semana=${sumarDias(semana, -7)}`}><ChevronLeft className="ico" /></a>{finSemana <= hoy && <a className="btn btn-secundario no-underline" aria-label="Semana siguiente" href={`?semana=${finSemana}`}><ChevronRight className="ico" /></a>}</div>}
+        acciones={<div className="flex items-center gap-1"><Link className="btn btn-secundario no-underline" aria-label="Semana anterior" href={`?semana=${sumarDias(semana, -7)}`}><ChevronLeft className="ico" /></Link>{finSemana <= hoy && <Link className="btn btn-secundario no-underline" aria-label="Semana siguiente" href={`?semana=${finSemana}`}><ChevronRight className="ico" /></Link>}</div>}
         sinRelleno
       >
         {(mias ?? []).length === 0 ? <Vacio icono={Clock} titulo="Sin horas esta semana" texto="Registra lo que trabajaste en cada proyecto. Bastan bloques de media hora." /> : (

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Building2, Plus } from "lucide-react";
 import { Encabezado, Vacio } from "@/components/ui";
@@ -30,7 +31,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
     .sort((a, b) => (verDinero ? valor(b.id) - valor(a.id) : 0) || a.nombre.localeCompare(b.nombre));
   const totalVentas = filas.reduce((s, f) => s + f.ventas, 0);
   const claseA = filas.filter((f) => f.clase === "A" && f.ventas > 0);
-  const nuevo = puede(u, "gestionarClientes") && <a href="/panel/clientes/nuevo" className="btn no-underline"><Plus className="ico" /> Nuevo cliente</a>;
+  const nuevo = puede(u, "gestionarClientes") && <Link href="/panel/clientes/nuevo" className="btn no-underline"><Plus className="ico" /> Nuevo cliente</Link>;
 
   return (
     <main className="entrada flex flex-col gap-6">
@@ -66,7 +67,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
                 return (
                   <tr key={c.id} className="fila-enlace">
                     <td className="min-w-56">
-                      <a href={`/panel/clientes/${c.id}`} className="font-semibold text-texto no-underline hover:text-primario">{c.nombre}</a>
+                      <Link href={`/panel/clientes/${c.id}`} className="font-semibold text-texto no-underline hover:text-primario">{c.nombre}</Link>
                       <div className="text-xs text-suave">{[c.nit ? `NIT ${c.nit}${c.dv ? `-${c.dv}` : ""}` : null, c.tipo].filter(Boolean).join(" · ") || "Sin datos de facturación"}</div>
                     </td>
                     <td className="num">{f ? `${f.ganados}${f.propuestas ? ` + ${f.propuestas} en propuesta` : ""}` : "0"}</td>

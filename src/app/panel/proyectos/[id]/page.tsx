@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { nombresProveedores } from "@/lib/terceros";
 import { notFound } from "next/navigation";
 import { Banknote, BarChart3, Calculator, Check, ClipboardCheck, FileText, HandCoins, Receipt, ShoppingCart, TrendingUp, Wallet } from "lucide-react";
@@ -44,7 +45,19 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
   const { tab } = await searchParams;
   const u = (await usuarioActual())!;
   const sb = supabaseAdmin();
-  const { data: p } = await sb.from("proyecto").select("*, cliente(nombre, nit, tipo, socio:socio_id(id, nombre)), comercial:usuario!proyecto_comercial_id_fkey(nombre), productor:usuario!proyecto_productor_id_fkey(nombre)").eq("id", id).maybeSingle();
+  // Todo lo que no depende de otra consulta sale en una sola ronda.
+  const [{ data: p }, { data: partidas }, { data: costos }, { data: eventos }, cats, { data: cotizaciones }, cfg, ocs, facturas, horasP] = await Promise.all([
+    sb.from("proyecto").select("*, cliente(nombre, nit, tipo, socio:socio_id(id, nombre)), comercial:usuario!proyecto_comercial_id_fkey(nombre), productor:usuario!proyecto_productor_id_fkey(nombre)").eq("id", id).maybeSingle(),
+    sb.from("partida").select("*").eq("proyecto_id", id).order("orden"),
+    sb.from("costo").select("*, registrador:usuario!costo_registrado_por_fkey(nombre), autorizo:usuario!costo_autorizado_por_fkey(nombre)").eq("proyecto_id", id).order("creado_en", { ascending: false }),
+    sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(50),
+    categorias(),
+    sb.from("cotizacion").select("id, proveedor, archivo_path").eq("proyecto_id", id),
+    configSistema(),
+    ordenes({ proyectoId: id }),
+    facturasCliente({ proyectoId: id }),
+    horasProyecto(id),
+  ]);
   if (!p) notFound();
   const propuestaUrl = p.propuesta_path ? `/api/archivo?bucket=propuestas&ruta=${encodeURIComponent(p.propuesta_path)}` : null;
   const cliente = p.cliente as unknown as { nombre: string; nit: string | null; tipo: string | null } | null;
@@ -59,20 +72,7 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
     );
   }
 
-  const [{ data: partidas }, { data: costos }, { data: eventos }, cats] = await Promise.all([
-    sb.from("partida").select("*").eq("proyecto_id", id).order("orden"),
-    sb.from("costo").select("*, registrador:usuario!costo_registrado_por_fkey(nombre), autorizo:usuario!costo_autorizado_por_fkey(nombre)").eq("proyecto_id", id).order("creado_en", { ascending: false }),
-    sb.from("evento_proyecto").select("id, texto, creado_en, usuario(nombre)").eq("proyecto_id", id).order("id", { ascending: false }).limit(50),
-    categorias(),
-  ]);
-  const [{ data: cotizaciones }, cfg, avisos, ocs, facturas, horasP] = await Promise.all([
-    sb.from("cotizacion").select("id, proveedor, archivo_path").eq("proyecto_id", id),
-    configSistema(),
-    avisosTope((costos ?? []).filter((c) => c.estado === "pendiente").map((c) => ({ id: c.id, proyecto_id: id, partida_id: c.partida_id, valor: +c.valor }))),
-    ordenes({ proyectoId: id }),
-    facturasCliente({ proyectoId: id }),
-    horasProyecto(id),
-  ]);
+  const avisos = await avisosTope((costos ?? []).filter((c) => c.estado === "pendiente").map((c) => ({ id: c.id, proyecto_id: id, partida_id: c.partida_id, valor: +c.valor })));
   const enOrden = new Set(ocs.filter((o) => o.estado !== "anulada").flatMap((o) => o.items.map((i) => i.partida_id)));
   const pp = (partidas ?? []).map((x) => ({ ...x, cantidad: +x.cantidad, dias: +x.dias, valor_unitario: +x.valor_unitario, costo_unitario: +x.costo_unitario, tope_costo: x.tope_costo === null ? null : +x.tope_costo }));
   const cc = (costos ?? []).map((x) => ({ ...x, valor: +x.valor }));
@@ -138,9 +138,9 @@ export default async function Proyecto({ params, searchParams }: { params: Promi
 
       <nav className="pestanas">
         {pestanas.map((x) => (
-          <a key={x.clave} href={`?tab=${x.clave}`} aria-current={x.clave === activa ? "page" : undefined}>
+          <Link key={x.clave} href={`?tab=${x.clave}`} aria-current={x.clave === activa ? "page" : undefined}>
             <x.icono className="size-4" /> {x.texto} {"contador" in x && x.contador ? <span className="contador">{x.contador}</span> : null}
-          </a>
+          </Link>
         ))}
       </nav>
 

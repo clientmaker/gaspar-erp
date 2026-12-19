@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, Loader2, TriangleAlert, Upload } from "lucide-react";
 import { enviar } from "@/lib/cliente";
@@ -63,7 +64,7 @@ export default function Conciliar() {
                     {r.filas.map((f) => (
                       <tr key={f.id}>
                         <td className="min-w-56">
-                          <a href={`/panel/proyectos/${f.id}?tab=costos`} className="font-semibold text-texto">{f.nombre}</a>
+                          <Link href={`/panel/proyectos/${f.id}?tab=costos`} className="font-semibold text-texto">{f.nombre}</Link>
                           <p className="text-xs text-suave">Centro {f.centro}{f.gastos ? ` · gastos ${cop(f.gastos)}` : ""}</p>
                         </td>
                         <td className="num whitespace-nowrap">{cop(f.contableIngresos)}</td><td className="num whitespace-nowrap">{cop(f.sistemaIngresos)}</td><td className="num whitespace-nowrap"><Dif v={f.difIngresos} /></td>

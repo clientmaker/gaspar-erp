@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  experimental: { serverActions: { bodySizeLimit: "20mb" } },
+  // Las pantallas visitadas se reutilizan 30 s al volver a ellas; guardar algo (router.refresh) las invalida.
+  experimental: { serverActions: { bodySizeLimit: "20mb" }, staleTimes: { dynamic: 30 } },
   async headers() {
     return [
       {

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Encabezado, Seccion } from "@/components/ui";
 import TerceroForm from "@/components/tercero-form";
@@ -60,8 +61,8 @@ export default async function Proveedor({ params }: { params: Promise<{ id: stri
                     const pr = o.proyecto as unknown as Proy;
                     return (
                       <tr key={o.id}>
-                        <td className="whitespace-nowrap"><a href={`/oc/${o.id}`} className="font-semibold">{codigoOrden(o.numero)}</a>{o.estado === "anulada" && <span className="etiqueta etiqueta-gris ml-1">Anulada</span>}<div className="text-xs text-suave">{fecha(o.emitida_en ?? o.creado_en)}</div></td>
-                        <td className="text-sm">{pr ? <a href={`/panel/proyectos/${pr.id}?tab=ordenes`}>{pr.nombre}</a> : "—"}</td>
+                        <td className="whitespace-nowrap"><Link href={`/oc/${o.id}`} className="font-semibold">{codigoOrden(o.numero)}</Link>{o.estado === "anulada" && <span className="etiqueta etiqueta-gris ml-1">Anulada</span>}<div className="text-xs text-suave">{fecha(o.emitida_en ?? o.creado_en)}</div></td>
+                        <td className="text-sm">{pr ? <Link href={`/panel/proyectos/${pr.id}?tab=ordenes`}>{pr.nombre}</Link> : "—"}</td>
                         <td className="num">{cop((o.orden_compra_item as { valor_total: number }[]).reduce((a, i) => a + Number(i.valor_total), 0))}</td>
                       </tr>
                     );
@@ -80,7 +81,7 @@ export default async function Proveedor({ params }: { params: Promise<{ id: stri
                     return (
                       <tr key={c.id}>
                         <td><span className="font-medium">{c.documento ?? c.concepto}</span>{c.estado === "pendiente" && <span className="etiqueta ml-1">Por revisar</span>}<div className="text-xs text-suave">{fecha(c.fecha)}</div></td>
-                        <td className="text-sm">{pr ? <a href={`/panel/proyectos/${pr.id}?tab=costos`}>{pr.nombre}</a> : "—"}</td>
+                        <td className="text-sm">{pr ? <Link href={`/panel/proyectos/${pr.id}?tab=costos`}>{pr.nombre}</Link> : "—"}</td>
                         <td className="num">{cop(c.valor)}</td>
                       </tr>
                     );

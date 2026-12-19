@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Clock, Percent, Smile, TrendingUp } from "lucide-react";
 import { Encabezado, Indicador, Seccion } from "@/components/ui";
@@ -58,7 +59,7 @@ export default async function Cliente({ params }: { params: Promise<{ id: string
                   <tbody>
                     {suyos.map((p) => (
                       <tr key={p.id}>
-                        <td><a href={`/panel/proyectos/${p.id}`} className="font-semibold">{p.nombre}</a><div className="text-xs text-suave">{p.codigo ?? "Sin código"}</div></td>
+                        <td><Link href={`/panel/proyectos/${p.id}`} className="font-semibold">{p.nombre}</Link><div className="text-xs text-suave">{p.codigo ?? "Sin código"}</div></td>
                         <td><Estado estado={p.estado} /></td>
                         <td className="whitespace-nowrap text-sm text-suave">{rango(p.fecha_inicio, p.fecha_fin)}</td>
                         {verDinero && (

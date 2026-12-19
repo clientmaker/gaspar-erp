@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede, usuarioActual } from "@/lib/supabase/server";
@@ -48,7 +49,7 @@ export default async function Costos() {
   const totalExportable = exportables.reduce((s, c) => s + c.valor, 0);
   return (
     <main className="entrada flex flex-col gap-6">
-      <Encabezado titulo="Costos" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a contabilidad." acciones={exporta ? <div className="flex flex-wrap gap-2"><a href="/panel/costos/cierre-mensual" className="btn btn-secundario no-underline">Cierre del mes</a><a href="/panel/costos/conciliacion" className="btn btn-secundario no-underline">Conciliar con contabilidad</a></div> : undefined} />
+      <Encabezado titulo="Costos" detalle="Revisa las legalizaciones del equipo y exporta los comprobantes aprobados a contabilidad." acciones={exporta ? <div className="flex flex-wrap gap-2"><Link href="/panel/costos/cierre-mensual" className="btn btn-secundario no-underline">Cierre del mes</Link><Link href="/panel/costos/conciliacion" className="btn btn-secundario no-underline">Conciliar con contabilidad</Link></div> : undefined} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {revisa && <Indicador icono={ClipboardCheck} tono="azul" titulo="Por revisar" valor={String(pendientes?.length ?? 0)} detalle={cop((pendientes ?? []).reduce((s, c) => s + +c.valor, 0))} />}
@@ -98,7 +99,7 @@ export default async function Costos() {
               <tbody>
                 {provisiones.map((o) => (
                   <tr key={o.id}>
-                    <td><a href={`/panel/proyectos/${o.proyecto_id}?tab=ordenes`}>{nombreProyecto.get(o.proyecto_id)}</a></td>
+                    <td><Link href={`/panel/proyectos/${o.proyecto_id}?tab=ordenes`}>{nombreProyecto.get(o.proyecto_id)}</Link></td>
                     <td className="whitespace-nowrap tabular-nums">{codigoOrden(o.numero)}{o.numero_siigo ? <span className="text-suave"> · Siigo {o.numero_siigo}</span> : ""}</td>
                     <td>{o.proveedor}</td>
                     <td className="num">{cop(o.cruce.valor)}</td>

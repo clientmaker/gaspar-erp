@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Plus, Truck } from "lucide-react";
 import { Encabezado, Vacio } from "@/components/ui";
@@ -35,7 +36,7 @@ export default async function Proveedores({ searchParams }: { searchParams: Prom
     (!t || [p.razon_social, p.nombre_comercial, p.nit].some((x) => x?.toLocaleLowerCase("es").includes(t))),
   );
   const crea = puede(u, "gestionarProveedores");
-  const nuevo = crea && <a href="/panel/proveedores/nuevo" className="btn no-underline"><Plus className="ico" /> Nuevo proveedor</a>;
+  const nuevo = crea && <Link href="/panel/proveedores/nuevo" className="btn no-underline"><Plus className="ico" /> Nuevo proveedor</Link>;
 
   return (
     <main className="entrada flex flex-col gap-6">
@@ -61,7 +62,7 @@ export default async function Proveedores({ searchParams }: { searchParams: Prom
               {lista.map((p) => (
                 <tr key={p.id} className="fila-enlace">
                   <td className="min-w-56">
-                    <a href={`/panel/proveedores/${p.id}`} className="font-semibold text-texto no-underline hover:text-primario">{p.nombre_comercial || p.razon_social}</a>
+                    <Link href={`/panel/proveedores/${p.id}`} className="font-semibold text-texto no-underline hover:text-primario">{p.nombre_comercial || p.razon_social}</Link>
                     <div className="text-xs text-suave">{p.nombre_comercial ? p.razon_social : p.ciudad ?? ""}{!p.activo ? " · Inactivo" : ""}</div>
                   </td>
                   <td className="whitespace-nowrap text-sm tabular-nums">{p.nit ? `${p.nit}${p.dv ? `-${p.dv}` : ""}` : "—"}</td>

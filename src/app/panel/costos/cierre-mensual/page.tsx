@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarCheck, Download, Scale } from "lucide-react";
 import { puede, usuarioActual } from "@/lib/supabase/server";
@@ -39,7 +40,7 @@ export default async function CierreMensual({ searchParams }: { searchParams: Pr
       />
 
       <nav className="segmento self-start" aria-label="Mes del cierre">
-        {meses.map((m) => <a key={m} href={`?periodo=${m}`} aria-current={m === periodo ? "page" : undefined} className="no-underline">{nombre(m)}</a>)}
+        {meses.map((m) => <Link key={m} href={`?periodo=${m}`} aria-current={m === periodo ? "page" : undefined} className="no-underline">{nombre(m)}</Link>)}
       </nav>
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -68,7 +69,7 @@ export default async function CierreMensual({ searchParams }: { searchParams: Pr
                 {filas.map((f) => (
                   <tr key={f.proyecto_id}>
                     <td className="min-w-56">
-                      <a href={`/panel/proyectos/${f.proyecto_id}?tab=facturacion`} className="font-semibold text-texto">{f.codigo ? `${f.codigo} · ` : ""}{f.nombre}</a>
+                      <Link href={`/panel/proyectos/${f.proyecto_id}?tab=facturacion`} className="font-semibold text-texto">{f.codigo ? `${f.codigo} · ` : ""}{f.nombre}</Link>
                       <p className="text-xs text-suave">{[f.cliente, f.centro_costo && `centro ${f.centro_costo}`].filter(Boolean).join(" · ")}</p>
                     </td>
                     <td className="num whitespace-nowrap">{cop(f.costo)}</td>

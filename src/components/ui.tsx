@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
 // Piezas visuales comunes del panel.
@@ -13,7 +14,7 @@ export function Encabezado({ ruta, titulo, detalle, acciones }: {
             {ruta.map((r, i) => (
               <span key={i} className="flex items-center gap-1.5">
                 {i > 0 && <span className="text-borde">/</span>}
-                {r.href ? <a href={r.href} className="text-suave no-underline hover:text-primario">{r.texto}</a> : r.texto}
+                {r.href ? <Link href={r.href} className="text-suave no-underline hover:text-primario">{r.texto}</Link> : r.texto}
               </span>
             ))}
           </nav>
@@ -49,7 +50,7 @@ export function Indicador({ icono: Icono, titulo, valor, detalle, tono = "morado
     </>
   );
   return href ? (
-    <a href={href} className="tarjeta block p-5 text-texto no-underline transition-shadow hover:shadow-md">{cuerpo}</a>
+    <Link href={href} className="tarjeta block p-5 text-texto no-underline transition-shadow hover:shadow-md">{cuerpo}</Link>
   ) : (
     <div className="tarjeta p-5">{cuerpo}</div>
   );
