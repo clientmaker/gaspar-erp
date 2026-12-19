@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Camera, Clock, HandCoins, PiggyBank, FolderKanban, LayoutDashboard, Receipt, Settings, Truck, Users, ChartColumn } from "lucide-react";
+import { Building2, Camera, Clock, HandCoins, PiggyBank, FolderKanban, LayoutDashboard, Receipt, Settings, Truck, Users, ChartColumn, MessageSquareText } from "lucide-react";
 
-const ICONOS = { tablero: LayoutDashboard, proyectos: FolderKanban, costos: Receipt, campo: Camera, configuracion: Settings, usuarios: Users, clientes: Building2, proveedores: Truck, cartera: HandCoins, horas: Clock, anticipos: PiggyBank, indicadores: ChartColumn };
+const ICONOS = { tablero: LayoutDashboard, proyectos: FolderKanban, costos: Receipt, campo: Camera, configuracion: Settings, usuarios: Users, clientes: Building2, proveedores: Truck, cartera: HandCoins, horas: Clock, anticipos: PiggyBank, indicadores: ChartColumn, comentarios: MessageSquareText };
 export type Enlace = { href: string; texto: string; icono: keyof typeof ICONOS; grupo?: "operacion" | "admin"; contador?: number };
 
 // Menú lateral (en pantallas grandes) y barra desplazable (en el celular).
@@ -14,7 +15,7 @@ export default function Navegacion({ enlaces, horizontal }: { enlaces: Enlace[];
     const Icono = ICONOS[e.icono];
     const on = activo(e.href);
     return (
-      <a
+      <Link
         key={e.href}
         href={e.href}
         aria-current={on ? "page" : undefined}
@@ -25,7 +26,7 @@ export default function Navegacion({ enlaces, horizontal }: { enlaces: Enlace[];
         <Icono className={`size-[18px] ${on ? "text-[#c9a3f2]" : ""}`} />
         <span className="flex-1">{e.texto}</span>
         {!!e.contador && <span className="rounded-full bg-primario px-1.5 text-[0.7rem] font-bold text-white">{e.contador}</span>}
-      </a>
+      </Link>
     );
   };
   if (horizontal) return <div className="flex gap-1 overflow-x-auto px-3 pb-3">{enlaces.map(item)}</div>;

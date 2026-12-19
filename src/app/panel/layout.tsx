@@ -5,6 +5,7 @@ import Salir from "@/components/salir";
 import { Settings2 } from "lucide-react";
 import Marca from "@/components/marca";
 import Navegacion, { type Enlace } from "@/components/navegacion";
+import Gasparin from "@/components/gasparin";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,9 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const { count: porAprobarAnt } = revisa
     ? await supabaseAdmin().from("anticipo").select("id", { count: "exact", head: true }).eq("estado", "solicitado").neq("usuario_id", u.id)
     : { count: 0 };
+  const { count: sinRevisar } = u.rol === "admin"
+    ? await supabaseAdmin().from("feedback").select("id", { count: "exact", head: true }).eq("revisado", false)
+    : { count: 0 };
   const enlaces: Enlace[] = [
     ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
     ...(puede(u, "verIndicadores") ? [{ href: "/panel/indicadores", texto: "Indicadores", icono: "indicadores" as const }] : []),
@@ -37,11 +41,12 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
     ...(puede(u, "legalizar") ? [{ href: "/panel/legalizar", texto: "Legalizar gasto", icono: "campo" as const }] : []),
     ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración contable", icono: "configuracion" as const, grupo: "admin" as const }] : []),
     ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const, grupo: "admin" as const }] : []),
+    ...(u.rol === "admin" ? [{ href: "/panel/feedback", texto: "Comentarios", icono: "comentarios" as const, grupo: "admin" as const, contador: sinRevisar ?? 0 }] : []),
   ];
   const iniciales = u.nombre.split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
-      <aside className="vidrio-oscuro sticky top-0 z-20 rounded-b-[20px] lg:top-3 lg:m-3 lg:h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:rounded-[24px]">
+      <aside id="menu-principal" className="vidrio-oscuro sticky top-0 z-20 rounded-b-[20px] lg:top-3 lg:m-3 lg:h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:rounded-[24px]">
         <div className="flex items-center justify-between px-5 py-4 lg:py-6">
           <a href="/panel" className="no-underline"><Marca alto={26} /></a>
           <div className="lg:hidden"><Salir /></div>
@@ -62,9 +67,10 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
           </div>
         </div>
       </aside>
-      <div className="min-w-0">
+      <div id="contenido" className="min-w-0 transition-[padding] duration-300">
         <div className="mx-auto max-w-[88rem] px-4 py-6 md:px-8 md:py-8 lg:pl-5">{children}</div>
       </div>
+      <Gasparin />
     </div>
   );
 }

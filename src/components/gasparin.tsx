@@ -1,0 +1,431 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Loader2, MessageSquarePlus, Minus, PlayCircle, Send, X } from "lucide-react";
+
+type Paso = { titulo: string; texto: string; ruta?: string; resaltar?: string; senal?: string; pregunta?: string };
+type Mensaje = { rol: "usuario" | "gasparin"; texto: string; ruta?: string; en: string; acciones?: Accion[] };
+type Accion = { tipo: "navegar" | "ofrecer" | "resaltar" | "recorrido"; valor: string; etiqueta: string };
+type Avance = { recorrido: string; paso: number; estado: "en_curso" | "terminado" | "descartado" };
+type Estado = {
+  nombre: string;
+  mensajes: Mensaje[];
+  avance: Avance[];
+  recorridos: Record<string, { id: string; nombre: string; pasos: Paso[] }>;
+  pendiente: string | null;
+};
+
+const TIPOS = [
+  { clave: "opinion", texto: "Opinión" },
+  { clave: "idea", texto: "Idea" },
+  { clave: "error", texto: "Error" },
+  { clave: "duda", texto: "Duda" },
+] as const;
+
+const rutaActual = () => window.location.pathname + window.location.search;
+const normal = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+const visible = (el: Element) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+
+// Busca en la pantalla lo que hay que iluminar: "sel:css" o "texto:Título, botón o enlace".
+function buscar(objetivo: string): HTMLElement | null {
+  if (objetivo.startsWith("sel:")) {
+    return ([...document.querySelectorAll(objetivo.slice(4))] as HTMLElement[]).find(visible) ?? null;
+  }
+  const t = normal(objetivo.replace(/^texto:/, ""));
+  if (!t) return null;
+  const candidatos = ([...document.querySelectorAll("#contenido :is(h1,h2,h3,a,button,label,p,span), #menu-principal a")] as HTMLElement[]).filter(visible);
+  const el = candidatos.find((c) => normal(c.innerText) === t) ?? candidatos.find((c) => normal(c.innerText).startsWith(t));
+  if (!el) return null;
+  if (el.matches("a, button")) return el;
+  const boton = el.closest("a, button") as HTMLElement | null;
+  if (boton) return boton;
+  const tarjeta = el.closest(".tarjeta") as HTMLElement | null;
+  return tarjeta && tarjeta.offsetHeight < window.innerHeight * 0.7 ? tarjeta : el;
+}
+
+// Lo que se ve en la pantalla, para que Gasparín sepa de qué le hablan.
+function leerPantalla(): string {
+  const vistos = new Set<string>();
+  const lineas: string[] = [];
+  for (const el of document.querySelectorAll("#contenido :is(h1,h2,h3,a,button,label), #menu-principal a")) {
+    if (!visible(el)) continue;
+    const t = (el as HTMLElement).innerText.replace(/\s+/g, " ").trim();
+    if (!t || t.length > 80 || vistos.has(t)) continue;
+    vistos.add(t);
+    lineas.push(`${el.tagName === "A" ? "enlace" : el.tagName === "BUTTON" ? "botón" : el.tagName === "LABEL" ? "campo" : "título"}: ${t}`);
+    if (lineas.length >= 150) break;
+  }
+  return lineas.join("\n");
+}
+
+// Ilumina un elemento: oscurece el resto de la pantalla y pone una señal al lado.
+function Resaltado({ objetivo, senal, alCerrar }: { objetivo: string; senal?: string; alCerrar: () => void }) {
+  const [caja, setCaja] = useState<DOMRect | null>(null);
+  useEffect(() => {
+    let el: HTMLElement | null = null;
+    let cuadro = 0;
+    let intentos = 0;
+    let vivo = true;
+    const seguir = () => {
+      if (!vivo) return;
+      if (el && el.isConnected) setCaja(el.getBoundingClientRect());
+      cuadro = requestAnimationFrame(seguir);
+    };
+    const encontrar = () => {
+      if (!vivo) return;
+      el = buscar(objetivo);
+      if (el) {
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+        seguir();
+      } else if (intentos++ < 30) setTimeout(encontrar, 200);
+      else alCerrar();
+    };
+    encontrar();
+    const cerrar = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== "Escape") return;
+      if (e.target instanceof Element && e.target.closest("#gasparin")) return;
+      alCerrar();
+    };
+    const t = setTimeout(() => {
+      window.addEventListener("pointerdown", cerrar);
+      window.addEventListener("keydown", cerrar);
+    }, 300);
+    return () => {
+      vivo = false;
+      cancelAnimationFrame(cuadro);
+      clearTimeout(t);
+      window.removeEventListener("pointerdown", cerrar);
+      window.removeEventListener("keydown", cerrar);
+    };
+  }, [objetivo, alCerrar]);
+  if (!caja) return null;
+  const m = 6;
+  const abajo = caja.bottom + 64 < window.innerHeight;
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
+      <div
+        className="gasparin-foco absolute rounded-[14px]"
+        style={{ left: caja.left - m, top: caja.top - m, width: caja.width + m * 2, height: caja.height + m * 2 }}
+      />
+      {senal && (
+        <div
+          className="absolute max-w-64 rounded-xl bg-primario px-3 py-1.5 text-sm font-semibold text-white shadow-lg"
+          style={{ left: Math.max(8, Math.min(caja.left, window.innerWidth - 270)), top: abajo ? caja.bottom + m + 10 : caja.top - m - 44 }}
+        >
+          {senal}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Avatar({ grande }: { grande?: boolean }) {
+  return (
+    <span className={`grid shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_8px_rgb(76_29_149/.25)] ring-1 ring-primario/20 ${grande ? "size-10" : "size-7"}`}>
+      <img src="/sombrero.png" alt="" className={grande ? "size-6" : "size-4"} />
+    </span>
+  );
+}
+
+export default function Gasparin() {
+  const router = useRouter();
+  const ruta = usePathname();
+  const [estado, setEstado] = useState<Estado | null>(null);
+  const [abierto, setAbierto] = useState(false);
+  const [recorrido, setRecorrido] = useState<{ id: string; paso: number } | null>(null);
+  const [mensajes, setMensajes] = useState<Mensaje[]>([]);
+  const [texto, setTexto] = useState("");
+  const [comentario, setComentario] = useState<null | (typeof TIPOS)[number]["clave"]>(null);
+  const [respuestaPaso, setRespuestaPaso] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [foco, setFoco] = useState<{ objetivo: string; senal?: string; ruta: string } | null>(null);
+  const lista = useRef<HTMLDivElement>(null);
+
+  const cerrarFoco = useCallback(() => setFoco(null), []);
+
+  // Primer ingreso: abre el panel y ofrece la presentación.
+  useEffect(() => {
+    fetch("/api/gasparin").then((r) => (r.ok ? r.json() : null)).then((d: Estado | null) => {
+      if (!d) return;
+      setEstado(d);
+      setMensajes(d.mensajes);
+      const enCurso = d.avance.find((a) => a.estado === "en_curso");
+      const guardado = localStorage.getItem("gasparin-abierto");
+      if (enCurso && sessionStorage.getItem("gasparin-recorrido")) setRecorrido(JSON.parse(sessionStorage.getItem("gasparin-recorrido")!));
+      setAbierto(d.pendiente ? true : guardado === null ? window.innerWidth >= 1280 : guardado === "1");
+    });
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("gasparin-abierto", abierto);
+    if (estado) localStorage.setItem("gasparin-abierto", abierto ? "1" : "0");
+  }, [abierto, estado]);
+
+  useEffect(() => {
+    if (recorrido) sessionStorage.setItem("gasparin-recorrido", JSON.stringify(recorrido));
+    else sessionStorage.removeItem("gasparin-recorrido");
+  }, [recorrido]);
+
+  useEffect(() => {
+    lista.current?.scrollTo({ top: lista.current.scrollHeight, behavior: "smooth" });
+  }, [mensajes, enviando]);
+
+  // El foco se aplica cuando la pantalla de destino ya cargó.
+  const focoActivo = foco && (foco.ruta === ruta || foco.ruta.split("?")[0] === ruta) ? foco : null;
+
+  const ir = useCallback((destino: string) => {
+    if (destino !== rutaActual()) router.push(destino);
+  }, [router]);
+
+  const pasos = recorrido && estado ? estado.recorridos[recorrido.id]?.pasos ?? [] : [];
+  const paso = recorrido ? pasos[recorrido.paso] : undefined;
+
+  const mostrarPaso = useCallback((id: string, n: number) => {
+    if (!estado) return;
+    const p = estado.recorridos[id]?.pasos[n];
+    if (!p) return;
+    setRecorrido({ id, paso: n });
+    setRespuestaPaso("");
+    const destino = p.ruta ?? rutaActual();
+    if (p.ruta) ir(p.ruta);
+    setFoco(p.resaltar ? { objetivo: p.resaltar, senal: p.senal, ruta: destino } : null);
+    fetch("/api/gasparin/recorrido", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recorrido: id, paso: n }) });
+  }, [estado, ir]);
+
+  function terminar(estadoFinal: "terminado" | "descartado") {
+    if (!recorrido || !estado) return;
+    fetch("/api/gasparin/recorrido", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recorrido: recorrido.id, paso: recorrido.paso, estado: estadoFinal }) });
+    setEstado({ ...estado, pendiente: null, avance: [...estado.avance.filter((a) => a.recorrido !== recorrido.id), { recorrido: recorrido.id, paso: recorrido.paso, estado: estadoFinal }] });
+    setRecorrido(null);
+    setFoco(null);
+  }
+
+  function ejecutar(acciones: Accion[] = []) {
+    const nav = acciones.find((a) => a.tipo === "navegar");
+    if (nav) ir(nav.valor);
+    const res = acciones.find((a) => a.tipo === "resaltar");
+    if (res) setFoco({ objetivo: res.valor, senal: res.etiqueta || undefined, ruta: nav?.valor ?? rutaActual() });
+    const rec = acciones.find((a) => a.tipo === "recorrido");
+    if (rec) mostrarPaso(rec.valor, 0);
+  }
+
+  async function enviar(e?: React.FormEvent) {
+    e?.preventDefault();
+    const t = texto.trim();
+    if (!t || enviando) return;
+    setErrorMsg(null);
+    setTexto("");
+    const ahora = new Date().toISOString();
+    setMensajes((m) => [...m, { rol: "usuario", texto: t, en: ahora }]);
+    setEnviando(true);
+    try {
+      const r = comentario
+        ? await fetch("/api/gasparin/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: comentario, texto: t, ruta: rutaActual() }) })
+        : await fetch("/api/gasparin/mensaje", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto: t, ruta: rutaActual(), pantalla: leerPantalla(), recorrido: recorrido?.id ?? null }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error ?? "No pude responder.");
+      const acciones: Accion[] = d.acciones ?? [];
+      setMensajes((m) => [...m, { rol: "gasparin", texto: d.respuesta, en: new Date().toISOString(), acciones: acciones.filter((a) => a.tipo === "ofrecer") }]);
+      setComentario(null);
+      ejecutar(acciones);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "No pude responder. Intenta de nuevo.");
+      setTexto(t);
+      setMensajes((m) => m.slice(0, -1));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function responderPaso() {
+    const t = respuestaPaso.trim();
+    if (!t || !paso || !recorrido) return;
+    setEnviando(true);
+    const r = await fetch("/api/gasparin/feedback", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tipo: "opinion", texto: t, ruta: rutaActual(), recorrido: recorrido.id, paso: recorrido.paso, pregunta: paso.pregunta }),
+    });
+    setEnviando(false);
+    if (!r.ok) return setErrorMsg("No pude guardar tu respuesta. Intenta de nuevo.");
+    const ahora = new Date().toISOString();
+    setMensajes((m) => [...m, { rol: "gasparin", texto: paso.pregunta!, en: ahora }, { rol: "usuario", texto: t, en: ahora }, { rol: "gasparin", texto: "Gracias, ya le llegó al equipo.", en: ahora }]);
+    setRespuestaPaso("");
+    if (recorrido.paso < pasos.length - 1) mostrarPaso(recorrido.id, recorrido.paso + 1);
+    else terminar("terminado");
+  }
+
+  if (!estado) return null;
+
+  const presentacion = estado.recorridos.presentacion;
+  const avancePres = estado.avance.find((a) => a.recorrido === "presentacion");
+  const ofrecerInicio = !recorrido && estado.pendiente === "presentacion";
+  const retomar = !recorrido && avancePres?.estado === "en_curso";
+
+  if (!abierto) {
+    return (
+      <>
+        {focoActivo && <Resaltado key={focoActivo.objetivo + focoActivo.ruta} objetivo={focoActivo.objetivo} senal={focoActivo.senal} alCerrar={cerrarFoco} />}
+        <button
+          id="gasparin"
+          onClick={() => setAbierto(true)}
+          className="fixed bottom-4 right-4 z-[70] flex items-center gap-2 rounded-full border border-primario/20 bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-primario shadow-[0_8px_24px_-8px_rgb(76_29_149/.5)] backdrop-blur transition-transform hover:-translate-y-0.5"
+        >
+          <Avatar /> Gasparín
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {focoActivo && <Resaltado key={focoActivo.objetivo + focoActivo.ruta} objetivo={focoActivo.objetivo} senal={focoActivo.senal} alCerrar={cerrarFoco} />}
+      <aside
+        id="gasparin"
+        aria-label="Gasparín, tu asistente"
+        className="tarjeta fixed inset-x-2 bottom-2 z-[70] flex h-[78dvh] flex-col overflow-hidden lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-3 lg:h-auto lg:w-[21rem]"
+      >
+        <header className="flex items-center gap-3 border-b border-borde/70 px-4 py-3">
+          <Avatar grande />
+          <div className="min-w-0 flex-1">
+            <p className="font-bold leading-tight">Gasparín</p>
+            <p className="text-xs text-suave">Te enseño el sistema y le paso tus comentarios al equipo</p>
+          </div>
+          <button onClick={() => setAbierto(false)} className="rounded-lg p-1.5 text-suave hover:bg-black/5 hover:text-texto" aria-label="Plegar a Gasparín" title="Plegar">
+            <Minus className="size-4" />
+          </button>
+        </header>
+
+        {paso && recorrido && (
+          <section className="border-b border-borde/70 bg-primario/[0.06] px-4 py-3" aria-live="polite">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primario">Paso {recorrido.paso + 1} de {pasos.length}</p>
+              <button onClick={() => terminar("descartado")} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-suave hover:bg-black/5 hover:text-texto">
+                <X className="size-3.5" /> Salir
+              </button>
+            </div>
+            <div className="mb-2 h-1 overflow-hidden rounded-full bg-primario/15">
+              <div className="h-full rounded-full bg-primario transition-[width] duration-300" style={{ width: `${((recorrido.paso + 1) / pasos.length) * 100}%` }} />
+            </div>
+            <p className="font-semibold">{paso.titulo}</p>
+            <p className="mt-1 max-h-48 overflow-y-auto text-sm leading-relaxed">{paso.texto}</p>
+            {paso.pregunta && (
+              <div className="mt-3">
+                <label htmlFor="gasparin-respuesta" className="text-sm font-medium">{paso.pregunta}</label>
+                <textarea id="gasparin-respuesta" value={respuestaPaso} onChange={(e) => setRespuestaPaso(e.target.value)} rows={2} className="campo mt-1 w-full text-sm" placeholder="Opcional" />
+              </div>
+            )}
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <button className="btn btn-secundario px-3 py-1.5 text-sm" disabled={recorrido.paso === 0} onClick={() => mostrarPaso(recorrido.id, recorrido.paso - 1)}>
+                <ArrowLeft className="size-4" /> Anterior
+              </button>
+              {paso.pregunta && respuestaPaso.trim() ? (
+                <button className="btn px-3 py-1.5 text-sm" disabled={enviando} onClick={responderPaso}>
+                  Enviar y seguir <ArrowRight className="size-4" />
+                </button>
+              ) : recorrido.paso < pasos.length - 1 ? (
+                <button className="btn px-3 py-1.5 text-sm" onClick={() => mostrarPaso(recorrido.id, recorrido.paso + 1)}>
+                  Siguiente <ArrowRight className="size-4" />
+                </button>
+              ) : (
+                <button className="btn px-3 py-1.5 text-sm" onClick={() => terminar("terminado")}>Terminar</button>
+              )}
+            </div>
+          </section>
+        )}
+
+        <div ref={lista} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+          {(ofrecerInicio || retomar) && (
+            <div className="flex gap-2">
+              <Avatar />
+              <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white/80 px-3 py-2 text-sm shadow-sm">
+                {ofrecerInicio ? (
+                  <p>Hola, {estado.nombre}. Soy Gasparín. Te puedo mostrar todo el sistema en unos 15 minutos, como en una presentación, y en el camino te pregunto qué te parece. ¿Empezamos?</p>
+                ) : (
+                  <p>Quedaste en el paso {(avancePres?.paso ?? 0) + 1} de la presentación. ¿Seguimos?</p>
+                )}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button className="btn px-3 py-1.5 text-sm" onClick={() => mostrarPaso("presentacion", ofrecerInicio ? 0 : avancePres?.paso ?? 0)}>
+                    <PlayCircle className="size-4" /> {ofrecerInicio ? "Empezar la presentación" : "Seguir"}
+                  </button>
+                  {ofrecerInicio && (
+                    <button className="btn btn-secundario px-3 py-1.5 text-sm" onClick={() => { setEstado({ ...estado, pendiente: null }); }}>Ahora no</button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+          {!ofrecerInicio && !retomar && !recorrido && mensajes.length === 0 && (
+            <div className="flex gap-2">
+              <Avatar />
+              <p className="rounded-2xl rounded-tl-md bg-white/80 px-3 py-2 text-sm shadow-sm">
+                Pregúntame cómo hacer algo y te llevo a la pantalla. También puedes dejarme un comentario para el equipo.
+              </p>
+            </div>
+          )}
+          {mensajes.map((m, i) =>
+            m.rol === "usuario" ? (
+              <p key={i} className="ml-8 rounded-2xl rounded-tr-md bg-primario px-3 py-2 text-sm text-white">{m.texto}</p>
+            ) : (
+              <div key={i} className="flex gap-2">
+                <Avatar />
+                <div className="min-w-0 flex-1">
+                  <p className="rounded-2xl rounded-tl-md bg-white/80 px-3 py-2 text-sm shadow-sm">{m.texto}</p>
+                  {!!m.acciones?.length && (
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {m.acciones.map((a, j) => (
+                        <button key={j} className="btn btn-secundario px-2.5 py-1 text-xs" onClick={() => ir(a.valor)}>{a.etiqueta || "Llévame"}</button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ),
+          )}
+          {enviando && (
+            <div className="flex items-center gap-2 text-sm text-suave"><Avatar /><Loader2 className="size-4 animate-spin" /> Pensando…</div>
+          )}
+        </div>
+
+        <form onSubmit={enviar} className="border-t border-borde/70 px-3 py-3">
+          {errorMsg && <p role="alert" className="mb-2 text-sm text-error">{errorMsg}</p>}
+          {comentario && (
+            <div className="mb-2 flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Tipo de comentario">
+              {TIPOS.map((t) => (
+                <button type="button" key={t.clave} role="radio" aria-checked={comentario === t.clave} onClick={() => setComentario(t.clave)}
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${comentario === t.clave ? "border-primario bg-primario text-white" : "border-borde bg-white/70"}`}>
+                  {t.texto}
+                </button>
+              ))}
+              <button type="button" onClick={() => setComentario(null)} className="ml-auto text-xs text-suave hover:text-texto">Cancelar</button>
+            </div>
+          )}
+          <div className="flex items-end gap-2">
+            <label htmlFor="gasparin-texto" className="sr-only">{comentario ? "Tu comentario para el equipo" : "Pregúntale a Gasparín"}</label>
+            <textarea
+              id="gasparin-texto"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }}
+              rows={1}
+              placeholder={comentario ? "Tu comentario sobre esta pantalla" : "Pregúntame algo"}
+              className="campo max-h-32 min-h-[2.6rem] flex-1 resize-none text-sm"
+            />
+            <button type="submit" className="btn px-3" disabled={!texto.trim() || enviando} aria-label="Enviar"><Send className="size-4" /></button>
+          </div>
+          {!comentario && (
+            <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+              <button type="button" onClick={() => setComentario("opinion")} className="flex items-center gap-1 font-medium text-primario hover:underline">
+                <MessageSquarePlus className="size-3.5" /> Dejar un comentario
+              </button>
+              {presentacion && !recorrido && !ofrecerInicio && (
+                <button type="button" onClick={() => mostrarPaso("presentacion", 0)} className="text-suave hover:text-texto hover:underline">Repetir la presentación</button>
+              )}
+            </div>
+          )}
+        </form>
+      </aside>
+    </>
+  );
+}

@@ -20,6 +20,19 @@ export async function conPermiso(permiso: Permiso, fn: (u: Usuario) => Promise<R
   }
 }
 
+// Igual que conPermiso, para lo que puede usar cualquier persona con sesión (Gasparín, feedback).
+export async function conSesion(fn: (u: Usuario) => Promise<Response>): Promise<Response> {
+  const u = await usuarioActual();
+  if (!u) return error("Tu sesión venció. Vuelve a ingresar para continuar.", 401);
+  try {
+    return await fn(u);
+  } catch (e) {
+    if (e instanceof IaNoDisponible) return error(e.message, 503);
+    console.error(e instanceof Error ? e.message : e);
+    return error("Tuvimos un problema al procesar la solicitud. Intenta de nuevo en un momento.", 500);
+  }
+}
+
 export async function leerJson<T = Record<string, unknown>>(req: Request): Promise<T> {
   try {
     return (await req.json()) as T;
