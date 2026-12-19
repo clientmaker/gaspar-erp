@@ -1,0 +1,22 @@
+-- Índices para las columnas por las que el sistema filtra o cruza, pensando en volumen real.
+create index if not exists cliente_socio on cliente (socio_id);
+create index if not exists proyecto_cliente on proyecto (cliente_id);
+create index if not exists proyecto_comercial on proyecto (comercial_id);
+create index if not exists proyecto_estado on proyecto (estado);
+create index if not exists partida_proveedor on partida (proveedor_id);
+create index if not exists partida_categoria on partida (categoria_id);
+create index if not exists costo_partida on costo (partida_id);
+create index if not exists costo_proveedor on costo (proveedor_id);
+create index if not exists costo_categoria on costo (categoria_id);
+create index if not exists costo_exportacion on costo (exportacion_id);
+create index if not exists costo_estado on costo (estado);
+create index if not exists cotizacion_proveedor on cotizacion (proveedor_id);
+create index if not exists orden_compra_proveedor on orden_compra (proveedor_id);
+create index if not exists proveedor_categoria on proveedor (categoria_id);
+create index if not exists anticipo_proyecto on anticipo (proyecto_id);
+create index if not exists anticipo_aprobador on anticipo (aprobador_id);
+create index if not exists anticipo_estado on anticipo (estado);
+create index if not exists factura_cliente_estado on factura_cliente (estado);
+create index if not exists consumo_ia_proyecto on consumo_ia (proyecto_id);
+create index if not exists provision_ingreso_proyecto on provision_ingreso (proyecto_id);
+create index if not exists feedback_usuario on feedback (usuario_id);
