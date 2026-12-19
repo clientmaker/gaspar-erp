@@ -14,18 +14,14 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   if (!u) redirect("/ingresar");
   if (u.rol === "produccion") redirect("/campo");
   const revisa = puede(u, "revisarCostos");
-  const { count: pendientes } = revisa
-    ? await supabaseAdmin().from("costo").select("id", { count: "exact", head: true }).eq("estado", "pendiente")
-    : { count: 0 };
-  const { count: porEmitir } = puede(u, "facturarCliente")
-    ? await supabaseAdmin().from("factura_cliente").select("id", { count: "exact", head: true }).eq("estado", "solicitada")
-    : { count: 0 };
-  const { count: porAprobarAnt } = revisa
-    ? await supabaseAdmin().from("anticipo").select("id", { count: "exact", head: true }).eq("estado", "solicitado").neq("usuario_id", u.id)
-    : { count: 0 };
-  const { count: sinRevisar } = u.rol === "admin"
-    ? await supabaseAdmin().from("feedback").select("id", { count: "exact", head: true }).eq("revisado", false)
-    : { count: 0 };
+  const sb = supabaseAdmin();
+  const cero = Promise.resolve({ count: 0 });
+  const [{ count: pendientes }, { count: porEmitir }, { count: porAprobarAnt }, { count: sinRevisar }] = await Promise.all([
+    revisa ? sb.from("costo").select("id", { count: "exact", head: true }).eq("estado", "pendiente") : cero,
+    puede(u, "facturarCliente") ? sb.from("factura_cliente").select("id", { count: "exact", head: true }).eq("estado", "solicitada") : cero,
+    revisa ? sb.from("anticipo").select("id", { count: "exact", head: true }).eq("estado", "solicitado").neq("usuario_id", u.id) : cero,
+    u.rol === "admin" ? sb.from("feedback").select("id", { count: "exact", head: true }).eq("revisado", false) : cero,
+  ]);
   const enlaces: Enlace[] = [
     ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
     ...(puede(u, "verIndicadores") ? [{ href: "/panel/indicadores", texto: "Indicadores", icono: "indicadores" as const }] : []),

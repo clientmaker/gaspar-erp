@@ -17,7 +17,8 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  await sb.auth.getUser();
+  // getClaims valida la firma localmente y solo va al servidor si hay que refrescar el token.
+  await sb.auth.getClaims();
   return res;
 }
 

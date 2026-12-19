@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { env } from "@/lib/env";
@@ -23,14 +24,16 @@ export async function supabaseSesion() {
 export type Rol = "admin" | "gerente" | "controller" | "comercial" | "produccion" | "contabilidad";
 export type Usuario = { id: string; correo: string; nombre: string; rol: Rol; documento: string | null };
 
-export async function usuarioActual(): Promise<Usuario | null> {
+// Valida la sesión con la firma del token (sin ir al servidor de autenticación) y lee el usuario una sola vez por solicitud.
+export const usuarioActual = cache(async (): Promise<Usuario | null> => {
   const sb = await supabaseSesion();
-  const { data: auth } = await sb.auth.getUser();
-  if (!auth.user) return null;
-  const { data } = await sb.from("usuario").select("id, correo, nombre, rol, documento, activo").eq("id", auth.user.id).maybeSingle();
+  const { data: claims } = await sb.auth.getClaims();
+  const id = claims?.claims?.sub;
+  if (!id) return null;
+  const { data } = await sb.from("usuario").select("id, correo, nombre, rol, documento, activo").eq("id", id).maybeSingle();
   if (!data || !data.activo) return null;
   return { id: data.id, correo: data.correo, nombre: data.nombre, rol: data.rol, documento: data.documento };
-}
+});
 
 export const ROLES: Record<Rol, string> = {
   admin: "Administrador",
