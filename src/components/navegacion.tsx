@@ -18,6 +18,7 @@ export default function Navegacion({ enlaces, horizontal }: { enlaces: Enlace[];
       <Link
         key={e.href}
         href={e.href}
+        prefetch
         aria-current={on ? "page" : undefined}
         className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 text-sm font-medium no-underline transition-colors ${
           on ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgb(255_255_255/.14)]" : "text-white/75 hover:bg-white/[0.07] hover:text-white"
