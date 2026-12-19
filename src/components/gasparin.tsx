@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import Bienvenida from "@/components/bienvenida";
 import { ArrowLeft, ArrowRight, Loader2, MessageSquarePlus, Minus, PlayCircle, Send, X } from "lucide-react";
 
 type Paso = { titulo: string; texto: string; ruta?: string; resaltar?: string; senal?: string; pregunta?: string };
@@ -141,6 +142,7 @@ export default function Gasparin() {
   const [enviando, setEnviando] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [foco, setFoco] = useState<{ objetivo: string; senal?: string; ruta: string } | null>(null);
+  const [bienvenida, setBienvenida] = useState(false);
   const lista = useRef<HTMLDivElement>(null);
 
   const cerrarFoco = useCallback(() => setFoco(null), []);
@@ -154,6 +156,7 @@ export default function Gasparin() {
       const enCurso = d.avance.find((a) => a.estado === "en_curso");
       const guardado = localStorage.getItem("gasparin-abierto");
       if (enCurso && sessionStorage.getItem("gasparin-recorrido")) setRecorrido(JSON.parse(sessionStorage.getItem("gasparin-recorrido")!));
+      if (d.pendiente === "presentacion" && !enCurso && localStorage.getItem("gasparin-bienvenida") !== "vista") setBienvenida(true);
       setAbierto(d.pendiente ? true : guardado === null ? window.innerWidth >= 1280 : guardado === "1");
     });
   }, []);
@@ -257,6 +260,20 @@ export default function Gasparin() {
   }
 
   if (!estado) return null;
+
+  if (bienvenida) {
+    return (
+      <Bienvenida
+        nombre={estado.nombre}
+        alTerminar={(arrancar) => {
+          localStorage.setItem("gasparin-bienvenida", "vista");
+          setBienvenida(false);
+          setAbierto(true);
+          if (arrancar) mostrarPaso("presentacion", 0);
+        }}
+      />
+    );
+  }
 
   const presentacion = estado.recorridos.presentacion;
   const avancePres = estado.avance.find((a) => a.recorrido === "presentacion");
@@ -419,9 +436,10 @@ export default function Gasparin() {
               <button type="button" onClick={() => setComentario("opinion")} className="flex items-center gap-1 font-medium text-primario hover:underline">
                 <MessageSquarePlus className="size-3.5" /> Dejar un comentario
               </button>
-              {presentacion && !recorrido && !ofrecerInicio && (
+              {presentacion && !recorrido && !ofrecerInicio && (<>
                 <button type="button" onClick={() => mostrarPaso("presentacion", 0)} className="text-suave hover:text-texto hover:underline">Repetir la presentación</button>
-              )}
+                <button type="button" onClick={() => setBienvenida(true)} className="text-suave hover:text-texto hover:underline">Ver la bienvenida</button>
+              </>)}
             </div>
           )}
         </form>
