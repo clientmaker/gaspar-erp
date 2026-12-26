@@ -36,13 +36,13 @@ export async function estadoGasparin(u: Usuario) {
   ]);
   const avance = (recs ?? []) as EstadoRecorrido[];
   const presentacion = avance.find((r) => r.recorrido === PRESENTACION.id);
-  // Novedades: las publicadas después de que la persona terminó la presentación y que no ha visto.
-  const novedades = presentacion?.estado === "terminado"
-    ? NOVEDADES.filter((n) => n.publicado > presentacion.actualizado_en.slice(0, 10) && !avance.some((r) => r.recorrido === n.id))
-    : [];
+  // Novedades: las publicadas desde que la persona terminó o dejó la presentación, que su rol puede ver y que no ha visto.
   const recorridos = Object.fromEntries(
     Object.values(RECORRIDOS).map((r) => [r.id, { id: r.id, nombre: r.nombre, pasos: pasosPara(u, r, ejemplo) }]),
   );
+  const novedades = presentacion && presentacion.estado !== "en_curso"
+    ? NOVEDADES.filter((n) => n.publicado >= presentacion.actualizado_en.slice(0, 10) && recorridos[n.id].pasos.length > 0 && !avance.some((r) => r.recorrido === n.id))
+    : [];
   return {
     nombre: u.nombre.split(" ")[0],
     mensajes: ((conv?.mensajes ?? []) as Mensaje[]).slice(-MAX_MENSAJES),

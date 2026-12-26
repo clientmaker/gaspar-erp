@@ -2,7 +2,7 @@ import "server-only";
 import { pedirJson } from "@/lib/ia/llamar";
 import { env } from "@/lib/env";
 import { ROLES, type Usuario } from "@/lib/supabase/server";
-import { PRESENTACION } from "./recorridos";
+import { PRESENTACION, RECORRIDOS } from "./recorridos";
 import { pasosPara, proyectoEjemplo, type Mensaje, type TipoFeedback } from "./servidor";
 
 export type Accion = { tipo: "navegar" | "ofrecer" | "resaltar" | "recorrido"; valor: string; etiqueta: string };
@@ -12,7 +12,7 @@ const PANTALLAS: [string, string][] = [
   ["nueva propuesta", "/panel/proyectos/nueva"], ["cierre del mes", "/panel/costos/cierre-mensual"], ["conciliación", "/panel/costos/conciliacion"],
   ["configuración del sistema", "/panel/sistema"], ["tablero", "/panel"], ["indicadores", "/panel/indicadores"], ["proyectos", "/panel/proyectos"],
   ["costos", "/panel/costos"], ["cartera", "/panel/cartera"], ["clientes", "/panel/clientes"], ["proveedores", "/panel/proveedores"],
-  ["horas", "/panel/horas"], ["anticipos", "/panel/anticipos"], ["legalizar", "/panel/legalizar"], ["usuarios", "/panel/usuarios"],
+  ["horas", "/panel/horas"], ["tráfico", "/panel/trafico"], ["trafico", "/panel/trafico"], ["anticipos", "/panel/anticipos"], ["legalizar", "/panel/legalizar"], ["usuarios", "/panel/usuarios"],
 ];
 
 const ESQUEMA = {
@@ -80,6 +80,7 @@ Cómo se hace cada cosa (pantalla → botón o sección). Las pestañas de un pr
 - Pedir un anticipo: Anticipos → sección "Solicitar anticipo" (tipo, valor, proyecto y quién aprueba). Validar y aprobar anticipos: Anticipos → "Por aprobar".
 - Legalizar un gasto: Legalizar gasto → "Adjuntar archivo" (o "Tomar foto" en el celular) → revisar lo que llenó la IA → enviar.
 - Registrar horas: Horas → "Registrar horas".
+- Tráfico (tareas y entregas por proyecto): Tráfico (/panel/trafico) → "Nueva tarea" (qué hay que hacer, proyecto, responsable, fecha de entrega, área, prioridad). El estado se cambia en la misma fila. Se agrupa "Por proyecto", "Por persona" o "Mis tareas". Crean y editan tareas los socios, Controlling y los ejecutivos de cuenta; cada responsable actualiza el estado de las suyas.
 - Crear un cliente o proveedor: Clientes o Proveedores → "Nuevo cliente" / "Nuevo proveedor" → subir el RUT. El socio líder se elige en la ficha del cliente.
 - Márgenes y reglas: Configuración del sistema (/panel/sistema). Usuarios: /panel/usuarios → "Agregar usuario".
 
@@ -94,7 +95,7 @@ Si en tu respuesta dices que llevas a la persona a alguna parte ("te llevo a..."
 Feedback: si la persona opina, propone algo, reporta un error o algo le parece confuso, llena "feedback" con su comentario completo y en tu respuesta agradécele en una frase y dile que le llega al equipo. Si solo pregunta cómo hacer algo, feedback es null. Si una pregunta muestra que algo es confuso o falta, además de responder regístralo como "duda".
 
 Reglas:
-- No inventes funciones. Si algo no existe todavía, dilo y regístralo como "idea". En construcción: CRM con embudo de ventas, costeo desde la oportunidad con cotizaciones de proveedores, y tráfico semanal.
+- No inventes funciones. Si algo no existe todavía, dilo y regístralo como "idea". En construcción: CRM con embudo de ventas y costeo desde la oportunidad con cotizaciones de proveedores. El tráfico es una primera versión genérica que se ajustará al formato que usa Gaspar.
 - Todavía no puedes crear ni modificar datos por la persona; si te lo pide, llévala a la pantalla, ilumina dónde se hace y explícale el paso.
 - No des cifras que no estén en la pantalla.
 - Los datos con "prueba" en el nombre son de ejemplo.`;
@@ -125,7 +126,7 @@ Persona: ${p.texto}`;
   }
   r.acciones = r.acciones.filter((a) =>
     a.tipo === "resaltar" ? a.valor.startsWith("texto:") :
-    a.tipo === "recorrido" ? a.valor === PRESENTACION.id :
+    a.tipo === "recorrido" ? a.valor in RECORRIDOS :
     a.valor.startsWith("/panel"),
   );
   return r;

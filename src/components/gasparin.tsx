@@ -279,6 +279,7 @@ export default function Gasparin() {
   const avancePres = estado.avance.find((a) => a.recorrido === "presentacion");
   const ofrecerInicio = !recorrido && estado.pendiente === "presentacion";
   const retomar = !recorrido && avancePres?.estado === "en_curso";
+  const novedad = !recorrido && !ofrecerInicio && !retomar && estado.pendiente ? estado.recorridos[estado.pendiente] : undefined;
 
   if (!abierto) {
     return (
@@ -373,7 +374,22 @@ export default function Gasparin() {
               </div>
             </div>
           )}
-          {!ofrecerInicio && !retomar && !recorrido && mensajes.length === 0 && (
+          {novedad && (
+            <div className="flex gap-2">
+              <Avatar />
+              <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white/80 px-3 py-2 text-sm shadow-sm">
+                <p>{estado.nombre}, hay algo nuevo en el sistema: {novedad.nombre.replace(/^Nuevo:\s*/, "")}. ¿Te lo muestro? Son {novedad.pasos.length} pasos.</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button className="btn px-3 py-1.5 text-sm" onClick={() => mostrarPaso(novedad.id, 0)}><PlayCircle className="size-4" /> Mostrarme</button>
+                  <button className="btn btn-secundario px-3 py-1.5 text-sm" onClick={() => {
+                    fetch("/api/gasparin/recorrido", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recorrido: novedad.id, paso: 0, estado: "descartado" }) });
+                    setEstado({ ...estado, pendiente: null });
+                  }}>Ahora no</button>
+                </div>
+              </div>
+            </div>
+          )}
+          {!ofrecerInicio && !retomar && !recorrido && !novedad && mensajes.length === 0 && (
             <div className="flex gap-2">
               <Avatar />
               <p className="rounded-2xl rounded-tl-md bg-white/80 px-3 py-2 text-sm shadow-sm">

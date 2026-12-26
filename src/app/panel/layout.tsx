@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { puede, ROLES, usuarioActual } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { hoyBogota } from "@/lib/formato";
 import Salir from "@/components/salir";
 import { Settings2 } from "lucide-react";
 import Marca from "@/components/marca";
@@ -17,16 +18,18 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   const revisa = puede(u, "revisarCostos");
   const sb = supabaseAdmin();
   const cero = Promise.resolve({ count: 0 });
-  const [{ count: pendientes }, { count: porEmitir }, { count: porAprobarAnt }, { count: sinRevisar }] = await Promise.all([
+  const [{ count: pendientes }, { count: porEmitir }, { count: porAprobarAnt }, { count: sinRevisar }, { count: misVencidas }] = await Promise.all([
     revisa ? sb.from("costo").select("id", { count: "exact", head: true }).eq("estado", "pendiente") : cero,
     puede(u, "facturarCliente") ? sb.from("factura_cliente").select("id", { count: "exact", head: true }).eq("estado", "solicitada") : cero,
     revisa ? sb.from("anticipo").select("id", { count: "exact", head: true }).eq("estado", "solicitado").neq("usuario_id", u.id) : cero,
     u.rol === "admin" ? sb.from("feedback").select("id", { count: "exact", head: true }).eq("revisado", false) : cero,
+    sb.from("trafico_tarea").select("id", { count: "exact", head: true }).eq("responsable_id", u.id).neq("estado", "lista").lte("fecha_entrega", hoyBogota()),
   ]);
   const enlaces: Enlace[] = [
     ...(puede(u, "verTablero") ? [{ href: "/panel", texto: "Tablero", icono: "tablero" as const }] : []),
     ...(puede(u, "verIndicadores") ? [{ href: "/panel/indicadores", texto: "Indicadores", icono: "indicadores" as const }] : []),
     { href: "/panel/proyectos", texto: "Proyectos", icono: "proyectos" },
+    ...(puede(u, "verTrafico") ? [{ href: "/panel/trafico", texto: "Tráfico", icono: "trafico" as const, contador: misVencidas ?? 0 }] : []),
     ...(revisa || puede(u, "exportarSiigo") ? [{ href: "/panel/costos", texto: "Costos", icono: "costos" as const, contador: pendientes ?? 0 }] : []),
     ...(puede(u, "solicitarFactura") ? [{ href: "/panel/cartera", texto: "Cartera", icono: "cartera" as const, contador: porEmitir ?? 0 }] : []),
     ...(puede(u, "verTerceros") ? [

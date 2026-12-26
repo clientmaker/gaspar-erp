@@ -145,6 +145,14 @@ export const PRESENTACION: Recorrido = {
         "Desde el celular o el computador: una foto de la factura y la IA llena los datos; la persona revisa y envía. Si fue con tarjeta, queda de quién es la tarjeta y quién autorizó la compra.",
     },
     {
+      titulo: "Tráfico",
+      ruta: "/panel/trafico",
+      resaltar: "texto:Para esta semana",
+      permiso: "verTrafico",
+      texto:
+        "Las tareas y entregas de cada proyecto, con responsable, fecha y estado. Es la base de la reunión semanal de tráfico: se ve qué está vencido, qué sale esta semana y qué está bloqueado, por proyecto o por persona.",
+    },
+    {
       titulo: "Horas del equipo",
       ruta: "/panel/horas",
       texto:
@@ -176,7 +184,7 @@ export const PRESENTACION: Recorrido = {
     {
       titulo: "Eso es todo por ahora",
       texto:
-        "Ya viste el sistema completo. Lo que sigue en construcción es el CRM con el embudo de ventas, el costeo desde la oportunidad con las cotizaciones de los proveedores, y el tráfico. Me puedes llamar cuando quieras desde este panel y repetir la presentación desde el menú de arriba.",
+        "Ya viste el sistema completo. Lo que sigue en construcción es el CRM con el embudo de ventas y el costeo desde la oportunidad con las cotizaciones de los proveedores. Me puedes llamar cuando quieras desde este panel y repetir la presentación desde el menú de arriba.",
       pregunta: "¿Qué es lo primero que cambiarías o lo que más falta para usarlo en un proyecto real?",
     },
   ],
