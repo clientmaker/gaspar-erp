@@ -193,3 +193,6 @@ a.tarjeta:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255
 @media (prefers-reduced-motion: reduce) {
   .bienvenida, .bienvenida *, .bienvenida *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
+.gasparin-habla { animation: gasparin-habla .32s ease-in-out infinite alternate; transform-origin: bottom; }
+@keyframes gasparin-habla { from { transform: scale(1, 1) rotate(-4deg); } to { transform: scale(1.14, .9) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .gasparin-habla { animation: none; } }

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Bienvenida from "@/components/bienvenida";
-import { ArrowLeft, ArrowRight, Loader2, MessageSquarePlus, Minus, PlayCircle, Send, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, MessageSquarePlus, Minus, PlayCircle, Send, Volume2, VolumeX, X } from "lucide-react";
 
-type Paso = { titulo: string; texto: string; ruta?: string; resaltar?: string; senal?: string; pregunta?: string };
+type Paso = { titulo: string; texto: string; audio?: string; ruta?: string; resaltar?: string; senal?: string; pregunta?: string };
 type Mensaje = { rol: "usuario" | "gasparin"; texto: string; ruta?: string; en: string; acciones?: Accion[] };
 type Accion = { tipo: "navegar" | "ofrecer" | "resaltar" | "recorrido"; valor: string; etiqueta: string };
 type Avance = { recorrido: string; paso: number; estado: "en_curso" | "terminado" | "descartado" };
@@ -121,10 +121,10 @@ function Resaltado({ objetivo, senal, alCerrar }: { objetivo: string; senal?: st
   );
 }
 
-function Avatar({ grande }: { grande?: boolean }) {
+function Avatar({ grande, habla }: { grande?: boolean; habla?: boolean }) {
   return (
     <span className={`grid shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_8px_rgb(76_29_149/.25)] ring-1 ring-primario/20 ${grande ? "size-10" : "size-7"}`}>
-      <img src="/sombrero.png" alt="" className={grande ? "size-6" : "size-4"} />
+      <img src="/sombrero.png" alt="" className={`${grande ? "size-6" : "size-4"} ${habla ? "gasparin-habla" : ""}`} />
     </span>
   );
 }
@@ -143,6 +143,23 @@ export default function Gasparin() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [foco, setFoco] = useState<{ objetivo: string; senal?: string; ruta: string } | null>(null);
   const [bienvenida, setBienvenida] = useState(false);
+  const [mudo, setMudo] = useState(false);
+  const [habla, setHabla] = useState(false);
+  const voz = useRef<HTMLAudioElement | null>(null);
+
+  // Gasparín narra cada paso del recorrido. Se calla al cambiar de paso, al salir o si la persona lo silencia.
+  const callar = useCallback(() => { voz.current?.pause(); voz.current = null; setHabla(false); }, []);
+  const hablar = useCallback((src?: string) => {
+    callar();
+    if (!src || localStorage.getItem("gasparin-mudo") === "1") return;
+    const a = new Audio(src);
+    a.onplay = () => setHabla(true);
+    a.onended = a.onpause = () => setHabla(false);
+    voz.current = a;
+    a.play().catch(() => setHabla(false));
+  }, [callar]);
+  useEffect(() => setMudo(localStorage.getItem("gasparin-mudo") === "1"), []);
+  useEffect(() => callar, [callar]);
   const lista = useRef<HTMLDivElement>(null);
 
   const cerrarFoco = useCallback(() => setFoco(null), []);
@@ -191,11 +208,12 @@ export default function Gasparin() {
     if (!p) return;
     setRecorrido({ id, paso: n });
     setRespuestaPaso("");
+    hablar(p.audio);
     const destino = p.ruta ?? rutaActual();
     if (p.ruta) ir(p.ruta);
     setFoco(p.resaltar ? { objetivo: p.resaltar, senal: p.senal, ruta: destino } : null);
     fetch("/api/gasparin/recorrido", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recorrido: id, paso: n }) });
-  }, [estado, ir]);
+  }, [estado, ir, hablar]);
 
   function terminar(estadoFinal: "terminado" | "descartado") {
     if (!recorrido || !estado) return;
@@ -203,6 +221,7 @@ export default function Gasparin() {
     setEstado({ ...estado, pendiente: null, avance: [...estado.avance.filter((a) => a.recorrido !== recorrido.id), { recorrido: recorrido.id, paso: recorrido.paso, estado: estadoFinal }] });
     setRecorrido(null);
     setFoco(null);
+    callar();
   }
 
   function ejecutar(acciones: Accion[] = []) {
@@ -305,7 +324,7 @@ export default function Gasparin() {
         className="tarjeta fixed inset-x-2 bottom-2 z-[70] flex !bg-[rgb(251_249_254/.97)] h-[78dvh] flex-col overflow-hidden lg:inset-x-auto lg:bottom-3 lg:right-3 lg:top-3 lg:h-auto lg:w-[21rem]"
       >
         <header className="flex items-center gap-3 border-b border-borde/70 px-4 py-3">
-          <Avatar grande />
+          <Avatar grande habla={habla} />
           <div className="min-w-0 flex-1">
             <p className="font-bold leading-tight">Gasparín</p>
             <p className="text-xs text-suave">Te enseño el sistema y le paso tus comentarios al equipo</p>
@@ -319,9 +338,24 @@ export default function Gasparin() {
           <section className="border-b border-borde/70 bg-primario/[0.06] px-4 py-3" aria-live="polite">
             <div className="mb-1 flex items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-primario">Paso {recorrido.paso + 1} de {pasos.length}</p>
-              <button onClick={() => terminar("descartado")} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-suave hover:bg-black/5 hover:text-texto">
-                <X className="size-3.5" /> Salir
-              </button>
+              <span className="flex items-center gap-1">
+                <button
+                  onClick={() => {
+                    // Hablando: silencia. Silenciado: vuelve a hablar. Callado: repite el paso.
+                    const m = habla && !mudo;
+                    setMudo(m);
+                    localStorage.setItem("gasparin-mudo", m ? "1" : "0");
+                    if (m) callar(); else hablar(paso.audio);
+                  }}
+                  className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-suave hover:bg-black/5 hover:text-texto"
+                  aria-label={mudo ? "Activar la voz de Gasparín" : habla ? "Silenciar a Gasparín" : "Repetir el paso en voz alta"}
+                >
+                  {mudo || habla ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />} {mudo ? "Activar voz" : habla ? "Silenciar" : "Repetir"}
+                </button>
+                <button onClick={() => terminar("descartado")} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-suave hover:bg-black/5 hover:text-texto">
+                  <X className="size-3.5" /> Salir
+                </button>
+              </span>
             </div>
             <div className="mb-2 h-1 overflow-hidden rounded-full bg-primario/15">
               <div className="h-full rounded-full bg-primario transition-[width] duration-300" style={{ width: `${((recorrido.paso + 1) / pasos.length) * 100}%` }} />

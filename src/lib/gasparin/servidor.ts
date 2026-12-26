@@ -11,8 +11,9 @@ export type EstadoRecorrido = { recorrido: string; paso: number; estado: "en_cur
 const MAX_MENSAJES = 40;
 
 // Pasos que el rol del usuario puede ver, con la ruta del proyecto de ejemplo resuelta.
-export function pasosPara(u: Usuario, r: Recorrido, ejemplo: string | null): Paso[] {
+export function pasosPara(u: Usuario, r: Recorrido, ejemplo: string | null): (Paso & { audio?: string })[] {
   return r.pasos
+    .map((p, i) => (p.voz ? { ...p, audio: `/gasparin/voz/${r.id}-${i}.mp3` } : p))
     .filter((p) => !p.permiso || puede(u, p.permiso as Permiso))
     .filter((p) => !p.ruta?.startsWith("proyecto:") || ejemplo)
     .map((p) => (p.ruta?.startsWith("proyecto:ejemplo") ? { ...p, ruta: `/panel/proyectos/${ejemplo}${p.ruta.slice("proyecto:ejemplo".length)}` } : p));

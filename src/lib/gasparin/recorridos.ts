@@ -12,6 +12,8 @@ export type Paso = {
   senal?: string;
   // Pregunta de feedback opcional al final del paso.
   pregunta?: string;
+  // Lo que dice Gasparín en voz alta (voseo, más corto que el texto). El audio está en /gasparin/voz/<recorrido>-<n>.mp3.
+  voz?: string;
   // Permiso del rol que hace falta para ver el paso (nombre del permiso en lib/supabase/server).
   permiso?: string;
 };
@@ -25,11 +27,13 @@ export const PRESENTACION: Recorrido = {
   pasos: [
     {
       titulo: "Hola, soy Gasparín",
+      voz: "Arrancamos. Son unos quince minutos, pantalla por pantalla. Si te perdés, me preguntás. Y tranqui: todo lo que dice prueba es de mentira.",
       texto:
         "Te voy a mostrar el sistema pantalla por pantalla, en unos 15 minutos. En cualquier momento me puedes preguntar algo, pedirme que te lleve a otra parte o dejar un comentario. Los clientes y proyectos que vas a ver dicen \"prueba\": son datos de ejemplo para que veas todo funcionando.",
     },
     {
       titulo: "El tablero de la mañana",
+      voz: "Este es el tablero. Mientras vos dormís, yo reviso todos los proyectos y te dejo acá lo que pide atención. Sí, trabajo de noche. Y no cobro horas extra.",
       ruta: "/panel",
       resaltar: "texto:Por gestionar",
       senal: "Lo que pide atención hoy",
@@ -39,6 +43,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Proyectos",
+      voz: "Acá viven todos los proyectos, desde la propuesta hasta el cierre. Todo nace con la propuesta que se le presentó al cliente.",
       ruta: "/panel/proyectos",
       resaltar: "sel:a[href=\"/panel/proyectos/nueva\"]",
       senal: "Aquí nace un proyecto",
@@ -47,6 +52,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Nueva propuesta",
+      voz: "Subís la propuesta en PDF o el Excel del presupuesto, y la inteligencia artificial arma el proyecto con todas sus partidas. Lo que falte, te lo pregunta. Como yo, pero más formal.",
       ruta: "/panel/proyectos/nueva",
       resaltar: "texto:Nueva propuesta",
       permiso: "crearPropuesta",
@@ -55,6 +61,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "La ficha del proyecto",
+      voz: "Esta es la ficha de un proyecto en ejecución. Mirá arriba: la rentabilidad real se actualiza sola con cada costo aprobado. Magia. Bueno, contabilidad… pero parece magia.",
       ruta: "proyecto:ejemplo",
       resaltar: "texto:Ficha del proyecto",
       texto:
@@ -62,6 +69,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Presupuesto",
+      voz: "El presupuesto va por partidas, igualito al Excel de Gaspar. Si el margen queda raro, muy bajo o muy alto, el sistema pide validarlo antes de mandarle nada al cliente.",
       ruta: "proyecto:ejemplo?tab=presupuesto",
       resaltar: "sel:a[href=\"?tab=presupuesto\"]",
       texto:
@@ -70,6 +78,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Órdenes de compra",
+      voz: "Las órdenes de compra salen solas del presupuesto, una por proveedor. Después se cruzan con las facturas que van llegando. Nadie se escapa.",
       ruta: "proyecto:ejemplo?tab=ordenes",
       resaltar: "sel:a[href=\"?tab=ordenes\"]",
       texto:
@@ -77,6 +86,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Costos reales",
+      voz: "Acá cae todo lo que se gasta: facturas, legalizaciones, tarjeta y caja menor. Si algo se pasa de lo presupuestado, lo tiene que aprobar el socio líder. Sin excusas.",
       ruta: "proyecto:ejemplo?tab=costos",
       resaltar: "sel:a[href=\"?tab=costos\"]",
       texto:
@@ -84,6 +94,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Facturación",
+      voz: "Lo que le facturamos al cliente: anticipos, facturas y pagos. Con eso sale el estado de resultados del proyecto, sin armar ningún Excel.",
       ruta: "proyecto:ejemplo?tab=facturacion",
       resaltar: "sel:a[href=\"?tab=facturacion\"]",
       texto:
@@ -91,6 +102,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Cierre del proyecto",
+      voz: "Y el cierre. El sistema te dice exactamente qué falta antes de dejarte cerrar. Sí, soy un poquito insoportable con eso.",
       ruta: "proyecto:ejemplo?tab=cierre",
       resaltar: "texto:Antes de cerrar",
       senal: "Lo que falta para cerrar",
@@ -100,6 +112,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Costos",
+      voz: "Controlling revisa acá las legalizaciones de todo el equipo. La factura ya viene leída: proveedor, NIT, fecha y valor. Lo aprobado se exporta a contabilidad en su formato.",
       ruta: "/panel/costos",
       resaltar: "texto:Legalizaciones por revisar",
       permiso: "revisarCostos",
@@ -108,6 +121,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Cierre del mes",
+      voz: "Día veintiocho, cierre del mes. Calculo cuánto provisionar y cuánto diferir en cada proyecto, y se lo mando a contabilidad con un Excel. El único Excel que vas a ver, te lo prometo.",
       ruta: "/panel/costos/cierre-mensual",
       resaltar: "texto:Enviar a contabilidad",
       permiso: "aprobarProyecto",
@@ -116,6 +130,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Conciliación con contabilidad",
+      voz: "Subís el reporte de contabilidad y lo comparo con lo que hay en el sistema, proyecto por proyecto. Te muestro dónde no cuadra.",
       ruta: "/panel/costos/conciliacion",
       permiso: "revisarCostos",
       texto:
@@ -124,6 +139,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Cartera",
+      voz: "La cartera: quién nos debe, cuánto y desde cuándo. Y las facturas que contabilidad tiene pendientes por emitir.",
       ruta: "/panel/cartera",
       resaltar: "texto:Cartera por cliente y antigüedad",
       permiso: "solicitarFactura",
@@ -131,6 +147,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Anticipos",
+      voz: "Los anticipos del equipo, con los mismos tipos del formulario de Gaspar. Se piden, se aprueban y después se legalizan contra el saldo.",
       ruta: "/panel/anticipos",
       resaltar: "texto:Solicitar anticipo",
       texto:
@@ -138,6 +155,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Legalizar un gasto",
+      voz: "Legalizar un gasto es sacarle una foto a la factura. La inteligencia artificial llena los datos y la persona solo revisa y envía. Chau sobres llenos de recibos.",
       ruta: "/panel/legalizar",
       resaltar: "texto:Adjuntar archivo",
       permiso: "legalizar",
@@ -146,6 +164,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Tráfico",
+      voz: "El tráfico: qué hay que entregar en cada proyecto, quién lo tiene y en qué va. Lo vencido, lo de esta semana y lo bloqueado, a la vista de todos.",
       ruta: "/panel/trafico",
       resaltar: "texto:Para esta semana",
       permiso: "verTrafico",
@@ -154,12 +173,14 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Horas del equipo",
+      voz: "Cada uno registra sus horas por proyecto. Así sabemos cuánto nos costó el equipo en cada evento… y qué cliente nos tiene trabajando de más.",
       ruta: "/panel/horas",
       texto:
         "Cada persona registra sus horas por proyecto. Con el costo por hora, el sistema muestra cuánto costó el equipo en cada proyecto, aparte del margen.",
     },
     {
       titulo: "Clientes y proveedores",
+      voz: "Clientes y proveedores se crean subiendo el RUT. Yo lo leo y lleno todo. Cada cliente tiene su socio líder, sus contactos y su historia.",
       ruta: "/panel/clientes",
       permiso: "verTerceros",
       texto:
@@ -167,6 +188,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Indicadores para socios",
+      voz: "La vista de los socios: utilidad, tasa de cierre, cartera, caja y el embudo de cada ejecutivo. Acá no hay dónde esconderse.",
       ruta: "/panel/indicadores",
       resaltar: "texto:Embudo por ejecutivo de cuenta",
       permiso: "verIndicadores",
@@ -176,6 +198,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Configuración",
+      voz: "Y las reglas del juego: márgenes, tolerancias y alertas. Se cambian acá, sin llamar a ningún programador.",
       ruta: "/panel/sistema",
       permiso: "configurarSistema",
       texto:
@@ -183,6 +206,7 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Eso es todo por ahora",
+      voz: "¡Listo, ya viste todo! Cuando me necesités, estoy acá a la derecha. Y contame qué cambiarías: lo leo todo. Bueno, lo lee el equipo. Yo solo soy un sombrero.",
       texto:
         "Ya viste el sistema completo. Lo que sigue en construcción es el CRM con el embudo de ventas y el costeo desde la oportunidad con las cotizaciones de los proveedores. Me puedes llamar cuando quieras desde este panel y repetir la presentación desde el menú de arriba.",
       pregunta: "¿Qué es lo primero que cambiarías o lo que más falta para usarlo en un proyecto real?",
