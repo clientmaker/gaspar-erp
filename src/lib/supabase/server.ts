@@ -68,6 +68,7 @@ const PERMISOS = {
   gestionarClientes: ["admin", "gerente", "controller", "contabilidad", "comercial"],
   verTerceros: ["admin", "gerente", "controller", "contabilidad", "comercial"],
   verDocumentosTerceros: ["admin", "gerente", "controller", "contabilidad"],
+  limpiarDatosPrueba: ["admin", "gerente"],
   verTrafico: ["admin", "gerente", "controller", "comercial", "contabilidad", "produccion"],
   gestionarTrafico: ["admin", "gerente", "controller", "comercial"],
   verPresupuesto: ["admin", "gerente", "controller", "comercial", "contabilidad"],

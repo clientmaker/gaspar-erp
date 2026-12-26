@@ -1,0 +1,25 @@
+// Duración en segundos de cada audio de /public/gasparin/voz. Se regenera al grabar las voces.
+export const DURACIONES: Record<string, number> = {
+  "presentacion-0": 9.51,
+  "presentacion-1": 11.96,
+  "presentacion-2": 7.71,
+  "presentacion-3": 12.25,
+  "presentacion-4": 13.82,
+  "presentacion-5": 10.95,
+  "presentacion-6": 9.64,
+  "presentacion-7": 11.28,
+  "presentacion-8": 10.27,
+  "presentacion-9": 7.97,
+  "presentacion-10": 12.36,
+  "presentacion-11": 11.0,
+  "presentacion-12": 6.95,
+  "presentacion-13": 6.16,
+  "presentacion-14": 7.55,
+  "presentacion-15": 11.78,
+  "presentacion-16": 10.71,
+  "presentacion-17": 8.78,
+  "presentacion-18": 8.44,
+  "presentacion-19": 8.86,
+  "presentacion-20": 8.31,
+  "presentacion-21": 16.43
+};

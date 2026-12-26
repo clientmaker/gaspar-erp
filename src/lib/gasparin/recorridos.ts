@@ -27,9 +27,9 @@ export const PRESENTACION: Recorrido = {
   pasos: [
     {
       titulo: "Hola, soy Gasparín",
-      voz: "Arrancamos. Son unos quince minutos, pantalla por pantalla. Si te perdés, me preguntás. Y tranqui: todo lo que dice prueba es de mentira.",
+      voz: "Arrancamos. Son unos cuatro minutos, pantalla por pantalla. Si querés frenar, pausá abajo. Y si te perdés, me preguntás acá a la derecha.",
       texto:
-        "Te voy a mostrar el sistema pantalla por pantalla, en unos 15 minutos. En cualquier momento me puedes preguntar algo, pedirme que te lleve a otra parte o dejar un comentario. Los clientes y proyectos que vas a ver dicen \"prueba\": son datos de ejemplo para que veas todo funcionando.",
+        "Te voy a mostrar el sistema pantalla por pantalla, en unos 4 minutos. Lo puedes pausar, adelantar o devolver desde la barra de abajo. En cualquier momento me puedes preguntar algo, pedirme que te lleve a otra parte o dejar un comentario. Los clientes y proyectos que vas a ver dicen \"prueba\": son datos de ejemplo para que veas todo funcionando.",
     },
     {
       titulo: "El tablero de la mañana",
@@ -74,7 +74,6 @@ export const PRESENTACION: Recorrido = {
       resaltar: "sel:a[href=\"?tab=presupuesto\"]",
       texto:
         "El presupuesto va por partidas y secciones, como el Excel de Gaspar, con la gestión y la financiación. Si el margen queda por debajo de 26 % o por encima de 35 %, el sistema pide validarlo, y el socio líder del cliente aprueba la propuesta antes de enviarla.",
-      pregunta: "¿El presupuesto se parece a como lo arman hoy? ¿Qué le falta?",
     },
     {
       titulo: "Órdenes de compra",
@@ -108,7 +107,6 @@ export const PRESENTACION: Recorrido = {
       senal: "Lo que falta para cerrar",
       texto:
         "El cierre sigue el calendario de Gaspar: saldos de órdenes por provisionar o liberar, verificación con contabilidad (órdenes recibidas, provisiones cruzadas y pantallazo), aprobaciones del ejecutivo de cuenta y de Controlling, y el resultado final. El sistema dice qué falta antes de dejar cerrar.",
-      pregunta: "¿Así es como cierran hoy un proyecto? ¿Qué cambiarías?",
     },
     {
       titulo: "Costos",
@@ -135,7 +133,6 @@ export const PRESENTACION: Recorrido = {
       permiso: "revisarCostos",
       texto:
         "Subes el reporte por centro de costo del sistema contable y el sistema lo compara con lo facturado y los costos aprobados de cada proyecto. Muestra dónde no cuadra.",
-      pregunta: "¿Qué reporte sacan hoy de contabilidad para revisar los proyectos?",
     },
     {
       titulo: "Cartera",
@@ -194,7 +191,6 @@ export const PRESENTACION: Recorrido = {
       permiso: "verIndicadores",
       texto:
         "La vista de los socios: utilidad bruta, tasa de cierre, NPS, cartera, ventas por mes, lo que debe entrar a caja, el embudo por ejecutivo de cuenta y los clientes que más venden.",
-      pregunta: "¿Qué indicador te gustaría ver aquí que no está?",
     },
     {
       titulo: "Configuración",
@@ -206,9 +202,9 @@ export const PRESENTACION: Recorrido = {
     },
     {
       titulo: "Eso es todo por ahora",
-      voz: "¡Listo, ya viste todo! Cuando me necesités, estoy acá a la derecha. Y contame qué cambiarías: lo leo todo. Bueno, lo lee el equipo. Yo solo soy un sombrero.",
+      voz: "¡Listo, ya viste todo! Ahora decidí vos: ¿seguimos explorando con los datos de prueba, o los borramos y arrancamos con proyectos reales para ver cómo rinde? Y contame qué cambiarías: lo leo todo. Bueno, lo lee el equipo. Yo solo soy un sombrero.",
       texto:
-        "Ya viste el sistema completo. Lo que sigue en construcción es el CRM con el embudo de ventas y el costeo desde la oportunidad con las cotizaciones de los proveedores. Me puedes llamar cuando quieras desde este panel y repetir la presentación desde el menú de arriba.",
+        "Ya viste el sistema completo. Puedes seguir explorando con los datos de prueba o borrarlos y empezar con proyectos reales; borrarlos lo decide un socio. Lo que sigue en construcción es el CRM con el embudo de ventas y el costeo desde la oportunidad con las cotizaciones de los proveedores.",
       pregunta: "¿Qué es lo primero que cambiarías o lo que más falta para usarlo en un proyecto real?",
     },
   ],

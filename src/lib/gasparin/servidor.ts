@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { puede, ROLES, type Permiso, type Usuario } from "@/lib/supabase/server";
 import { enviarCorreo } from "@/lib/correo";
 import { env } from "@/lib/env";
+import { DURACIONES } from "./duraciones";
 import { NOVEDADES, PRESENTACION, RECORRIDOS, type Paso, type Recorrido } from "./recorridos";
 
 export type Mensaje = { rol: "usuario" | "gasparin"; texto: string; ruta?: string; en: string };
@@ -11,9 +12,12 @@ export type EstadoRecorrido = { recorrido: string; paso: number; estado: "en_cur
 const MAX_MENSAJES = 40;
 
 // Pasos que el rol del usuario puede ver, con la ruta del proyecto de ejemplo resuelta.
-export function pasosPara(u: Usuario, r: Recorrido, ejemplo: string | null): (Paso & { audio?: string })[] {
+export function pasosPara(u: Usuario, r: Recorrido, ejemplo: string | null): (Paso & { audio?: string; duracion: number })[] {
   return r.pasos
-    .map((p, i) => (p.voz ? { ...p, audio: `/gasparin/voz/${r.id}-${i}.mp3` } : p))
+    .map((p, i) => {
+      const clave = `${r.id}-${i}`;
+      return { ...p, audio: p.voz && DURACIONES[clave] ? `/gasparin/voz/${clave}.mp3` : undefined, duracion: DURACIONES[clave] ?? 8 };
+    })
     .filter((p) => !p.permiso || puede(u, p.permiso as Permiso))
     .filter((p) => !p.ruta?.startsWith("proyecto:") || ejemplo)
     .map((p) => (p.ruta?.startsWith("proyecto:ejemplo") ? { ...p, ruta: `/panel/proyectos/${ejemplo}${p.ruta.slice("proyecto:ejemplo".length)}` } : p));
@@ -46,6 +50,7 @@ export async function estadoGasparin(u: Usuario) {
     : [];
   return {
     nombre: u.nombre.split(" ")[0],
+    puedeLimpiar: puede(u, "limpiarDatosPrueba"),
     mensajes: ((conv?.mensajes ?? []) as Mensaje[]).slice(-MAX_MENSAJES),
     avance,
     recorridos,

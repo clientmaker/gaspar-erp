@@ -33,3 +33,21 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok nadie escribe desde el navegador';
 end $$;
 reset role;
+
+-- Limpieza de datos de prueba: borra solo lo marcado como prueba.
+do $$
+declare cp uuid; cr uuid; pv uuid; r jsonb;
+begin
+  insert into cliente (nombre) values ('Acme (prueba)') returning id into cp;
+  insert into cliente (nombre) values ('Cliente real') returning id into cr;
+  insert into proveedor (razon_social) values ('Luces S.A.S. (prueba)') returning id into pv;
+  insert into proyecto (nombre, estado, cliente_id) values ('Evento de prueba', 'aprobado', cp);
+  insert into proyecto (nombre, estado, cliente_id) values ('Evento real', 'aprobado', cr);
+  insert into partida (proyecto_id, seccion, concepto, proveedor_id) select id, 'GENERAL', 'Luces', pv from proyecto where nombre = 'Evento real';
+  insert into trafico_tarea (proyecto_id, titulo) select id, 'x' from proyecto where nombre = 'Evento de prueba';
+  r := limpiar_datos_prueba();
+  if exists (select 1 from proyecto where nombre = 'Evento de prueba') or exists (select 1 from cliente where id = cp) or exists (select 1 from proveedor where id = pv) then raise exception 'FALLA: quedaron datos de prueba'; end if;
+  if not exists (select 1 from proyecto where nombre = 'Evento real') or not exists (select 1 from cliente where id = cr) then raise exception 'FALLA: borró datos reales'; end if;
+  if exists (select 1 from trafico_tarea) then raise exception 'FALLA: quedaron tareas de prueba'; end if;
+  raise notice 'ok limpieza de prueba %', r;
+end $$;

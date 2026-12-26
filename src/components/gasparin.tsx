@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Bienvenida from "@/components/bienvenida";
-import { ArrowLeft, ArrowRight, Loader2, MessageSquarePlus, Minus, PlayCircle, Send, Volume2, VolumeX, X } from "lucide-react";
+import { Loader2, MessageSquarePlus, Minus, Pause, Play, PlayCircle, Send, SkipBack, SkipForward, Trash2, Volume2, VolumeX, X } from "lucide-react";
+import { Linea } from "@/components/bienvenida";
 
-type Paso = { titulo: string; texto: string; audio?: string; ruta?: string; resaltar?: string; senal?: string; pregunta?: string };
+type Paso = { titulo: string; texto: string; audio?: string; duracion: number; ruta?: string; resaltar?: string; senal?: string; pregunta?: string };
 type Mensaje = { rol: "usuario" | "gasparin"; texto: string; ruta?: string; en: string; acciones?: Accion[] };
 type Accion = { tipo: "navegar" | "ofrecer" | "resaltar" | "recorrido"; valor: string; etiqueta: string };
 type Avance = { recorrido: string; paso: number; estado: "en_curso" | "terminado" | "descartado" };
 type Estado = {
   nombre: string;
+  puedeLimpiar: boolean;
   mensajes: Mensaje[];
   avance: Avance[];
   recorridos: Record<string, { id: string; nombre: string; pasos: Paso[] }>;
@@ -145,21 +147,41 @@ export default function Gasparin() {
   const [bienvenida, setBienvenida] = useState(false);
   const [mudo, setMudo] = useState(false);
   const [habla, setHabla] = useState(false);
+  const [reproduciendo, setReproduciendo] = useState(true);
+  const [tPaso, setTPaso] = useState(0);
   const voz = useRef<HTMLAudioElement | null>(null);
+  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const alTerminarPaso = useRef<() => void>(() => {});
 
-  // Gasparín narra cada paso del recorrido. Se calla al cambiar de paso, al salir o si la persona lo silencia.
-  const callar = useCallback(() => { voz.current?.pause(); voz.current = null; setHabla(false); }, []);
-  const hablar = useCallback((src?: string) => {
+  // El recorrido corre como un video: cada paso se narra y, al terminar el audio, pasa solo al siguiente.
+  const callar = useCallback(() => {
+    if (espera.current) clearTimeout(espera.current);
+    if (voz.current) { voz.current.onended = null; voz.current.pause(); }
+    voz.current = null;
+    setHabla(false);
+  }, []);
+  const hablar = useCallback((src: string | undefined, desde = 0, sonar = true) => {
     callar();
-    if (!src || localStorage.getItem("gasparin-mudo") === "1") return;
+    setTPaso(desde);
+    if (!src) return;
     const a = new Audio(src);
+    a.muted = localStorage.getItem("gasparin-mudo") === "1";
     a.onplay = () => setHabla(true);
-    a.onended = a.onpause = () => setHabla(false);
+    a.onpause = () => setHabla(false);
+    a.onended = () => { setHabla(false); espera.current = setTimeout(() => alTerminarPaso.current(), 700); };
+    if (desde) a.addEventListener("loadedmetadata", () => { a.currentTime = desde; }, { once: true });
     voz.current = a;
-    a.play().catch(() => setHabla(false));
+    if (sonar) a.play().catch(() => { setHabla(false); setReproduciendo(false); });
   }, [callar]);
   useEffect(() => setMudo(localStorage.getItem("gasparin-mudo") === "1"), []);
   useEffect(() => callar, [callar]);
+  useEffect(() => {
+    if (!habla) return;
+    let id = 0;
+    const cuadro = () => { if (voz.current) setTPaso(voz.current.currentTime); id = requestAnimationFrame(cuadro); };
+    id = requestAnimationFrame(cuadro);
+    return () => cancelAnimationFrame(id);
+  }, [habla]);
   const lista = useRef<HTMLDivElement>(null);
 
   const cerrarFoco = useCallback(() => setFoco(null), []);
@@ -202,18 +224,50 @@ export default function Gasparin() {
   const pasos = recorrido && estado ? estado.recorridos[recorrido.id]?.pasos ?? [] : [];
   const paso = recorrido ? pasos[recorrido.paso] : undefined;
 
-  const mostrarPaso = useCallback((id: string, n: number) => {
+  const mostrarPaso = useCallback((id: string, n: number, desde = 0, sonar = true) => {
     if (!estado) return;
     const p = estado.recorridos[id]?.pasos[n];
     if (!p) return;
     setRecorrido({ id, paso: n });
     setRespuestaPaso("");
-    hablar(p.audio);
+    setReproduciendo(sonar);
+    hablar(p.audio, desde, sonar);
     const destino = p.ruta ?? rutaActual();
     if (p.ruta) ir(p.ruta);
     setFoco(p.resaltar ? { objetivo: p.resaltar, senal: p.senal, ruta: destino } : null);
     fetch("/api/gasparin/recorrido", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recorrido: id, paso: n }) });
   }, [estado, ir, hablar]);
+
+  alTerminarPaso.current = () => {
+    if (recorrido && recorrido.paso < pasos.length - 1) mostrarPaso(recorrido.id, recorrido.paso + 1);
+    else setReproduciendo(false);
+  };
+
+  // Controles del reproductor.
+  const inicios = pasos.reduce<number[]>((acc, p, i) => [...acc, i ? acc[i - 1] + pasos[i - 1].duracion : 0], []);
+  const total = pasos.reduce((s, p) => s + p.duracion, 0);
+  function alternar() {
+    if (!recorrido) return;
+    const a = voz.current;
+    if (reproduciendo) { setReproduciendo(false); a?.pause(); if (espera.current) clearTimeout(espera.current); return; }
+    setReproduciendo(true);
+    if (a && !a.ended) a.play().catch(() => setReproduciendo(false));
+    else if (recorrido.paso < pasos.length - 1 && a?.ended) mostrarPaso(recorrido.id, recorrido.paso + 1);
+    else mostrarPaso(recorrido.id, recorrido.paso);
+  }
+  function irA(seg: number) {
+    if (!recorrido) return;
+    const n = Math.max(0, inicios.findLastIndex((ini) => seg >= ini));
+    const desde = Math.max(0, Math.min(seg - inicios[n], pasos[n].duracion - 0.3));
+    if (n === recorrido.paso && voz.current) { voz.current.currentTime = desde; setTPaso(desde); if (reproduciendo && voz.current.paused) voz.current.play(); }
+    else mostrarPaso(recorrido.id, n, desde, reproduciendo);
+  }
+  function alternarMudo() {
+    const m = !mudo;
+    setMudo(m);
+    localStorage.setItem("gasparin-mudo", m ? "1" : "0");
+    if (voz.current) voz.current.muted = m;
+  }
 
   function terminar(estadoFinal: "terminado" | "descartado") {
     if (!recorrido || !estado) return;
@@ -274,8 +328,6 @@ export default function Gasparin() {
     const ahora = new Date().toISOString();
     setMensajes((m) => [...m, { rol: "gasparin", texto: paso.pregunta!, en: ahora }, { rol: "usuario", texto: t, en: ahora }, { rol: "gasparin", texto: "Gracias, ya le llegó al equipo.", en: ahora }]);
     setRespuestaPaso("");
-    if (recorrido.paso < pasos.length - 1) mostrarPaso(recorrido.id, recorrido.paso + 1);
-    else terminar("terminado");
   }
 
   if (!estado) return null;
@@ -294,6 +346,16 @@ export default function Gasparin() {
     );
   }
 
+  const barra = paso && recorrido && (
+    <div className="fixed bottom-4 left-[19rem] right-[23rem] z-[75] hidden lg:block">
+      <div className="vidrio-oscuro mx-auto max-w-4xl rounded-2xl px-3 py-2 text-white shadow-2xl">
+        <Reproductor oscura pasos={pasos} n={recorrido.paso} t={inicios[recorrido.paso] + tPaso} total={total} inicios={inicios}
+          reproduciendo={reproduciendo} mudo={mudo} alAlternar={alternar} alIr={irA} alMudo={alternarMudo}
+          alCapitulo={(n) => mostrarPaso(recorrido.id, n, 0, true)} />
+      </div>
+    </div>
+  );
+
   const presentacion = estado.recorridos.presentacion;
   const avancePres = estado.avance.find((a) => a.recorrido === "presentacion");
   const ofrecerInicio = !recorrido && estado.pendiente === "presentacion";
@@ -304,6 +366,7 @@ export default function Gasparin() {
     return (
       <>
         {focoActivo && <Resaltado key={focoActivo.objetivo + focoActivo.ruta} objetivo={focoActivo.objetivo} senal={focoActivo.senal} alCerrar={cerrarFoco} />}
+        {barra}
         <button
           id="gasparin"
           onClick={() => setAbierto(true)}
@@ -318,6 +381,7 @@ export default function Gasparin() {
   return (
     <>
       {focoActivo && <Resaltado key={focoActivo.objetivo + focoActivo.ruta} objetivo={focoActivo.objetivo} senal={focoActivo.senal} alCerrar={cerrarFoco} />}
+      {barra}
       <aside
         id="gasparin"
         aria-label="Gasparín, tu asistente"
@@ -337,53 +401,28 @@ export default function Gasparin() {
         {paso && recorrido && (
           <section className="border-b border-borde/70 bg-primario/[0.06] px-4 py-3" aria-live="polite">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-primario">Paso {recorrido.paso + 1} de {pasos.length}</p>
-              <span className="flex items-center gap-1">
-                <button
-                  onClick={() => {
-                    // Hablando: silencia. Silenciado: vuelve a hablar. Callado: repite el paso.
-                    const m = habla && !mudo;
-                    setMudo(m);
-                    localStorage.setItem("gasparin-mudo", m ? "1" : "0");
-                    if (m) callar(); else hablar(paso.audio);
-                  }}
-                  className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-suave hover:bg-black/5 hover:text-texto"
-                  aria-label={mudo ? "Activar la voz de Gasparín" : habla ? "Silenciar a Gasparín" : "Repetir el paso en voz alta"}
-                >
-                  {mudo || habla ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />} {mudo ? "Activar voz" : habla ? "Silenciar" : "Repetir"}
-                </button>
-                <button onClick={() => terminar("descartado")} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-suave hover:bg-black/5 hover:text-texto">
-                  <X className="size-3.5" /> Salir
-                </button>
-              </span>
-            </div>
-            <div className="mb-2 h-1 overflow-hidden rounded-full bg-primario/15">
-              <div className="h-full rounded-full bg-primario transition-[width] duration-300" style={{ width: `${((recorrido.paso + 1) / pasos.length) * 100}%` }} />
+              <p className="text-xs font-semibold uppercase tracking-wide text-primario">Capítulo {recorrido.paso + 1} de {pasos.length}</p>
+              <button onClick={() => terminar("descartado")} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-suave hover:bg-black/5 hover:text-texto">
+                <X className="size-3.5" /> Salir
+              </button>
             </div>
             <p className="font-semibold">{paso.titulo}</p>
-            <p className="mt-1 max-h-48 overflow-y-auto text-sm leading-relaxed">{paso.texto}</p>
-            {paso.pregunta && (
-              <div className="mt-3">
-                <label htmlFor="gasparin-respuesta" className="text-sm font-medium">{paso.pregunta}</label>
-                <textarea id="gasparin-respuesta" value={respuestaPaso} onChange={(e) => setRespuestaPaso(e.target.value)} rows={2} className="campo mt-1 w-full text-sm" placeholder="Opcional" />
-              </div>
-            )}
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <button className="btn btn-secundario px-3 py-1.5 text-sm" disabled={recorrido.paso === 0} onClick={() => mostrarPaso(recorrido.id, recorrido.paso - 1)}>
-                <ArrowLeft className="size-4" /> Anterior
-              </button>
-              {paso.pregunta && respuestaPaso.trim() ? (
-                <button className="btn px-3 py-1.5 text-sm" disabled={enviando} onClick={responderPaso}>
-                  Enviar y seguir <ArrowRight className="size-4" />
-                </button>
-              ) : recorrido.paso < pasos.length - 1 ? (
-                <button className="btn px-3 py-1.5 text-sm" onClick={() => mostrarPaso(recorrido.id, recorrido.paso + 1)}>
-                  Siguiente <ArrowRight className="size-4" />
-                </button>
-              ) : (
-                <button className="btn px-3 py-1.5 text-sm" onClick={() => terminar("terminado")}>Terminar</button>
-              )}
+            <p className="mt-1 max-h-40 overflow-y-auto text-sm leading-relaxed">{paso.texto}</p>
+            <div className="mt-3 lg:hidden">
+              <Reproductor pasos={pasos} n={recorrido.paso} t={inicios[recorrido.paso] + tPaso} total={total} inicios={inicios}
+                reproduciendo={reproduciendo} mudo={mudo} alAlternar={alternar} alIr={irA} alMudo={alternarMudo}
+                alCapitulo={(n) => mostrarPaso(recorrido.id, n, 0, true)} />
             </div>
+            {recorrido.paso === pasos.length - 1 && recorrido.id === "presentacion" && (
+              <Final
+                puedeLimpiar={estado.puedeLimpiar}
+                respuesta={respuestaPaso}
+                pregunta={paso.pregunta}
+                alResponder={setRespuestaPaso}
+                alExplorar={async () => { if (respuestaPaso.trim()) await responderPaso(); terminar("terminado"); }}
+                alLimpiado={() => { terminar("terminado"); router.refresh(); }}
+              />
+            )}
           </section>
         )}
 
@@ -393,7 +432,7 @@ export default function Gasparin() {
               <Avatar />
               <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white/80 px-3 py-2 text-sm shadow-sm">
                 {ofrecerInicio ? (
-                  <p>Hola, {estado.nombre}. Soy Gasparín. Te puedo mostrar todo el sistema en unos 15 minutos, como en una presentación, y en el camino te pregunto qué te parece. ¿Empezamos?</p>
+                  <p>Hola, {estado.nombre}. Soy Gasparín. Te muestro todo el sistema en unos 4 minutos, como un video que puedes pausar o adelantar. ¿Empezamos?</p>
                 ) : (
                   <p>Quedaste en el paso {(avancePres?.paso ?? 0) + 1} de la presentación. ¿Seguimos?</p>
                 )}
@@ -495,5 +534,68 @@ export default function Gasparin() {
         </form>
       </aside>
     </>
+  );
+}
+
+const mmss = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+
+// Controles del recorrido, como un video: capítulo anterior, reproducir o pausar, siguiente, línea de tiempo y sonido.
+function Reproductor({ pasos, n, t, total, inicios, reproduciendo, mudo, alAlternar, alIr, alMudo, alCapitulo, oscura = false }: {
+  pasos: Paso[]; n: number; t: number; total: number; inicios: number[]; reproduciendo: boolean; mudo: boolean;
+  alAlternar: () => void; alIr: (s: number) => void; alMudo: () => void; alCapitulo: (n: number) => void; oscura?: boolean;
+}) {
+  const boton = `grid size-8 shrink-0 place-items-center rounded-full disabled:opacity-30 ${oscura ? "hover:bg-white/15" : "text-primario hover:bg-primario/10"}`;
+  return (
+    <div className="flex items-center gap-1.5">
+      <button className={boton} disabled={n === 0} onClick={() => alCapitulo(n - 1)} aria-label="Capítulo anterior"><SkipBack className="size-4" /></button>
+      <button onClick={alAlternar} aria-label={reproduciendo ? "Pausar" : "Reproducir"}
+        className={`grid size-9 shrink-0 place-items-center rounded-full ${oscura ? "bg-white text-primario" : "bg-primario text-white"} hover:scale-105`}>
+        {reproduciendo ? <Pause className="size-4" /> : <Play className="size-4" />}
+      </button>
+      <button className={boton} disabled={n === pasos.length - 1} onClick={() => alCapitulo(n + 1)} aria-label="Capítulo siguiente"><SkipForward className="size-4" /></button>
+      <div className="mx-1.5 flex min-w-0 flex-1">
+        <Linea t={t} duracion={total} oscura={oscura} capitulos={pasos.map((p, i) => ({ inicio: inicios[i], titulo: p.titulo }))} alIr={alIr} />
+      </div>
+      <span className={`hidden shrink-0 text-xs tabular-nums sm:inline ${oscura ? "text-white/70" : "text-suave"}`}>{mmss(t)} / {mmss(total)}</span>
+      <button className={boton} onClick={alMudo} aria-label={mudo ? "Activar la voz de Gasparín" : "Silenciar a Gasparín"}>
+        {mudo ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+      </button>
+    </div>
+  );
+}
+
+// Cierre del recorrido: seguir con los datos de prueba o borrarlos (solo socios) y empezar con proyectos reales.
+function Final({ puedeLimpiar, pregunta, respuesta, alResponder, alExplorar, alLimpiado }: {
+  puedeLimpiar: boolean; pregunta?: string; respuesta: string; alResponder: (t: string) => void; alExplorar: () => void; alLimpiado: () => void;
+}) {
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function limpiar() {
+    if (!confirm("Se borran para todos los clientes, proveedores y proyectos marcados como prueba, con sus costos, órdenes, facturas, anticipos, horas y tareas. No se puede deshacer. ¿Borrar los datos de prueba?")) return;
+    setOcupado(true);
+    setError(null);
+    const r = await fetch("/api/sistema/limpiar-prueba", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmar: true }) });
+    setOcupado(false);
+    if (!r.ok) return setError(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "No pude borrar los datos de prueba. Intenta de nuevo.");
+    alLimpiado();
+  }
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      {pregunta && (
+        <label className="text-sm font-medium">{pregunta}
+          <textarea value={respuesta} onChange={(e) => alResponder(e.target.value)} rows={2} className="campo mt-1 w-full text-sm font-normal" placeholder="Opcional: le llega al equipo" />
+        </label>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn px-3 py-1.5 text-sm" onClick={alExplorar}>Seguir explorando</button>
+        {puedeLimpiar && (
+          <button className="btn btn-secundario px-3 py-1.5 text-sm" disabled={ocupado} onClick={limpiar}>
+            {ocupado ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />} Empezar con datos reales
+          </button>
+        )}
+      </div>
+      {!puedeLimpiar && <p className="text-xs text-suave">Borrar los datos de prueba y empezar con proyectos reales lo decide un socio.</p>}
+      {error && <p role="alert" className="text-xs text-error">{error}</p>}
+    </div>
   );
 }
