@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Bienvenida from "@/components/bienvenida";
 import { Loader2, MessageSquarePlus, Minus, Pause, Play, PlayCircle, Send, SkipBack, SkipForward, Trash2, Volume2, VolumeX, X } from "lucide-react";
 import { Linea } from "@/components/bienvenida";
+import { preguntaPara } from "@/lib/gasparin/preguntas";
 
 type Paso = { titulo: string; texto: string; audio?: string; duracion: number; ruta?: string; resaltar?: string; senal?: string; pregunta?: string };
 type Mensaje = { rol: "usuario" | "gasparin"; texto: string; ruta?: string; en: string; acciones?: Accion[] };
@@ -13,6 +14,7 @@ type Avance = { recorrido: string; paso: number; estado: "en_curso" | "terminado
 type Estado = {
   nombre: string;
   puedeLimpiar: boolean;
+  preguntadas: string[];
   mensajes: Mensaje[];
   avance: Avance[];
   recorridos: Record<string, { id: string; nombre: string; pasos: Paso[] }>;
@@ -214,6 +216,27 @@ export default function Gasparin() {
   useEffect(() => {
     lista.current?.scrollTo({ top: lista.current.scrollHeight, behavior: "smooth" });
   }, [mensajes, enviando]);
+
+  // Etapa de validación: después de un rato en una pantalla, Gasparín pregunta qué le parece (una vez por pantalla y persona).
+  useEffect(() => {
+    if (!estado || bienvenida || recorrido || enviando) return;
+    const pres = estado.avance.find((a) => a.recorrido === "presentacion");
+    if (pres?.estado === "en_curso" || (!pres && estado.pendiente)) return;
+    const p = preguntaPara(ruta);
+    if (!p || estado.preguntadas.includes(p.clave)) return;
+    const ultima = Number(sessionStorage.getItem("gasparin-ultima-pregunta") ?? 0);
+    const demora = Math.max(45_000, ultima + 180_000 - Date.now());
+    const id = setTimeout(async () => {
+      const r = await fetch("/api/gasparin/pregunta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pantalla: p.clave, ruta: rutaActual() }) });
+      if (!r.ok) return;
+      const { texto } = (await r.json()) as { texto: string };
+      sessionStorage.setItem("gasparin-ultima-pregunta", String(Date.now()));
+      setEstado((e) => e && { ...e, preguntadas: [...e.preguntadas, p.clave] });
+      setMensajes((m) => [...m, { rol: "gasparin", texto, en: new Date().toISOString() }]);
+      setAbierto(true);
+    }, demora);
+    return () => clearTimeout(id);
+  }, [estado, bienvenida, recorrido, ruta, enviando]);
 
   // El foco se aplica cuando la pantalla de destino ya cargó.
   const focoActivo = foco && (foco.ruta === ruta || foco.ruta.split("?")[0] === ruta) ? foco : null;

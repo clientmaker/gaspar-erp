@@ -8,6 +8,7 @@ import { Monitor, Settings2 } from "lucide-react";
 import Marca from "@/components/marca";
 import Navegacion, { type Enlace } from "@/components/navegacion";
 import Gasparin from "@/components/gasparin";
+import RegistroIngreso from "@/components/registro-ingreso";
 
 export const dynamic = "force-dynamic";
 
@@ -41,11 +42,13 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
     ...(puede(u, "legalizar") ? [{ href: "/panel/legalizar", texto: "Legalizar gasto", icono: "campo" as const }] : []),
     ...(puede(u, "configurarSiigo") ? [{ href: "/panel/configuracion", texto: "Configuración contable", icono: "configuracion" as const, grupo: "admin" as const }] : []),
     ...(puede(u, "gestionarUsuarios") ? [{ href: "/panel/usuarios", texto: "Usuarios", icono: "usuarios" as const, grupo: "admin" as const }] : []),
+    ...(u.rol === "admin" ? [{ href: "/panel/actividad", texto: "Actividad", icono: "actividad" as const, grupo: "admin" as const }] : []),
     ...(u.rol === "admin" ? [{ href: "/panel/feedback", texto: "Comentarios", icono: "comentarios" as const, grupo: "admin" as const, contador: sinRevisar ?? 0 }] : []),
   ];
   const iniciales = u.nombre.split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
   return (
     <>
+    <RegistroIngreso />
     {/* Por ahora el sistema solo se abre en computador: en pantallas pequeñas se muestra este aviso y nada más. */}
     <div className="solo-computador fixed inset-0 z-[100] hidden flex-col items-center justify-center gap-6 px-8 text-center text-white">
       <div className="flex justify-center"><Marca alto={30} /></div>

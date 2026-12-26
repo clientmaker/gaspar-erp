@@ -51,3 +51,12 @@ begin
   if exists (select 1 from trafico_tarea) then raise exception 'FALLA: quedaron tareas de prueba'; end if;
   raise notice 'ok limpieza de prueba %', r;
 end $$;
+
+-- Actividad: nadie la lee desde el navegador (solo el servidor).
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+do $$ begin
+  if exists (select 1 from ingreso) or exists (select 1 from gasparin_mensaje) then raise exception 'FALLA: se ve actividad desde el navegador'; end if;
+  raise notice 'ok actividad solo en el servidor';
+end $$;
+reset role;

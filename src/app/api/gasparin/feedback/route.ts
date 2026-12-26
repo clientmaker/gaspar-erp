@@ -13,9 +13,9 @@ export const POST = (req: Request) =>
     const ahora = new Date().toISOString();
     const gracias = "Gracias, ya le llegó al equipo.";
     await agregarMensajes(u.id, [
-      ...(b.pregunta ? [{ rol: "gasparin" as const, texto: b.pregunta, ruta: b.ruta, en: ahora }] : []),
-      { rol: "usuario", texto, ruta: b.ruta, en: ahora },
-      { rol: "gasparin", texto: gracias, ruta: b.ruta, en: ahora },
+      ...(b.pregunta ? [{ rol: "gasparin" as const, texto: b.pregunta, ruta: b.ruta, en: ahora, tipo: "comentario" as const }] : []),
+      { rol: "usuario", texto, ruta: b.ruta, en: ahora, tipo: "comentario" },
+      { rol: "gasparin", texto: gracias, ruta: b.ruta, en: ahora, tipo: "comentario" },
     ]);
     return json({ ok: true, respuesta: gracias });
   });

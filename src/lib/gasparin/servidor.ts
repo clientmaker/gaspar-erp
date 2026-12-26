@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 import { DURACIONES } from "./duraciones";
 import { NOVEDADES, PRESENTACION, RECORRIDOS, type Paso, type Recorrido } from "./recorridos";
 
-export type Mensaje = { rol: "usuario" | "gasparin"; texto: string; ruta?: string; en: string };
+export type Mensaje = { rol: "usuario" | "gasparin"; texto: string; ruta?: string; en: string; tipo?: "chat" | "pregunta" | "comentario"; pantalla?: string };
 export type EstadoRecorrido = { recorrido: string; paso: number; estado: "en_curso" | "terminado" | "descartado"; actualizado_en: string };
 
 const MAX_MENSAJES = 40;
@@ -34,10 +34,11 @@ export async function proyectoEjemplo(): Promise<string | null> {
 
 export async function estadoGasparin(u: Usuario) {
   const sb = supabaseAdmin();
-  const [{ data: conv }, { data: recs }, ejemplo] = await Promise.all([
+  const [{ data: conv }, { data: recs }, ejemplo, { data: preg }] = await Promise.all([
     sb.from("gasparin_conversacion").select("mensajes").eq("usuario_id", u.id).maybeSingle(),
     sb.from("gasparin_recorrido").select("recorrido, paso, estado, actualizado_en").eq("usuario_id", u.id),
     proyectoEjemplo(),
+    sb.from("gasparin_mensaje").select("pantalla").eq("usuario_id", u.id).eq("tipo", "pregunta"),
   ]);
   const avance = (recs ?? []) as EstadoRecorrido[];
   const presentacion = avance.find((r) => r.recorrido === PRESENTACION.id);
@@ -51,6 +52,7 @@ export async function estadoGasparin(u: Usuario) {
   return {
     nombre: u.nombre.split(" ")[0],
     puedeLimpiar: puede(u, "limpiarDatosPrueba"),
+    preguntadas: [...new Set((preg ?? []).map((p) => p.pantalla as string))],
     mensajes: ((conv?.mensajes ?? []) as Mensaje[]).slice(-MAX_MENSAJES),
     avance,
     recorridos,
@@ -62,7 +64,13 @@ export async function agregarMensajes(usuarioId: string, nuevos: Mensaje[]) {
   const sb = supabaseAdmin();
   const { data } = await sb.from("gasparin_conversacion").select("mensajes").eq("usuario_id", usuarioId).maybeSingle();
   const mensajes = [...((data?.mensajes ?? []) as Mensaje[]), ...nuevos].slice(-MAX_MENSAJES);
-  await sb.from("gasparin_conversacion").upsert({ usuario_id: usuarioId, mensajes, actualizado_en: new Date().toISOString() });
+  await Promise.all([
+    sb.from("gasparin_conversacion").upsert({ usuario_id: usuarioId, mensajes, actualizado_en: new Date().toISOString() }),
+    // Historial completo, sin recortar.
+    sb.from("gasparin_mensaje").insert(nuevos.map((m) => ({
+      usuario_id: usuarioId, rol: m.rol, texto: m.texto, ruta: m.ruta ?? null, tipo: m.tipo ?? "chat", pantalla: m.pantalla ?? null, creado_en: m.en,
+    }))),
+  ]);
   return mensajes;
 }
 
