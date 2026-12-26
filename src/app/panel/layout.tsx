@@ -4,7 +4,7 @@ import { puede, ROLES, usuarioActual } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { hoyBogota } from "@/lib/formato";
 import Salir from "@/components/salir";
-import { Settings2 } from "lucide-react";
+import { Monitor, Settings2 } from "lucide-react";
 import Marca from "@/components/marca";
 import Navegacion, { type Enlace } from "@/components/navegacion";
 import Gasparin from "@/components/gasparin";
@@ -45,7 +45,19 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
   ];
   const iniciales = u.nombre.split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+    <>
+    {/* Por ahora el sistema solo se abre en computador: en pantallas pequeñas se muestra este aviso y nada más. */}
+    <div className="solo-computador fixed inset-0 z-[100] hidden flex-col items-center justify-center gap-6 px-8 text-center text-white">
+      <div className="flex justify-center"><Marca alto={30} /></div>
+      <Monitor className="size-14 text-white/80" aria-hidden />
+      <div className="max-w-sm">
+        <h1 className="text-2xl font-semibold tracking-tight">Ábrelo desde un computador</h1>
+        <p className="mt-3 text-white/75">Por ahora el sistema solo está disponible en computador. Entra desde tu computador con el mismo correo para ver la presentación y empezar a usarlo.</p>
+      </div>
+      <p className="text-sm font-semibold text-white/90">gaspar.clientmaker.co</p>
+      <Salir />
+    </div>
+    <div className="app-computador min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       <aside id="menu-principal" className="vidrio-oscuro sticky top-0 z-20 rounded-b-[20px] lg:top-3 lg:m-3 lg:h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:rounded-[24px]">
         <div className="flex items-center justify-between px-5 py-4 lg:py-6">
           <Link href="/panel" className="no-underline"><Marca alto={26} /></Link>
@@ -72,5 +84,6 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
       </div>
       <Gasparin />
     </div>
+    </>
   );
 }

@@ -186,8 +186,9 @@ export default function Gasparin() {
 
   const cerrarFoco = useCallback(() => setFoco(null), []);
 
-  // Primer ingreso: abre el panel y ofrece la presentación.
+  // Primer ingreso: abre el panel y ofrece la presentación. En celular el sistema está bloqueado y Gasparín no arranca.
   useEffect(() => {
+    if (window.matchMedia("(max-width: 1023.98px)").matches) return;
     fetch("/api/gasparin").then((r) => (r.ok ? r.json() : null)).then((d: Estado | null) => {
       if (!d) return;
       setEstado(d);
